@@ -43,6 +43,12 @@ class RequerimientoModelo(Base):
             text("creado_en DESC"),
         ),
         Index("ix_requerimiento_bandeja_almacen", "almacen_id", "estado", text("creado_en DESC")),
+        # 003 (migración 0004): bandeja sin filtro de estado, por fecha y desempate por id.
+        Index("ix_requerimiento_unidad_creado", "unidad_id", text("creado_en DESC"), "id"),
+        Index(
+            "ix_requerimiento_gran_unidad_creado", "gran_unidad_id", text("creado_en DESC"), "id"
+        ),
+        Index("ix_requerimiento_almacen_creado", "almacen_id", text("creado_en DESC"), "id"),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(

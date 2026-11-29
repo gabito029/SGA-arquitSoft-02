@@ -6,6 +6,7 @@ La documentación OpenAPI queda en /docs (Swagger UI) y /openapi.json (constituc
 
 from fastapi import FastAPI
 
+from app.core.cabeceras import CacheControlPorDefecto
 from app.core.manejadores_errores import registrar_manejadores
 from app.core.salud import router as router_salud
 from app.modules.catalog.presentacion.router import router as router_catalogo
@@ -17,8 +18,8 @@ from app.modules.requests.presentacion.router_documentos import router as router
 DESCRIPCION = (
     "API REST del flujo principal de abastecimiento (incremento 001). Todos los endpoints, "
     "salvo /health y /api/v1/auth/login, requieren un token JWT: inicie sesión y use "
-    "**Authorize** con el `access_token`. En este incremento el entorno local usa HTTP "
-    "(desviación temporal DT-02)."
+    "**Authorize** con el `access_token`. Desde el incremento 003 Nginx la sirve por HTTPS "
+    "(DT-02 cerrada); HTTP solo se admite en el entorno local."
 )
 
 
@@ -29,6 +30,8 @@ def crear_app() -> FastAPI:
         description=DESCRIPCION,
     )
     registrar_manejadores(app)
+    # Sin Cache-Control propio, la respuesta es no-store: ninguna CDN guarda datos por usuario.
+    app.add_middleware(CacheControlPorDefecto)
     app.include_router(router_salud)
     app.include_router(router_identidad)
     app.include_router(router_catalogo)

@@ -88,7 +88,9 @@ services:
       dockerfile: frontend/Dockerfile
     image: sga-web:latest
     ports:
+      # HTTP solo en el entorno local (DT-02); HTTPS con certificado autofirmado si no se monta uno.
       - "8080:80"
+      - "8443:443"
     depends_on:
       - api
     restart: unless-stopped

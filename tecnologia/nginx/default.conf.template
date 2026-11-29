@@ -1,0 +1,44 @@
+# Nginx del SGA: sirve el frontend y reenvía la API (ADR-012; incremento 003, research §7–§8).
+# Plantilla de la imagen nginx:alpine: al arrancar, envsubst reemplaza solo las variables de
+# entorno definidas (REDIRIGIR_HTTPS); las de Nginx ($host, $uri…) quedan intactas.
+#
+# HTTPS (cierre de DT-02): el puerto 443 usa /etc/nginx/certs/sga.crt y sga.key (montados o, si no
+# hay, autofirmados por 40-certificado-sga.sh). El puerto 80 sirve la aplicación solo en el
+# entorno local (REDIRIGIR_HTTPS=no); en el despliegue (REDIRIGIR_HTTPS=si) redirige a HTTPS.
+
+# HSTS solo en las respuestas por HTTPS (una cabecera vacía no se envía).
+map $scheme $sga_hsts {
+    https   "max-age=31536000";
+    default "";
+}
+
+# DNS interno de Docker: "api" se resuelve en cada petición (caché de 10 s), así una instancia
+# recreada o escalada (--scale api=2) no provoca 502.
+resolver 127.0.0.11 valid=10s ipv6=off;
+resolver_timeout 5s;
+
+server {
+    listen 80;
+    server_name _;
+
+    set $sga_redirigir "${REDIRIGIR_HTTPS}";
+    if ($sga_redirigir = "si") {
+        return 301 https://$host$request_uri;
+    }
+
+    include /etc/nginx/sga/rutas.conf;
+}
+
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name _;
+
+    ssl_certificate     /etc/nginx/certs/sga.crt;
+    ssl_certificate_key /etc/nginx/certs/sga.key;
+    ssl_protocols       TLSv1.2 TLSv1.3;
+    ssl_session_cache   shared:SSL:10m;
+    ssl_session_timeout 1h;
+
+    include /etc/nginx/sga/rutas.conf;
+}
