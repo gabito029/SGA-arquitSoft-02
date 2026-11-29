@@ -1,0 +1,93 @@
+{
+  "escenario": "EQ-04/EQ-09 incremento 003: caché del catálogo",
+  "corridas": {
+    "redis": {
+      "peticiones": 5888,
+      "throughput_req_s": 19.54,
+      "errores": 0,
+      "p95_ms": 40.4,
+      "p95_bandeja_ms": 35.7,
+      "p95_detalle_ms": 28.6,
+      "p95_registro_ms": 58.9,
+      "postgres": {
+        "tup_returned": 2232387,
+        "tup_fetched": 237687,
+        "xact_commit": 11895,
+        "blks_read": 122,
+        "blks_hit": 327030
+      },
+      "filas_por_peticion": 419.5,
+      "filas_obtenidas_por_peticion": 40.4,
+      "transacciones_por_peticion": 2.02,
+      "redis_aciertos": 24668,
+      "redis_fallos": 8,
+      "redis_tasa_aciertos": 0.9997
+    },
+    "memoria": {
+      "peticiones": 5907,
+      "throughput_req_s": 19.6,
+      "errores": 0,
+      "p95_ms": 33.0,
+      "p95_bandeja_ms": 27.2,
+      "p95_detalle_ms": 19.7,
+      "p95_registro_ms": 54.7,
+      "postgres": {
+        "tup_returned": 2258415,
+        "tup_fetched": 248000,
+        "xact_commit": 11945,
+        "blks_read": 122,
+        "blks_hit": 333141
+      },
+      "filas_por_peticion": 424.3,
+      "filas_obtenidas_por_peticion": 42.0,
+      "transacciones_por_peticion": 2.02,
+      "redis_aciertos": 0,
+      "redis_fallos": 0,
+      "redis_tasa_aciertos": null
+    },
+    "sin-cache": {
+      "peticiones": 5089,
+      "throughput_req_s": 16.87,
+      "errores": 0,
+      "p95_ms": 687.3,
+      "p95_bandeja_ms": 863.2,
+      "p95_detalle_ms": 128.4,
+      "p95_registro_ms": 309.5,
+      "postgres": {
+        "tup_returned": 2011040,
+        "tup_fetched": 514555,
+        "xact_commit": 10303,
+        "blks_read": 122,
+        "blks_hit": 869527
+      },
+      "filas_por_peticion": 496.3,
+      "filas_obtenidas_por_peticion": 101.1,
+      "transacciones_por_peticion": 2.02,
+      "redis_aciertos": 0,
+      "redis_fallos": 0,
+      "redis_tasa_aciertos": null
+    },
+    "eq09-redis": {
+      "peticiones": 11736,
+      "throughput_req_s": 38.94,
+      "errores": 0,
+      "p95_ms": 55.9,
+      "p95_bandeja_ms": null,
+      "p95_detalle_ms": null,
+      "p95_registro_ms": null,
+      "postgres": {
+        "tup_returned": 7228866,
+        "tup_fetched": 647988,
+        "xact_commit": 23589,
+        "blks_read": 122,
+        "blks_hit": 1052516
+      },
+      "filas_por_peticion": 671.2,
+      "filas_obtenidas_por_peticion": 55.2,
+      "transacciones_por_peticion": 2.01,
+      "redis_aciertos": 49267,
+      "redis_fallos": 7,
+      "redis_tasa_aciertos": 0.9999
+    }
+  }
+}

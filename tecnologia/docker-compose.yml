@@ -61,6 +61,8 @@ services:
       # Caché del catálogo: redis salvo que el .env fije CACHE_BACKEND=memoria (medición EQ-04).
       CACHE_BACKEND: ${CACHE_BACKEND:-redis}
       REDIS_URL: redis://cache:6379/0
+      # false desactiva toda caché del catálogo (EQ-04 sin caché): CATALOGO_CACHE_ACTIVA=false docker compose up -d
+      CATALOGO_CACHE_ACTIVA: ${CATALOGO_CACHE_ACTIVA:-true}
     volumes:
       - documentos:/datos/documentos
     depends_on:

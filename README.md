@@ -36,6 +36,7 @@ proyecto.
 | Requisitos | 13 historias, 12 requisitos funcionales, 9 atributos de calidad y sus escenarios | [Análisis del sistema](docs/01-analisis-de-sistema/) |
 
 Cómo se llevó esta arquitectura a código: [SOLID y patrones](docs-sprint2/SOLID-y-patrones.md) ·
+[Análisis de la base de datos y de la caché](docs-sprint2/BD-y-cache.md) ·
 [Sprint 2: actividades y entregables](docs-sprint2/SPRINT-2.md).
 
 ## Stack
