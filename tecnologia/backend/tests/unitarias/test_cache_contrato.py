@@ -135,3 +135,34 @@ def test_5_devuelve_un_valor_igual_al_calculado(fabrica, valor):
         assert isinstance(leido[0].valor_unitario, Decimal)
         assert isinstance(leido[0].id, uuid.UUID)
         assert leido[0].categoria is Categoria.INTENDENCIA
+
+
+def test_la_memoria_de_peticion_lee_cada_clave_una_sola_vez_de_la_cache_compartida():
+    from app.modules.catalog.aplicacion.cache import MemoriaDePeticion
+
+    cliente = fakeredis.FakeRedis()
+    compartida = CacheRedis(cliente, 300)
+    lecturas = []
+    original = cliente.get
+    cliente.get = lambda clave: lecturas.append(clave) or original(clave)  # type: ignore[method-assign]
+
+    peticion = MemoriaDePeticion(compartida)
+    for _ in range(20):  # como las 20 filas de una página de la bandeja
+        assert peticion.obtener_o_calcular(("organo", ORGANO.id), lambda: ORGANO) == ORGANO
+    assert len(lecturas) == 1
+
+    # Otra petición vuelve a leer la caché compartida: no hay datos viejos entre peticiones.
+    compartida.invalidar()
+    otra = MemoriaDePeticion(compartida)
+    assert otra.obtener_o_calcular(("organo", ORGANO.id), lambda: RAIZ) == RAIZ
+
+
+def test_la_memoria_de_peticion_cumple_el_contrato_de_invalidacion():
+    from app.modules.catalog.aplicacion.cache import MemoriaDePeticion
+
+    peticion = MemoriaDePeticion(CacheTTL(300))
+    calcular = Contador(ORGANO)
+    peticion.obtener_o_calcular(("organo", ORGANO.id), calcular)
+    assert peticion.invalidar() == 1
+    peticion.obtener_o_calcular(("organo", ORGANO.id), calcular)
+    assert calcular.llamadas == 2

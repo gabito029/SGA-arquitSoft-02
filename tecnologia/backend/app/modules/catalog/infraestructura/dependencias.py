@@ -11,7 +11,7 @@ from functools import lru_cache
 from sqlalchemy.orm import Session
 
 from app.core.config import obtener_configuracion
-from app.modules.catalog.aplicacion.cache import CacheCatalogo
+from app.modules.catalog.aplicacion.cache import CacheCatalogo, MemoriaDePeticion
 from app.modules.catalog.aplicacion.cache_ttl import CacheTTL
 from app.modules.catalog.aplicacion.consultar_catalogo import SEGUNDOS_CACHE, ConsultarCatalogo
 from app.modules.catalog.infraestructura.cache_redis import CacheRedis, crear_cliente
@@ -47,5 +47,9 @@ def cache_configurada() -> CacheCatalogo | None:
 
 
 def construir_consulta_catalogo(sesion: Session) -> ConsultarCatalogo:
-    # CATALOGO_CACHE_ACTIVA=false la desactiva, para medir EQ-04 con y sin caché.
-    return ConsultarCatalogo(RepositorioCatalogoPostgres(sesion), cache_configurada())
+    # CATALOGO_CACHE_ACTIVA=false la desactiva, para medir EQ-04 con y sin caché. Con caché, una
+    # memoria de la petición evita leer la misma clave de Redis en cada fila de la bandeja.
+    cache = cache_configurada()
+    if cache is not None:
+        cache = MemoriaDePeticion(cache)
+    return ConsultarCatalogo(RepositorioCatalogoPostgres(sesion), cache)

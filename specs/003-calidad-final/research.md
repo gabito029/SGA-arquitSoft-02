@@ -14,6 +14,10 @@ Cada decisión indica qué se eligió, por qué y qué alternativas se descartar
 - **Por qué**: los casos de uso no cambian (FR-006) y Liskov se prueba con la misma batería de
   pruebas de contrato para ambas cachés. JSON en lugar de `pickle`: leer `pickle` de un servicio
   de red permitiría ejecutar código si Redis se compromete.
+- **Ajuste medido**: la primera corrida de EQ-04 con Redis dio p95 de 3 447 ms porque la bandeja
+  hacía ~80 lecturas a Redis por página (la misma clave en cada fila). Se agregó `MemoriaDePeticion`
+  (memoria de la petición delante de la caché compartida): la página pasa a 4 lecturas. Evidencia:
+  `evidencias/EQ-04/analisis-bd-cache-003-antes-memoria-peticion.json`.
 - **Alternativas**: `pickle` (riesgo de seguridad); `aiocache`/`dogpile.cache` (otra dependencia
   para dos métodos); caché HTTP en Nginx (cachearía respuestas con datos por usuario).
 

@@ -27,3 +27,14 @@ recibe `CacheCatalogo | None` (`None` = sin caché).
 7. Si Redis lanza un error, `obtener_o_calcular` devuelve `calcular()` y registra una advertencia;
    durante los 30 s siguientes no intenta Redis.
 8. `invalidar()` usa `SCAN` con el prefijo `sga:catalogo:v1:`; no borra claves ajenas.
+
+## Memoria de la petición (`MemoriaDePeticion`)
+
+Hallazgo de la primera medición de EQ-04 con Redis (p95 de 3 447 ms): la bandeja leía el mismo
+órgano y el mismo almacén en cada fila, unas 80 lecturas a Redis por página. `construir_consulta_catalogo`
+envuelve la caché configurada en una `MemoriaDePeticion`, que cumple el mismo protocolo y guarda
+cada clave solo durante la petición:
+
+9. Dentro de una petición, cada clave se lee una vez de la caché compartida.
+10. Entre peticiones no guarda nada, así que la garantía 6 (invalidación vista por todas las
+    instancias) no cambia.
