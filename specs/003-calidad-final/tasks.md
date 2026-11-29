@@ -121,11 +121,11 @@ verifica las cabeceras; `https://localhost:8443/health` responde.
 **Independent Test**: `evidencias/EQ-05/` tiene los tres reportes y el resumen; `evidencias/EQ-04/`
 tiene las tres corridas; `evidencias/README.md` los resume.
 
-- [ ] T031 [US3] Crear `E/lighthouse/medir-eq05.mjs` (research §5): Chromium de Playwright con `puppeteer-core`, inicio de sesión de oficial.bim11 en la misma pestaña, auditoría en modo celular de inicio de sesión, nueva solicitud y bandeja; guarda `.report.html`/`.report.json` y `resumen-eq05.json` (puntajes y campos del formulario) en `evidencias/EQ-05/` (data-model.md §3 Reportes de evidencia)
-- [ ] T032 [US3] Ejecutar la medición EQ-05; si alguna pantalla queda < 80 en accesibilidad o buenas prácticas, corregir la causa en `F/src/` o en Nginx (con su prueba Jest si es lógica) y medir de nuevo; si no se puede corregir, registrarlo como no cumplido con su motivo
-- [ ] T033 [US3] Repetir EQ-04 con `tecnologia/pruebas/k6/eq04_rendimiento.js` reiniciando la base antes de cada corrida: Redis, memoria (`CACHE_BACKEND=memoria`) y sin caché (`CATALOGO_CACHE_ACTIVA=false`), y EQ-09 con `--scale api=2` y Redis; guardar los resúmenes en `evidencias/EQ-04/` y `evidencias/EQ-09/` (data-model.md §3 Reportes de evidencia)
-- [ ] T034 [US3] Guardar la salida de la suite Playwright (con su duración total, SC-001 < 5 min) en `evidencias/E2E/resultado-e2e.txt` y su reporte HTML en `evidencias/E2E/reporte/`
-- [ ] T035 [US3] Actualizar `evidencias/README.md`: EQ-05 con Lighthouse (puntajes por pantalla y campos), EQ-04/EQ-09 con Redis frente a memoria y sin caché, la suite E2E, y el cierre de DT-02 (FR-021)
+- [X] T031 [US3] Crear `E/lighthouse/medir-eq05.mjs` (research §5): Chromium de Playwright con `puppeteer-core`, inicio de sesión de oficial.bim11 en la misma pestaña, auditoría en modo celular de inicio de sesión, nueva solicitud y bandeja; guarda `.report.html`/`.report.json` y `resumen-eq05.json` (puntajes y campos del formulario) en `evidencias/EQ-05/` (data-model.md §3 Reportes de evidencia)
+- [X] T032 [US3] Ejecutar la medición EQ-05; si alguna pantalla queda < 80 en accesibilidad o buenas prácticas, corregir la causa en `F/src/` o en Nginx (con su prueba Jest si es lógica) y medir de nuevo; si no se puede corregir, registrarlo como no cumplido con su motivo
+- [X] T033 [US3] Repetir EQ-04 con `tecnologia/pruebas/k6/eq04_rendimiento.js` reiniciando la base antes de cada corrida: Redis, memoria (`CACHE_BACKEND=memoria`) y sin caché (`CATALOGO_CACHE_ACTIVA=false`), y EQ-09 con `--scale api=2` y Redis; guardar los resúmenes en `evidencias/EQ-04/` y `evidencias/EQ-09/` (data-model.md §3 Reportes de evidencia)
+- [X] T034 [US3] Guardar la salida de la suite Playwright (con su duración total, SC-001 < 5 min) en `evidencias/E2E/resultado-e2e.txt` y su reporte HTML en `evidencias/E2E/reporte/`
+- [X] T035 [US3] Actualizar `evidencias/README.md`: EQ-05 con Lighthouse (puntajes por pantalla y campos), EQ-04/EQ-09 con Redis frente a memoria y sin caché, la suite E2E, y el cierre de DT-02 (FR-021)
 
 **Checkpoint**: evidencias completas y enlazadas.
 
@@ -133,9 +133,9 @@ tiene las tres corridas; `evidencias/README.md` los resume.
 
 ## Phase 8: Polish & Cross-Cutting Concerns
 
-- [ ] T036 [P] Actualizar `tecnologia/docker-compose.yml` (comentario de cabecera), `README.md` (Redis, HTTPS, E2E, Lighthouse, CD y comandos) y `specs/001-flujo-solicitud`/`002` solo si citan algo que cambió (no `docs/`)
-- [ ] T037 Ejecutar toda la validación de quickstart.md (Ruff, pytest, ESLint, `tsc`, Jest, Playwright, Compose con HTTPS) y la colección Newman sin regresiones
-- [ ] T038 Revisar que ningún archivo versionado contiene secretos (`git grep` de claves, contraseñas y `PRIVATE KEY`) y que `.gitignore` cubre `certs/`, `playwright-report/` y `test-results/`
+- [X] T036 [P] Actualizar `tecnologia/docker-compose.yml` (comentario de cabecera), `README.md` (Redis, HTTPS, E2E, Lighthouse, CD y comandos) y `specs/001-flujo-solicitud`/`002` solo si citan algo que cambió (no `docs/`)
+- [ ] T037 (PENDIENTE: Newman 81 de 82; la aserción que sube el PDF descargado falla porque el sandbox de Newman no envía bytes desde un buffer) Ejecutar toda la validación de quickstart.md (Ruff, pytest, ESLint, `tsc`, Jest, Playwright, Compose con HTTPS) y la colección Newman sin regresiones
+- [X] T038 Revisar que ningún archivo versionado contiene secretos (`git grep` de claves, contraseñas y `PRIVATE KEY`) y que `.gitignore` cubre `certs/`, `playwright-report/` y `test-results/`
 
 ---
 

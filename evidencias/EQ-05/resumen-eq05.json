@@ -1,0 +1,43 @@
+{
+  "escenario": "EQ-05 usabilidad: registro desde un celular (incremento 003)",
+  "herramienta": "Lighthouse 13.6.0 (API de Node, modo celular)",
+  "fecha": "2026-11-29T21:50:58.930Z",
+  "base": "https://localhost:8443",
+  "usuario": "oficial.bim11",
+  "umbral": 80,
+  "campos_formulario_registro": 3,
+  "campos_maximo": 5,
+  "pantallas": [
+    {
+      "pantalla": "Inicio de sesión",
+      "url": "https://localhost:8443/ingresar",
+      "accesibilidad": 100,
+      "buenas_practicas": 100,
+      "rendimiento": 100,
+      "seo": 100,
+      "cumple": true,
+      "auditorias_fallidas": []
+    },
+    {
+      "pantalla": "Registro de solicitud",
+      "url": "https://localhost:8443/solicitudes/nueva",
+      "accesibilidad": 100,
+      "buenas_practicas": 100,
+      "rendimiento": 91,
+      "seo": 100,
+      "cumple": true,
+      "auditorias_fallidas": []
+    },
+    {
+      "pantalla": "Bandeja de firmas",
+      "url": "https://localhost:8443/bandeja",
+      "accesibilidad": 100,
+      "buenas_practicas": 100,
+      "rendimiento": 91,
+      "seo": 100,
+      "cumple": true,
+      "auditorias_fallidas": []
+    }
+  ],
+  "cumple": true
+}
