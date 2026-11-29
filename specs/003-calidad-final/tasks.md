@@ -139,6 +139,27 @@ tiene las tres corridas; `evidencias/README.md` los resume.
 
 ---
 
+## Phase 9: Refuerzo del Sprint 2 (pedido de la autora del 2026-11-29)
+
+**Goal**: Jest para las reglas de negocio por la API (actividad 7) y el análisis de la base de
+datos y de la caché (actividad 5). Constitución v1.5.0 (Jest + Supertest como complemento externo).
+
+**Independent Test**: `npm test` en `tecnologia/pruebas/jest-api/` en verde contra Docker Compose, con
+reportes en `evidencias/EQ-07/jest-api/`; `docs-sprint2/BD-y-cache.md` con los EXPLAIN y las
+mediciones de k6 enlazadas.
+
+- [X] T039 Enmendar la constitución a v1.5.0: Jest + Supertest por HTTP como ampliación; el backend no se prueba internamente con Jest (`.specify/memory/constitution.md`)
+- [X] T040 [P] Crear `tecnologia/pruebas/jest-api/` (Jest + ts-jest + Supertest + jest-junit, `jest.config.cjs`, `tsconfig.json`) con la biblioteca `apoyo/api.ts` (contraseña por `CONTRASENA_DEMO`, URL por `API_URL`)
+- [X] T041 [P] Escribir las suites de `tecnologia/pruebas/jest-api/pruebas/`: sesión (200/401), registro y envío (422 sin ítems, cantidad 0, ítem repetido), RN03 (409 `REQUIERE_COLOGE`), conducto regular (orden, 409 doble firma, 404 otra División, 422 sin `documento_revisado`), stock (409 `STOCK_INSUFICIENTE`, descuento), integridad (INTEGRA, PDF AUTENTICO/ALTERADO) y anulación (solo desde BORRADOR)
+- [X] T042 Ejecutar la suite con cobertura y guardar `resultados-junit.xml` y `cobertura/` en `evidencias/EQ-07/jest-api/`
+- [X] T043 Agregar el job `jest-api` a `.github/workflows/ci.yml` (Docker Compose, espera de `/health`, `npm ci`, `npm run test:cov`, artefacto con los reportes)
+- [ ] T044 Crear `tecnologia/pruebas/k6/medir-eq04-003.sh` y medir EQ-04 sin caché, con caché en memoria y con Redis, y EQ-09 con Redis, registrando `pg_stat_database` y los aciertos de Redis en `evidencias/EQ-04/analisis-bd-cache-003.json`
+- [ ] T045 Crear `tecnologia/pruebas/sql/explain-consultas-criticas.sh` y guardar el `EXPLAIN (ANALYZE, BUFFERS)` de la bandeja paginada, el detalle, el catálogo y el stock, antes y después de los índices de 0004, en `evidencias/EQ-04/explain-003/`
+- [ ] T046 Escribir `docs-sprint2/BD-y-cache.md` (consultas críticas y sus EXPLAIN, pool, transacciones y bloqueos de ADR-003, estrategia de caché y lo que nunca se cachea, comparación medida con k6 y tasa de aciertos, estrategia de crecimiento) y enlazarlo desde `docs-sprint2/SPRINT-2.md` y `README.md`
+- [ ] T047 Actualizar `docs-sprint2/SPRINT-2.md`: actividad 7 (Jest valida las reglas de negocio por la API y la interfaz en el frontend; pytest prueba el backend internamente) y actividad 5 (enlace a BD-y-cache.md)
+
+---
+
 ## Dependencies & Execution Order
 
 - **Setup (F1)** → **Foundational (F2)** → historias.
@@ -147,6 +168,7 @@ tiene las tres corridas; `evidencias/README.md` los resume.
 - **US5 (F6)** depende de T005 (nombres de imagen) y T026 (HTTPS en `web`).
 - **US3 (F7)** depende de US1, US2 y US4 (mide sus resultados).
 - **Polish (F8)** al final.
+- **Refuerzo (F9)**: T042 y T043 necesitan Docker Compose libre (después de T044, que reinicia la base); T046 usa los resultados de T044 y T045.
 
 Dentro de cada historia: pruebas primero (deben fallar), luego implementación, luego prueba rápida.
 
