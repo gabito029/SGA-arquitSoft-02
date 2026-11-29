@@ -1,24 +1,17 @@
 <!--
 Informe de impacto de sincronización (Sync Impact Report)
-- Cambio de versión: 1.3.0 → 1.4.0 (MINOR).
-  Motivo: se aprueba un contenedor nuevo (Redis, DV-11), se amplían las pruebas con Playwright, se
-  fija cómo se ejecuta Lighthouse para EQ-05 y se cierra DT-02 con el incremento 003. Se amplía
-  materialmente la guía de los principios VI, VII, VIII y X; ningún principio se elimina ni se
-  redefine, así que no es MAJOR.
-- Enmienda por pedido de la autora para el incremento 003 (2026-11-29). `docs/` no se modifica.
+- Cambio de versión: 1.4.0 → 1.5.0 (MINOR).
+  Motivo: se aprueba una suite Jest + Supertest que prueba las reglas de negocio por HTTP (Sprint 2,
+  actividad 7) y se precisa el alcance de la prohibición de Jest en el backend. Amplía
+  materialmente la guía del principio VI; ningún principio se elimina ni se redefine.
+- Enmienda por pedido de la autora (2026-11-29, refuerzo del Sprint 2). `docs/` no se modifica.
 - Principios modificados:
-  VI. Pruebas: se añade Playwright (E2E del navegador) como ampliación integrada al CI.
-  VII. Atributos de calidad: EQ-05 con el paquete `lighthouse` por su API de Node, en modo celular.
-  VIII. Datos y caché: Redis aprobado (DV-11) como caché compartida, opcional y desactivable, solo
-        del catálogo; si falla, la API lee de PostgreSQL.
-  X. Actores y seguridad: DT-02 se cierra con el incremento 003 (HTTPS en Nginx).
-- Secciones modificadas: "Conflictos con docs/ y su resolución" (filas nuevas DV-11, Playwright y
-  Lighthouse; DT-02 cerrada; fila de la caché actualizada); "Flujo de desarrollo y puertas de
-  calidad".
+  VI. Pruebas: "Jest NO PUEDE usarse en el backend" significa que el código Python no se prueba
+      internamente con Jest; se añade la suite Jest + Supertest de la API como ampliación.
+- Secciones modificadas: "Conflictos con docs/ y su resolución" (fila nueva de Jest + Supertest).
 - Secciones añadidas: ninguna. Secciones eliminadas: ninguna.
 - Plantillas dependientes: no se modifican; leen la constitución en tiempo de ejecución.
-- Artefactos afectados: specs/003-calidad-final/plan.md cita esta enmienda (DV-11, Playwright,
-  Lighthouse y DT-02).
+- Artefactos afectados: specs/003-calidad-final/tasks.md (fase 9, refuerzo del Sprint 2).
 - Pendientes: ninguno con marcador TODO.
 -->
 
@@ -105,7 +98,14 @@ servicio la mantiene al día.
 - **Backend**: las funcionalidades y reglas de negocio DEBEN tener pruebas automatizadas con las
   herramientas de `docs/` (ADR-011): **pytest** (unitarias), **pytest + httpx** (integración de la
   API) y **pytest-cov** (reporte de cobertura), más **Ruff** para el análisis estático. Jest NO
-  PUEDE usarse en el backend.
+  PUEDE usarse en el backend: el código Python no se prueba internamente con Jest.
+- **Reglas de negocio por la API con Jest + Supertest (ampliación aprobada, v1.5.0)**: una suite
+  en `tecnologia/pruebas/jest-api/` prueba por HTTP, contra el sistema levantado, el inicio de
+  sesión, las validaciones, RN03, el conducto regular, el stock, la integridad y la anulación. Es
+  un complemento externo, como Postman/Newman; pytest sigue siendo la fuente de verdad de la
+  lógica y de la cobertura de los módulos críticos. La contraseña de demo llega por variable de
+  entorno y sus reportes (JUnit y cobertura de su biblioteca de apoyo) van en
+  `evidencias/EQ-07/jest-api/`.
 - **Frontend**: la lógica de la interfaz (validaciones de formularios, acciones visibles por rol y
   estado, rutas protegidas, manejo de errores y estados de carga) y sus componentes principales
   DEBEN tener pruebas con **Jest**, con **reporte de cobertura** y un umbral mínimo del **60 %**
@@ -121,7 +121,7 @@ servicio la mantiene al día.
   (E2E por la API).
 - Un pipeline de **GitHub Actions** DEBE ejecutar, en cada push y cada pull request, Ruff y pytest
   con cobertura en el backend, el lint y Jest con cobertura en el frontend y, desde 003, la suite
-  Playwright contra Docker Compose. Un pipeline en rojo
+  Playwright y la suite Jest + Supertest contra Docker Compose. Un pipeline en rojo
   bloquea la integración, y los reportes de cobertura se publican como artefactos.
 
 **Justificación:** los errores en estas reglas comprometen la integridad del proceso logístico.
@@ -247,6 +247,7 @@ indicadas, se resuelven a favor de `docs/` según el principio I (decisiones de 
 | Firma del incremento 001 verificada sin PDF | SHA-256 + Ed25519 con PDF verificable (ADR-004, RF05, ADR-010) | **DT-01 cerrada (v1.3.0)**: el incremento 002 emite el PDF verificable de cada estado firmado y del acta (IX) |
 | Entorno local por HTTP | Comunicación por HTTPS (AC01) | **DT-02 cerrada (v1.4.0)**: el incremento 003 configura HTTPS en Nginx con el despliegue; HTTP solo se admite en el entorno local y en el despliegue redirige a HTTPS (X) |
 | Caché compartida con Redis (incremento 003) | El C4 nivel 2 no tiene contenedor de caché | **Desviación aprobada DV-11 (v1.4.0)**: Redis opcional y desactivable, solo para el catálogo; sin él el sistema funciona como en `docs/` (VIII) |
+| Reglas de negocio con Jest + Supertest por la API (Sprint 2, actividad 7) | Backend con pytest (ADR-011); `docs/` no define Jest | **Ampliación aprobada (v1.5.0)**: Jest + Supertest prueba la API por HTTP desde fuera del proceso; el backend no se prueba internamente con Jest y pytest sigue siendo el criterio (VI) |
 | Pruebas E2E del navegador con Playwright | `docs/` no define pruebas del navegador; EQ-08 es E2E por la API con pytest | **Ampliación aprobada (v1.4.0)**: Playwright como complemento integrado al CI; pytest sigue siendo el criterio (VI) |
 | EQ-05 con Lighthouse "CLI" | EQ-05: Lighthouse en Chrome DevTools, modo celular | **Aclaración (v1.4.0)**: el paquete `lighthouse` por su API de Node, con las mismas auditorías y la misma emulación (VII) |
 | Resultado de la verificación: ALTERADO (EQ-02) frente a ALTERADA (specs de 001) | EQ-02: "el sistema indica que fue alterado" (ALTERADO) | **Resuelto (v1.3.0)**: un PDF se verifica como AUTENTICO/ALTERADO; las firmas de un requerimiento, como INTEGRA/ALTERADA. Ambas detectan el 100 % de las alteraciones (IX) |
@@ -312,4 +313,4 @@ cierra con el incremento 003 (v1.4.0)**, que configura el despliegue con HTTPS. 
 - **Revisión de cumplimiento:** cada plan y cada cierre de incremento verifican el cumplimiento de
   los principios; los incumplimientos se corrigen o se justifican explícitamente.
 
-**Version**: 1.4.0 | **Ratified**: 2026-11-22 | **Last Amended**: 2026-11-29
+**Version**: 1.5.0 | **Ratified**: 2026-11-22 | **Last Amended**: 2026-11-29
