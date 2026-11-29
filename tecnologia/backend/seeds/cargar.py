@@ -241,7 +241,23 @@ def main() -> int:
         "Seeds cargados: {organos} órganos, {almacenes} almacenes, {items} ítems, "
         "{usuarios} usuarios ({usuarios_nuevos} nuevos).".format(**resumen)
     )
+    _invalidar_cache_catalogo()
     return 0
+
+
+def _invalidar_cache_catalogo() -> None:
+    """Tras cargar el catálogo, todas las instancias deben leerlo al día (FR-007, DV-11).
+
+    Si la caché no responde, los seeds no fallan: las entradas vencen solas a los 300 s.
+    """
+    from app.modules.catalog.infraestructura.invalidar_cache import invalidar_catalogo
+
+    try:
+        borradas = invalidar_catalogo()
+    except Exception as error:  # noqa: BLE001 - la caché nunca impide cargar los seeds
+        print(f"Aviso: no se pudo invalidar la caché del catálogo ({error}).", file=sys.stderr)
+        return
+    print(f"Caché del catálogo invalidada ({borradas} entradas).")
 
 
 if __name__ == "__main__":

@@ -1,8 +1,8 @@
 """Caché en memoria del proceso con tiempo de vida (research §7).
 
 Solo se usa para datos que casi no cambian (catálogo y estructura orgánica). Con varias
-instancias, cada una puede quedar desactualizada como mucho durante el TTL, lo que es aceptable
-para estos datos.
+instancias, cada una puede quedar desactualizada como mucho durante el TTL; para compartirla entre
+instancias está ``CacheRedis`` (incremento 003), que cumple el mismo contrato ``CacheCatalogo``.
 """
 
 import threading
@@ -29,10 +29,11 @@ class CacheTTL:
             self._entradas[clave] = (ahora + self._segundos, valor)
         return valor
 
-    def invalidar(self, clave: Hashable | None = None) -> None:
-        """Borra una entrada, o todas si no se indica la clave."""
+    def invalidar(self, clave: Hashable | None = None) -> int:
+        """Borra una entrada, o todas si no se indica la clave. Devuelve cuántas borró."""
         with self._candado:
             if clave is None:
+                borradas = len(self._entradas)
                 self._entradas.clear()
-            else:
-                self._entradas.pop(clave, None)
+                return borradas
+            return 0 if self._entradas.pop(clave, None) is None else 1

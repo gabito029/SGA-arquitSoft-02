@@ -1,13 +1,13 @@
 """Caso de uso: consultar el catálogo (ítems activos y estructura orgánica), con caché.
 
-Research §7.
+Research §7 (001) y §1 (003): la caché llega por el protocolo ``CacheCatalogo`` (memoria o Redis).
 
 Es el servicio público del módulo ``catalog``: los demás módulos lo usan a él, nunca sus tablas.
 """
 
 import uuid
 
-from app.modules.catalog.aplicacion.cache_ttl import CacheTTL
+from app.modules.catalog.aplicacion.cache import CacheCatalogo
 from app.modules.catalog.dominio.entidades import Almacen, Item, Organo
 from app.modules.catalog.dominio.puertos import RepositorioCatalogo
 from app.modules.catalog.dominio.tipos import Categoria
@@ -16,7 +16,7 @@ SEGUNDOS_CACHE = 300
 
 
 class ConsultarCatalogo:
-    def __init__(self, repositorio: RepositorioCatalogo, cache: CacheTTL | None) -> None:
+    def __init__(self, repositorio: RepositorioCatalogo, cache: CacheCatalogo | None) -> None:
         self._repositorio = repositorio
         self._cache = cache
 

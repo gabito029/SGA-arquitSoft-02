@@ -27,6 +27,16 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
+      # Caché compartida del catálogo (DV-11): pruebas de integración con un Redis real.
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
     env:
       # Valores solo para CI; no son secretos reales.
       DATABASE_URL: postgresql+psycopg://sga:sga-ci@localhost:5432/sga_test
@@ -35,6 +45,7 @@ jobs:
       JWT_MINUTOS: "60"
       UMBRAL_MONTO_ALTO: "50000"
       CONTRASENA_DEMO: demo-ci
+      REDIS_URL_TEST: redis://localhost:6379/0
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
