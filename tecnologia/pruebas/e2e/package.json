@@ -1,0 +1,17 @@
+{
+  "name": "sga-pruebas-e2e",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "test": "playwright test",
+    "eq05": "node lighthouse/medir-eq05.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@types/node": "20.19.43",
+    "lighthouse": "13.6.0",
+    "puppeteer-core": "25.19.0",
+    "typescript": "5.7.2"
+  }
+}

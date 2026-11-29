@@ -1,7 +1,10 @@
 # SGA: entorno local con Docker Compose (C4 nivel 2, ADR-012 y ADR-013).
 # Uso: cp .env.example .env  →  docker compose up --build -d
 # Desde 002 la api guarda los PDF emitidos en el volumen "documentos" (ADR-010), sin sobrescribir.
-# Pendiente (EQ-06, EQ-09): uptime-kuma y el escalamiento con --scale api=2.
+# Desde 003 el catálogo se cachea en Redis ("cache", DV-11), compartido por todas las instancias
+# (docker compose up -d --scale api=2 api). Si Redis cae, la api lee de PostgreSQL.
+# Nginx ("web") sirve HTTP en 8080 (solo local, DT-02) y HTTPS en 8443. Servidor:
+# docker-compose.despliegue.yml. Pendiente (EQ-06): uptime-kuma.
 
 services:
   db:
@@ -22,8 +25,31 @@ services:
       retries: 10
     restart: unless-stopped
 
+  # Caché compartida del catálogo (DV-11). Sin persistencia: se puede vaciar sin perder datos.
+  cache:
+    image: redis:7-alpine
+    command:
+      [
+        "redis-server",
+        "--save",
+        "",
+        "--appendonly",
+        "no",
+        "--maxmemory",
+        "64mb",
+        "--maxmemory-policy",
+        "allkeys-lru",
+      ]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
   api:
     build: ./backend
+    image: sga-api:latest
     env_file: .env
     environment:
       # Dentro de la red de Compose la base de datos está en el host "db".
@@ -32,11 +58,16 @@ services:
       CARGAR_SEEDS: ${CARGAR_SEEDS:-true}
       # Los PDF firmados se guardan en el volumen "documentos" (ADR-010, C4 nivel 2).
       DOCUMENTOS_DIR: /datos/documentos
+      # Caché del catálogo: redis salvo que el .env fije CACHE_BACKEND=memoria (medición EQ-04).
+      CACHE_BACKEND: ${CACHE_BACKEND:-redis}
+      REDIS_URL: redis://cache:6379/0
     volumes:
       - documentos:/datos/documentos
     depends_on:
       db:
         condition: service_healthy
+      cache:
+        condition: service_started
     restart: always
     healthcheck:
       test:
@@ -55,6 +86,7 @@ services:
     build:
       context: .
       dockerfile: frontend/Dockerfile
+    image: sga-web:latest
     ports:
       - "8080:80"
     depends_on:

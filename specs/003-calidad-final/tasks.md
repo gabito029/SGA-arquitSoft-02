@@ -26,16 +26,16 @@ cabeceras nuevas, resultado de la E2E).
 
 ## Phase 1: Setup
 
-- [ ] T001 Agregar `redis>=5,<6` a las dependencias y `fakeredis>=2.23` a `dev` en `B/pyproject.toml`, e instalarlas en el entorno local
-- [ ] T002 [P] Crear el paquete `E/` con `package.json` (`@playwright/test`, `lighthouse`, `puppeteer-core`, `typescript`, `@types/node`; scripts `test` y `eq05`), `package-lock.json`, `tsconfig.json`, `playwright.config.ts` (solo Chromium, `workers: 1`, `baseURL` desde `E2E_URL` con `http://localhost:8080` por defecto, reporte HTML y `trace: 'retain-on-failure'`) y `.gitignore` de `playwright-report/` y `test-results/` (research §4)
-- [ ] T003 [P] Agregar a `tecnologia/.env.example` `CACHE_BACKEND`, `REDIS_URL`, `DB_POOL_SIZE` y `DB_MAX_OVERFLOW` sin secretos, con comentarios (contracts/configuracion.md)
+- [X] T001 Agregar `redis>=5,<6` a las dependencias y `fakeredis>=2.23` a `dev` en `B/pyproject.toml`, e instalarlas en el entorno local
+- [X] T002 [P] Crear el paquete `E/` con `package.json` (`@playwright/test`, `lighthouse`, `puppeteer-core`, `typescript`, `@types/node`; scripts `test` y `eq05`), `package-lock.json`, `tsconfig.json`, `playwright.config.ts` (solo Chromium, `workers: 1`, `baseURL` desde `E2E_URL` con `http://localhost:8080` por defecto, reporte HTML y `trace: 'retain-on-failure'`) y `.gitignore` de `playwright-report/` y `test-results/` (research §4)
+- [X] T003 [P] Agregar a `tecnologia/.env.example` `CACHE_BACKEND`, `REDIS_URL`, `DB_POOL_SIZE` y `DB_MAX_OVERFLOW` sin secretos, con comentarios (contracts/configuracion.md)
 
 ---
 
 ## Phase 2: Foundational (bloquea a todas las historias)
 
-- [ ] T004 Agregar `cache_backend` (`memoria`|`redis`, por defecto `memoria`), `redis_url`, `db_pool_size` (10, > 0) y `db_max_overflow` (10, ≥ 0) a `B/app/core/config.py`, y usar los dos últimos más `pool_recycle=1800` en `obtener_motor()` de `B/app/core/base_datos.py`, con una prueba en `B/tests/unitarias/test_configuracion_003.py` de los valores por defecto (2 × (10 + 10) ≤ 90, FR-012) y de la validación de `cache_backend` (contracts/configuracion.md, research §6)
-- [ ] T005 Agregar el servicio `cache` (`redis:7-alpine`, `--save "" --appendonly no --maxmemory 64mb --maxmemory-policy allkeys-lru`, healthcheck `redis-cli ping`, sin puertos publicados) a `tecnologia/docker-compose.yml`; en `api` fijar `CACHE_BACKEND: ${CACHE_BACKEND:-redis}` y `REDIS_URL: redis://cache:6379/0`, `depends_on: cache: service_started`, y nombrar las imágenes `sga-api` y `sga-web` (research §9)
+- [X] T004 Agregar `cache_backend` (`memoria`|`redis`, por defecto `memoria`), `redis_url`, `db_pool_size` (10, > 0) y `db_max_overflow` (10, ≥ 0) a `B/app/core/config.py`, y usar los dos últimos más `pool_recycle=1800` en `obtener_motor()` de `B/app/core/base_datos.py`, con una prueba en `B/tests/unitarias/test_configuracion_003.py` de los valores por defecto (2 × (10 + 10) ≤ 90, FR-012) y de la validación de `cache_backend` (contracts/configuracion.md, research §6)
+- [X] T005 Agregar el servicio `cache` (`redis:7-alpine`, `--save "" --appendonly no --maxmemory 64mb --maxmemory-policy allkeys-lru`, healthcheck `redis-cli ping`, sin puertos publicados) a `tecnologia/docker-compose.yml`; en `api` fijar `CACHE_BACKEND: ${CACHE_BACKEND:-redis}` y `REDIS_URL: redis://cache:6379/0`, `depends_on: cache: service_started`, y nombrar las imágenes `sga-api` y `sga-web` (research §9)
 
 **Checkpoint**: `docker compose up --build -d` levanta db, cache, api y web; `/health` responde.
 
