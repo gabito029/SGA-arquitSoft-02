@@ -1,6 +1,7 @@
 # SGA: Sistema de Gestión de Almacén con Firma Digital
 
 [![CI](https://github.com/gabito029/SGA-arquitSoft-02/actions/workflows/ci.yml/badge.svg)](https://github.com/gabito029/SGA-arquitSoft-02/actions/workflows/ci.yml)
+[![CD](https://github.com/gabito029/SGA-arquitSoft-02/actions/workflows/cd.yml/badge.svg)](https://github.com/gabito029/SGA-arquitSoft-02/actions/workflows/cd.yml)
 
 **Autora:** Rodrigo Cutipa, Gabriela Ana ·
 **Curso:** IS488 Arquitectura de Software, Universidad Nacional de San Cristóbal de Huamanga
@@ -45,10 +46,11 @@ Cómo se llevó esta arquitectura a código: [SOLID y patrones](docs-sprint2/SOL
 | Backend | Python + FastAPI, SQLAlchemy, Pydantic, Alembic |
 | Firma digital y PDF | `cryptography` (SHA-256 + Ed25519) y ReportLab |
 | Base de datos | PostgreSQL 16 |
-| Proxy y balanceo | Nginx |
+| Proxy, balanceo y HTTPS | Nginx (TLS 1.2/1.3, cabeceras de caché para CDN) |
+| Caché compartida | Redis 7, opcional y solo para el catálogo (desviación aprobada DV-11) |
 | Contenedores | Docker Compose |
-| Pruebas y calidad | pytest + httpx (backend), Jest + Testing Library (frontend), Postman/Newman, k6, Ruff, ESLint |
-| CI | GitHub Actions |
+| Pruebas y calidad | pytest + httpx (backend), Jest + Testing Library (frontend), Jest + Supertest (reglas de negocio por la API), Playwright (E2E en el navegador), Postman/Newman, k6, Lighthouse, Ruff, ESLint |
+| CI/CD | GitHub Actions: CI en cada push y CD por SSH a un servidor con Docker Compose |
 
 ## Cómo levantarlo
 
@@ -59,20 +61,26 @@ Requisitos: Docker Desktop con Docker Compose v2. Para correr las pruebas fuera 
 cd tecnologia
 cp .env.example .env                                      # completar los valores; nunca se versiona
 python backend/scripts/generar_clave_firma.py >> .env     # clave Ed25519 del sistema (requiere el entorno virtual del backend)
-docker compose up --build -d                              # db, api y web
-curl -s http://localhost:8080/health
+docker compose up --build -d                              # db, cache (Redis), api y web
+curl -s http://localhost:8080/health                      # HTTP, solo en el entorno local
+curl -ks https://localhost:8443/health                    # HTTPS (certificado autofirmado)
 ```
 
 Para empezar con la base vacía (solo los seeds): `docker compose down -v && docker compose up -d`.
 
 Guías paso a paso: [quickstart de 001](specs/001-flujo-solicitud/quickstart.md) (flujo
-completo) y [quickstart de 002](specs/002-documento-firmado/quickstart.md) (documento y PDF).
+completo), [quickstart de 002](specs/002-documento-firmado/quickstart.md) (documento y PDF) y
+[quickstart de 003](specs/003-calidad-final/quickstart.md) (E2E, Redis, HTTPS y despliegue).
+
+Para escalar la API: `docker compose up -d --scale api=2 api`. Todas las instancias comparten el
+catálogo en Redis. Con `CACHE_BACKEND=memoria` cada instancia usa su propia caché, y con
+`CATALOGO_CACHE_ACTIVA=false` no hay caché. Si Redis cae, la API lee de PostgreSQL.
 
 ### URLs
 
 | Servicio | URL |
 |---|---|
-| Aplicación web | http://localhost:8080 |
+| Aplicación web | http://localhost:8080 · https://localhost:8443 |
 | Swagger UI (OpenAPI) | http://localhost:8080/docs |
 | Esquema OpenAPI | http://localhost:8080/openapi.json |
 | Salud | http://localhost:8080/health |
@@ -100,7 +108,7 @@ su especificación aprobada. Se usa [Spec Kit](https://github.com/github/spec-ki
 y cada incremento sigue el flujo `/speckit-specify` → `/speckit-clarify` → `/speckit-plan` →
 `/speckit-tasks` → `/speckit-analyze` → `/speckit-implement`.
 
-- **Constitución:** [`.specify/memory/constitution.md`](.specify/memory/constitution.md) (v1.3.0).
+- **Constitución:** [`.specify/memory/constitution.md`](.specify/memory/constitution.md) (v1.4.0).
   Fija los principios no negociables (fidelidad a `docs/`, pruebas, seguridad) y registra cada
   desviación aprobada de `docs/` con su motivo.
 - Cada incremento tiene su `spec.md` (historias trazadas a HU y RF, criterios de aceptación),
@@ -111,6 +119,7 @@ y cada incremento sigue el flujo `/speckit-specify` → `/speckit-clarify` → `
 |---|---|---|
 | **001** Flujo de solicitud | Registro y envío; conducto regular con firma Ed25519 por nivel; aprobación del almacén; despacho con bloqueo de stock; acta de recepción firmada; verificación de integridad; línea de tiempo y anulación | [spec](specs/001-flujo-solicitud/spec.md) · [plan](specs/001-flujo-solicitud/plan.md) · [tareas](specs/001-flujo-solicitud/tasks.md) · [OpenAPI](specs/001-flujo-solicitud/contracts/openapi.yaml) |
 | **002** Documento firmado y PDF verificable | Documento oficial con sus sellos; revisión obligatoria antes de firmar; PDF firmado con código de verificación; PDF del acta; verificación de un PDF subido (AUTENTICO o ALTERADO) | [spec](specs/002-documento-firmado/spec.md) · [plan](specs/002-documento-firmado/plan.md) · [tareas](specs/002-documento-firmado/tasks.md) · [OpenAPI](specs/002-documento-firmado/contracts/openapi.yaml) |
+| **003** Calidad final para el despliegue | E2E con Playwright en el CI; caché compartida en Redis; índices de la bandeja y estrategia de crecimiento de la base; cabeceras para CDN; HTTPS (cierra DT-02); EQ-05 con Lighthouse; CD por SSH | [spec](specs/003-calidad-final/spec.md) · [plan](specs/003-calidad-final/plan.md) · [tareas](specs/003-calidad-final/tasks.md) · [contratos](specs/003-calidad-final/contracts/) · [estrategia de la BD](tecnologia/backend/estrategia-crecimiento-bd.md) |
 
 ## Evidencias de calidad
 
@@ -123,12 +132,13 @@ El detalle, con el resultado y si cumple, está en [`evidencias/README.md`](evid
 | EQ-01 Seguridad | 536 de 536 intentos no autorizados rechazados | ✅ |
 | EQ-02 Integridad | 11 de 11 alteraciones detectadas; PDF auténtico → AUTENTICO, con un byte cambiado → ALTERADO | ✅ |
 | EQ-03 Consistencia del inventario | Despachos simultáneos sin diferencias de stock | ✅ |
-| EQ-04 Rendimiento (k6) | p95 de 40,8 ms con caché (objetivo < 2 s) | ✅ |
-| EQ-05 Usabilidad | Lighthouse pendiente | ⏳ |
+| EQ-04 Rendimiento (k6) | 003, 20 usuarios: p95 de 40,4 ms con Redis, 33,0 ms con caché en memoria y 687 ms sin caché (objetivo < 2 s) | ✅ |
+| EQ-05 Usabilidad (Lighthouse, modo celular) | Inicio de sesión, registro y bandeja: 100 en accesibilidad y 100 en buenas prácticas por HTTPS; formulario de 3 campos (máximo 5) | ✅ |
 | EQ-06 Disponibilidad | Uptime Kuma pendiente | ⏳ |
-| EQ-07 Mantenibilidad | pytest 934 pruebas (97 %), Jest 253 pruebas (100 % de líneas), Ruff y ESLint sin errores | ✅ |
+| EQ-07 Mantenibilidad | pytest (97 % de cobertura), Jest 253 pruebas en el frontend (100 % de líneas), Jest + Supertest 27 pruebas de reglas de negocio por la API, Ruff y ESLint sin errores | ✅ |
 | EQ-08 Trazabilidad | 6 de 6 pasos con usuario, rol, órgano y fecha | ✅ |
-| EQ-09 Escalabilidad (k6, 2 instancias) | p95 de 48,2 ms con 40 usuarios | ✅ |
+| EQ-09 Escalabilidad (k6, 2 instancias) | p95 de 55,9 ms con 40 usuarios y Redis compartido (48,2 ms en 001 con caché por instancia) | ✅ |
+| E2E en el navegador (Playwright) | 9 de 9: flujo completo, aislamiento entre Divisiones, bloqueo del COLOGE y cabeceras de caché, por HTTP y por HTTPS | ✅ |
 | Estrés hasta 2 000 VU (k6) | Llegó a 2 000 VU con 0 errores; punto de quiebre en unos 80 a 100 VU (CPU de la API, no de la base de datos). Corrida interrumpida al 88 % por falta de memoria del equipo de pruebas | ⚠️ |
 
 ### Cómo correr las pruebas
@@ -143,6 +153,17 @@ ruff check . && pytest --cov
 # Frontend
 cd tecnologia/frontend && npm run lint && npx tsc --noEmit && npm run test:cov
 
+# E2E en el navegador (Playwright, con docker compose levantado)
+cd tecnologia/pruebas/e2e && npm ci && npx playwright install chromium
+CONTRASENA_DEMO=<CONTRASENA_DEMO> npx playwright test                    # http://localhost:8080
+CONTRASENA_DEMO=<CONTRASENA_DEMO> E2E_URL=https://localhost:8443 npx playwright test
+
+# EQ-05 con Lighthouse en modo celular (reportes en evidencias/EQ-05)
+CONTRASENA_DEMO=<CONTRASENA_DEMO> E2E_URL=https://localhost:8443 node lighthouse/medir-eq05.mjs
+
+# Reglas de negocio por la API (Jest + Supertest, con docker compose levantado)
+cd tecnologia/pruebas/jest-api && npm ci && CONTRASENA_DEMO=<CONTRASENA_DEMO> npm run test:cov
+
 # API desde fuera del proceso (Postman/Newman)
 cd tecnologia/pruebas && npx newman run postman/sga-001.postman_collection.json \
   -e postman/local.postman_environment.json --env-var contrasena=<CONTRASENA_DEMO>
@@ -151,6 +172,7 @@ cd tecnologia/pruebas && npx newman run postman/sga-001.postman_collection.json 
 k6 run -e CONTRASENA=<CONTRASENA_DEMO> k6/eq04_rendimiento.js     # EQ-04 rendimiento
 k6 run -e CONTRASENA=<CONTRASENA_DEMO> k6/eq09_escalabilidad.js   # EQ-09 (con docker compose up -d --scale api=2 api)
 k6 run -e CONTRASENA=<CONTRASENA_DEMO> k6/estres_2000.js          # estrés progresivo hasta 2 000 VU
+bash k6/medir-eq04-003.sh    # (desde tecnologia/: bash pruebas/k6/medir-eq04-003.sh) EQ-04 con Redis, memoria y sin caché
 ```
 
 Las pruebas de k6 y Newman crean solicitudes; al terminar, `docker compose down -v && docker compose up -d`
@@ -158,8 +180,14 @@ deja la base limpia.
 
 El backend se prueba con **pytest** porque es Python (ADR-011); **Jest** se usa en el frontend.
 GitHub Actions ([`ci.yml`](.github/workflows/ci.yml)) ejecuta lint y pruebas en cada push y cada
-pull request y publica los reportes de cobertura. El despliegue automático (CD) se agregará junto
-con HTTPS y el despliegue (DT-02).
+pull request (backend con PostgreSQL y Redis, frontend y la suite E2E contra Docker Compose) y
+publica los reportes de cobertura y de Playwright. El despliegue continuo
+([`cd.yml`](.github/workflows/cd.yml)) corre cuando el CI termina en verde en `main`: construye las
+imágenes y, solo si el repositorio tiene los secretos `SSH_HOST`, `SSH_USUARIO` y
+`SSH_CLAVE_PRIVADA`, las copia por SSH y levanta
+[`docker-compose.despliegue.yml`](tecnologia/docker-compose.despliegue.yml) con HTTPS. Sin esos
+secretos, omite el despliegue y termina en verde. El servidor necesita Docker y un `.env` propio
+(ver [contrato del CD](specs/003-calidad-final/contracts/despliegue-cd.md)).
 
 ## Demostración del flujo completo
 
@@ -180,8 +208,10 @@ Con la base limpia y desde http://localhost:8080:
 - [x] Sprint 1: análisis, arquitectura, diseño y modelo C4 (`docs/`).
 - [x] Incremento 001: flujo principal de abastecimiento.
 - [x] Incremento 002: documento firmado y PDF verificable (cierra la desviación DT-01).
-- [ ] HTTPS y despliegue (desviación temporal DT-02, abierta hasta el cierre del Sprint 2).
-- [ ] EQ-05 con Lighthouse y EQ-06 con Uptime Kuma.
+- [x] Incremento 003: E2E con Playwright, caché compartida en Redis, índices de la bandeja,
+  cabeceras para CDN, HTTPS (cierra DT-02), EQ-05 con Lighthouse y CD por SSH.
+- [ ] Despliegue en un servidor real: el CD está listo y espera los secretos del servidor.
+- [ ] EQ-06 con Uptime Kuma.
 - [ ] Nivel del COLOGE y aprobación automática.
 
 ## Estructura del repositorio
@@ -191,6 +221,6 @@ Con la base limpia y desde http://localhost:8080:
 | [`docs/`](docs/) | Sprint 1: análisis, arquitectura, diseño y C4 (solo lectura) |
 | [`docs-sprint2/`](docs-sprint2/) | Sprint 2: actividades y entregables, SOLID y patrones |
 | [`specs/`](specs/) | Especificaciones SDD de cada incremento |
-| [`tecnologia/`](tecnologia/) | Código: `backend/`, `frontend/`, `nginx/`, `pruebas/` (Postman y k6) y `docker-compose.yml` |
+| [`tecnologia/`](tecnologia/) | Código: `backend/`, `frontend/`, `nginx/`, `pruebas/` (Postman, k6 y `e2e/` con Playwright y Lighthouse), `docker-compose.yml` y `docker-compose.despliegue.yml` |
 | [`evidencias/`](evidencias/) | Resultados de los escenarios de calidad |
 | [`img/`](img/) | Organigrama y diagramas (PNG), con sus fuentes en `img/fuentes-svg/` |
