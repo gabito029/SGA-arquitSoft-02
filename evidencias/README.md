@@ -1,4 +1,4 @@
-# Evidencias de los atributos de calidad — incremento 001
+# Evidencias de los atributos de calidad — incrementos 001 a 003
 
 Resultados de los escenarios de calidad de
 [docs/01-analisis-de-sistema/08-escenarios-atributos-calidad.md](../docs/01-analisis-de-sistema/08-escenarios-atributos-calidad.md)
@@ -8,6 +8,11 @@ instancia de la API (un proceso uvicorn) y Nginx. k6 v2.4.0 corrió en el mismo 
 desviación aprobada en la constitución v1.2.0, las pruebas de carga usan **k6 en lugar de Locust**
 y conservan el estímulo y las medidas de `docs/`.
 
+> **Incremento 003 (2026-11-29):** EQ-04 y EQ-09 se midieron de nuevo con la caché compartida en
+> Redis, EQ-05 se midió con Lighthouse y se agregaron la suite E2E en el navegador y la suite Jest
+> de reglas de negocio por la API. Ver [Incremento 003](#incremento-003-calidad-final-para-el-despliegue).
+> La tabla de abajo conserva los resultados de 001 y 002.
+
 ## Resumen por escenario
 
 | Escenario | Cómo se probó | Herramienta | Métrica objetivo | Resultado obtenido | ¿Cumple? | Evidencia |
@@ -16,7 +21,7 @@ y conservan el estímulo y las medidas de `docs/`.
 | **EQ-02** Integridad | Con el disparador de inmutabilidad desactivado dentro de la prueba, se alteran 11 datos firmados (recibido, solicitado, despachado, observación, firmante, fecha, decisión, bytes de la firma, huella) y se llama a `/verificacion`. También se descartan falsos positivos después del despacho y del acta | pytest + cryptography (Ed25519) | 100 % de las alteraciones detectadas | 14 de 14 casos: 11 alteraciones dan ALTERADA en el nivel exacto y 3 etapas sin alteración dan INTEGRA. En 002, el PDF firmado: auténtico → AUTENTICO; un byte o una cantidad cambiada → ALTERADO ([ver abajo](#incremento-002-eq-02-con-el-pdf-verificable)) | ✅ Sí | [resumen-eq02.json](EQ-02/resumen-eq02.json) |
 | **EQ-03** Consistencia del inventario | Dos hilos con conexiones propias despachan 7 + 7 de un ítem con stock 10, mientras se retiene el bloqueo para forzar el choque. Se repite 3 veces y una consulta SQL compara el stock con Σ movimientos | pytest + PostgreSQL | 0 diferencias entre stock y movimientos; stock nunca negativo | 3 de 3 corridas: un 201 y un 409 `STOCK_INSUFICIENTE`, stock final 3, 0 diferencias | ✅ Sí | [resumen-eq03.json](EQ-03/resumen-eq03.json) |
 | **EQ-04** Rendimiento | 20 VU durante 5 min con 1 s de pausa: 60 % bandeja, 30 % detalle y 10 % registro. Una corrida con la caché del catálogo activa y otra con `CATALOGO_CACHE_ACTIVA=false` | k6 | p95 < 2 s con 20 usuarios; errores < 1 % | Con caché: p95 **40,8 ms**, 19,5 req/s, 0 % de errores. Sin caché: p95 **1 010 ms**, 14,8 req/s, 0 % de errores. La mezcla aún no incluye "firmar" (el estímulo de `docs/` sí): queda para la corrida formal de 002 | ✅ Sí (en ambas corridas) | [k6-resumen-001.json](EQ-04/k6-resumen-001.json) · [sin caché](EQ-04/k6-resumen-001-sin-cache.json) · [análisis](EQ-04/analisis-bd-cache-001.json) |
-| **EQ-05** Usabilidad | Pruebas Jest del formulario (máximo 5 campos), etiquetas en todos los campos, foco visible, contraste calculado (texto ≥ 5,8:1; bordes de campo 4,8:1) y vista a 360 px | Jest; revisión manual | Máximo 5 campos; Lighthouse ≥ 80 en accesibilidad y buenas prácticas (modo celular) | Formulario con 5 campos o menos (Jest). **Lighthouse no se ejecutó**: la medición formal queda para 002 | ⏳ Parcial | [jest-cobertura-001.txt](EQ-07/jest-cobertura-001.txt) |
+| **EQ-05** Usabilidad | 001: pruebas Jest del formulario (máximo 5 campos), etiquetas, foco visible, contraste y vista a 360 px. **003: Lighthouse en modo celular** sobre inicio de sesión, registro y bandeja | Jest; Lighthouse 13 | Máximo 5 campos; Lighthouse ≥ 80 en accesibilidad y buenas prácticas (modo celular) | 003, por HTTPS: **100 y 100** en las tres pantallas; formulario de registro con **3 campos**. Por HTTP local: 100 y 81 (la única auditoría fallida es "No usa HTTPS") | ✅ Sí | [resumen-eq05.json](EQ-05/resumen-eq05.json) · [reportes](EQ-05/) |
 | **EQ-06** Disponibilidad | No se ejecutó en 001 (la API tiene `restart: always` y un healthcheck en Compose) | Uptime Kuma + `docker kill` (previsto) | Vuelve a responder en menos de 1 min | Pendiente para 002. Dato relacionado: tras la saturación de la prueba de estrés, `/health` respondió en cuanto se cortó la carga | ⏳ Pendiente | — |
 | **EQ-07** Mantenibilidad | Cobertura de los módulos críticos y análisis estático. El umbral del COLOGE se lee de la configuración (`UMBRAL_MONTO_ALTO`) y una prueba lo cambia sin tocar el código. La prueba formal del cambio de regla es de 002 | pytest-cov, Jest, Ruff, ESLint | Cobertura ≥ 60 % en los módulos críticos; 0 errores de análisis | pytest 98,4 % (requests 99 %, rules 100 %, signing 97 %, inventory 99 %). Jest 100 % de líneas en `src/logica`, `src/auth` y `src/api`. Ruff y ESLint con 0 errores | ✅ Sí (cobertura y análisis) · ⏳ cambio de regla formal en 002 | [cobertura por módulo](EQ-07/cobertura-por-modulo-001.txt) · [HTML backend](EQ-07/backend-cobertura-html/index.html) · [HTML frontend](EQ-07/frontend-cobertura-html/index.html) · [ruff](EQ-07/ruff-001.txt) · [eslint](EQ-07/eslint-001.txt) |
 | **EQ-08** Trazabilidad | Se recorre el flujo completo (envío, visto bueno, conformidad, aprobación, despacho, acta). `/historial` y una consulta SQL confirman usuario, rol, órgano y fecha. Se recalcula la cadena de auditoría y se comprueba que no hay endpoints de escritura sobre el historial. Adaptado a 001: sin el nivel del COLOGE | pytest + PostgreSQL; Newman | 100 % de las firmas y rechazos con usuario, órgano y fecha | 6 de 6 pasos (100 %), cadena de auditoría íntegra, 0 endpoints de escritura (DELETE/PUT/PATCH/POST responden 405) | ✅ Sí (adaptado a 001) | [resumen-eq08.json](EQ-08/resumen-eq08.json) · [newman-001.html](EQ-08/newman-001.html) |
@@ -109,3 +114,98 @@ local; la clave privada no se versiona.
   desde `tecnologia/pruebas/` (para EQ-09 y el estrés, el mismo comando con `k6/eq09_escalabilidad.js`
   y `k6/estres_2000.js`). La caché se desactiva con `CATALOGO_CACHE_ACTIVA=false` en el entorno de la
   API, y la segunda instancia se levanta con `docker compose up -d --scale api=2 api`.
+
+## Incremento 003: calidad final para el despliegue
+
+Medido el 2026-11-29 en la rama `003-calidad-final`, en el mismo equipo, con Docker Compose:
+PostgreSQL 16, **Redis 7** (caché compartida del catálogo, DV-11), la API y Nginx con **HTTPS**
+(DT-02 cerrada). El análisis completo de la base de datos y de la caché está en
+[`docs-sprint2/BD-y-cache.md`](../docs-sprint2/BD-y-cache.md).
+
+### EQ-04 y EQ-09 con la caché compartida
+
+La base se reinició antes de cada corrida ([`medir-eq04-003.sh`](../tecnologia/pruebas/k6/medir-eq04-003.sh)).
+EQ-04 usa 20 usuarios durante 5 min con una instancia; EQ-09, 40 usuarios con 2 instancias.
+
+| Corrida | p95 | p95 bandeja | Throughput | Errores | Filas obtenidas por petición | Aciertos de Redis | ¿Cumple p95 < 2 s? | Evidencia |
+|---|---|---|---|---|---|---|---|---|
+| EQ-04 sin caché | 687,3 ms | 863,2 ms | 16,9 req/s | 0 % | 101,1 | — | ✅ | [k6](EQ-04/k6-resumen-003-sin-cache.json) |
+| EQ-04 caché en memoria | 33,0 ms | 27,2 ms | 19,6 req/s | 0 % | 42,0 | — | ✅ | [k6](EQ-04/k6-resumen-003-memoria.json) |
+| EQ-04 caché en Redis | **40,4 ms** | 35,7 ms | 19,5 req/s | 0 % | 40,4 | 99,97 % | ✅ | [k6](EQ-04/k6-resumen-003-redis.json) |
+| EQ-09 2 instancias con Redis | **55,9 ms** | — | 38,9 req/s | 0 % | 55,2 | 99,99 % | ✅ | [k6](EQ-09/k6-eq09-003-2-instancias-redis.json) |
+
+Detalle de PostgreSQL y de Redis en [`analisis-bd-cache-003.json`](EQ-04/analisis-bd-cache-003.json).
+
+**Hallazgo y corrección.** La primera corrida con Redis dio p95 de **3 447 ms** (no cumplía):
+la bandeja hacía ~80 lecturas a Redis por página, una por fila
+([evidencia](EQ-04/analisis-bd-cache-003-antes-memoria-peticion.json)). Se agregó una memoria de
+la petición delante de la caché compartida y la página pasó a 4 lecturas. Las cifras de la tabla
+son posteriores a esa corrección.
+
+**Redis caído.** Con `docker compose stop cache` y 2 instancias, la bandeja siguió respondiendo 200.
+La primera petición de cada instancia tardó 4 a 8 s (la resolución DNS del host caído) y las
+siguientes ~50 ms, porque la API deja de consultar Redis y lo sondea en segundo plano. Al volver
+Redis, la caché se reanudó sola.
+
+### Índices de la bandeja (migración 0004)
+
+`EXPLAIN (ANALYZE, BUFFERS)` con 11 168 solicitudes, en una transacción que termina en `ROLLBACK`
+([salida completa](EQ-04/explain-003/explain-consultas-criticas.txt)):
+
+| Consulta | Sin los índices de 0004 | Con los índices de 0004 |
+|---|---|---|
+| Bandeja de la unidad, página 1 | Seq Scan + sort: 5,75 ms | Index Scan: 0,51 ms |
+| Bandeja de la División, página 1 | Seq Scan + sort: 5,37 ms | Index Scan: 0,67 ms |
+| Bandeja del almacén, página 50 | Seq Scan + sort: 8,45 ms | Index Scan: 0,75 ms |
+
+La prueba `test_indices_bandeja.py` lo comprueba en el CI con 10 000 solicitudes (SC-006).
+
+### EQ-05 con Lighthouse
+
+Script [`medir-eq05.mjs`](../tecnologia/pruebas/e2e/lighthouse/medir-eq05.mjs): el paquete
+`lighthouse` (las mismas auditorías que DevTools) por su API de Node, en modo celular, con la
+sesión iniciada en la misma pestaña (la sesión vive en `sessionStorage`; constitución v1.4.0).
+
+| Pantalla | Accesibilidad | Buenas prácticas | Rendimiento | SEO | Reporte |
+|---|---|---|---|---|---|
+| Inicio de sesión | 100 | 100 | 100 | 100 | [HTML](EQ-05/inicio-sesion.report.html) |
+| Registro de solicitud | 100 | 100 | 91 | 100 | [HTML](EQ-05/nueva-solicitud.report.html) |
+| Bandeja | 100 | 100 | 91 | 100 | [HTML](EQ-05/bandeja.report.html) |
+
+Medido por `https://localhost:8443`. Por `http://localhost:8080`, buenas prácticas dio 81 en las
+tres pantallas, por la auditoría "No usa HTTPS": cumple igual, y con HTTPS sube a 100. El
+formulario de registro tiene 3 campos (máximo 5).
+
+### Pruebas E2E en el navegador (Playwright)
+
+9 de 9 por HTTP (31 s) y 9 de 9 por HTTPS (27 s), solo Chromium: flujo completo (registro, tres
+firmas con la revisión del documento, despacho, acta con diferencia, PDF AUTÉNTICO y ALTERADO),
+aislamiento entre Divisiones, bloqueo del COLOGE y cabeceras de caché. También corre en el CI
+(job `e2e`). [Salida](E2E/resultado-e2e.txt) · [reporte HTML](E2E/reporte/index.html).
+
+### Reglas de negocio por la API (Jest + Supertest)
+
+27 de 27 pruebas contra el sistema levantado (constitución v1.5.0): sesión, validaciones, RN03,
+conducto regular, stock, integridad y anulación. También corre en el CI (job `jest-api`).
+[Resultados JUnit](EQ-07/jest-api/resultados-junit.xml) · [cobertura de la biblioteca de
+apoyo](EQ-07/jest-api/cobertura/index.html). La cobertura de la lógica de la API la mide
+pytest-cov.
+
+### Colección de Postman (Newman)
+
+82 de 82 aserciones en 43 peticiones (8,1 s) contra el sistema levantado con la base limpia.
+[Reporte HTML](NEWMAN/newman-003.html).
+
+En el paso del PDF, Newman comprueba solo la descarga (200, `application/pdf`, el cuerpo empieza
+con `%PDF-`) y el código de verificación (`SGA-…`, el mismo en la segunda descarga y distinto en
+el del acta). La verificación **AUTENTICO** del PDF descargado la cubren pytest
+(`test_eq02_pdf.py`, `test_verificar_pdf.py`), Jest de la API (`integridad.test.ts`) y Playwright
+(`flujo-completo.spec.ts`), porque Newman no puede reenviar los bytes binarios de un archivo
+descargado.
+
+### HTTPS (cierre de DT-02)
+
+`https://localhost:8443/health` responde 200 con TLS 1.2/1.3 y `Strict-Transport-Security`. Con
+`REDIRIGIR_HTTPS=si` (el modo del despliegue) el puerto 80 responde
+`301 Location: https://…`. Las cabeceras de caché para una CDN (archivos con huella inmutables
+por un año, `index.html` con `no-cache` y la API con `no-store`) las verifica la suite E2E.

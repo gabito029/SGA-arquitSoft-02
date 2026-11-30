@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="SGA - reglas de negocio por la API (Jest + Supertest)" tests="27" failures="0" errors="0" time="16.987">
+  <testsuite name="conducto regular" errors="0" failures="0" skipped="0" timestamp="2026-11-29T22:58:36" time="7.433" tests="6">
+    <testcase classname="conducto regular" name="el orden es comandante → División → almacén, y cada firma avanza un estado" time="2.147">
+    </testcase>
+    <testcase classname="conducto regular" name="409 si la División firma antes del visto bueno del comandante" time="0.129">
+    </testcase>
+    <testcase classname="conducto regular" name="409 NIVEL_YA_FIRMADO al firmar dos veces el mismo nivel" time="0.138">
+    </testcase>
+    <testcase classname="conducto regular" name="404 desde otra División: ni la ve ni la firma" time="0.458">
+    </testcase>
+    <testcase classname="conducto regular" name="422 al firmar sin documento_revisado, y el estado no cambia" time="0.108">
+    </testcase>
+    <testcase classname="conducto regular" name="422 al firmar con documento_revisado = false, y el estado no cambia" time="0.1">
+    </testcase>
+  </testsuite>
+  <testsuite name="stock y despacho" errors="0" failures="0" skipped="0" timestamp="2026-11-29T22:58:44" time="2.867" tests="3">
+    <testcase classname="stock y despacho" name="un despacho mayor al stock se rechaza con 409 STOCK_INSUFICIENTE y nada cambia" time="1.864">
+    </testcase>
+    <testcase classname="stock y despacho" name="un despacho válido descuenta exactamente lo despachado" time="0.25">
+    </testcase>
+    <testcase classname="stock y despacho" name="422 si se intenta despachar más de lo solicitado" time="0.27">
+    </testcase>
+  </testsuite>
+  <testsuite name="integridad de las firmas y del PDF" errors="0" failures="0" skipped="0" timestamp="2026-11-29T22:58:46" time="2.176" tests="3">
+    <testcase classname="integridad de las firmas y del PDF" name="la verificación de las firmas del requerimiento responde INTEGRA" time="0.319">
+    </testcase>
+    <testcase classname="integridad de las firmas y del PDF" name="el PDF descargado tal cual es AUTENTICO" time="0.03">
+    </testcase>
+    <testcase classname="integridad de las firmas y del PDF" name="el mismo PDF con un byte cambiado es ALTERADO" time="0.026">
+    </testcase>
+  </testsuite>
+  <testsuite name="inicio de sesión" errors="0" failures="0" skipped="0" timestamp="2026-11-29T22:58:49" time="1.734" tests="5">
+    <testcase classname="inicio de sesión" name="200 con credenciales válidas: token y perfil sin la contraseña" time="0.33">
+    </testcase>
+    <testcase classname="inicio de sesión" name="401 con una contraseña incorrecta" time="0.309">
+    </testcase>
+    <testcase classname="inicio de sesión" name="401 con un usuario que no existe (sin revelar cuál dato falló)" time="0.404">
+    </testcase>
+    <testcase classname="inicio de sesión" name="401 sin token y con un token inválido" time="0.017">
+    </testcase>
+    <testcase classname="inicio de sesión" name="el perfil autenticado devuelve el rol y el órgano" time="0.323">
+    </testcase>
+  </testsuite>
+  <testsuite name="registro y envío" errors="0" failures="0" skipped="0" timestamp="2026-11-29T22:58:50" time="1.241" tests="7">
+    <testcase classname="registro y envío" name="201 al registrar: queda en BORRADOR; 200 al enviar: pasa al visto bueno" time="0.418">
+    </testcase>
+    <testcase classname="registro y envío" name="422 sin ítems" time="0.012">
+    </testcase>
+    <testcase classname="registro y envío" name="422 sin el campo items" time="0.012">
+    </testcase>
+    <testcase classname="registro y envío" name="422 con cantidad 0, indicando el campo" time="0.011">
+    </testcase>
+    <testcase classname="registro y envío" name="422 con un ítem repetido" time="0.012">
+    </testcase>
+    <testcase classname="registro y envío" name="403: un rol que no es el oficial de logística no registra" time="0.329">
+    </testcase>
+    <testcase classname="regla RN03: autorización del COLOGE" name="409 REQUIERE_COLOGE al enviar material de guerra; la solicitud sigue en BORRADOR" time="0.081">
+    </testcase>
+  </testsuite>
+  <testsuite name="anulación" errors="0" failures="0" skipped="0" timestamp="2026-11-29T22:58:52" time="0.919" tests="3">
+    <testcase classname="anulación" name="200 desde BORRADOR con motivo: queda ANULADA y sigue consultable" time="0.501">
+    </testcase>
+    <testcase classname="anulación" name="422 sin motivo" time="0.049">
+    </testcase>
+    <testcase classname="anulación" name="409 una vez enviada: ya no puede anularse" time="0.081">
+    </testcase>
+  </testsuite>
+</testsuites>

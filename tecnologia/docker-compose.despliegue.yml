@@ -1,0 +1,99 @@
+# SGA en el servidor (incremento 003; contracts/despliegue-cd.md). Lo usa el workflow de CD.
+# Es autónomo: no construye nada, usa las imágenes sga-api:latest y sga-web:latest que el CD copia
+# al servidor con "docker save | docker load". El .env lo crea la autora en la misma carpeta
+# (mismas variables que .env.example); nunca se versiona.
+#
+#   docker compose -f docker-compose.despliegue.yml up -d --no-build --remove-orphans
+#
+# HTTPS (cierre de DT-02): el puerto 80 solo redirige a HTTPS. El certificado se lee de ./certs
+# (sga.crt y sga.key); si falta, Nginx genera uno autofirmado allí mismo.
+
+name: sga
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-sga}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Definir POSTGRES_PASSWORD en .env}
+      POSTGRES_DB: ${POSTGRES_DB:-sga}
+    volumes:
+      - datos_db:/var/lib/postgresql/data
+    # Sin puertos publicados: solo la api llega a la base.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  cache:
+    image: redis:7-alpine
+    command:
+      [
+        "redis-server",
+        "--save",
+        "",
+        "--appendonly",
+        "no",
+        "--maxmemory",
+        "64mb",
+        "--maxmemory-policy",
+        "allkeys-lru",
+      ]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+  api:
+    image: sga-api:latest
+    pull_policy: never
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-sga}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-sga}
+      CARGAR_SEEDS: ${CARGAR_SEEDS:-true}
+      DOCUMENTOS_DIR: /datos/documentos
+      CACHE_BACKEND: ${CACHE_BACKEND:-redis}
+      REDIS_URL: redis://cache:6379/0
+    volumes:
+      - documentos:/datos/documentos
+    depends_on:
+      db:
+        condition: service_healthy
+      cache:
+        condition: service_started
+    restart: always
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)",
+        ]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  web:
+    image: sga-web:latest
+    pull_policy: never
+    environment:
+      REDIRIGIR_HTTPS: "si"
+      SGA_DOMINIO: ${SGA_DOMINIO:-localhost}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./certs:/etc/nginx/certs
+    depends_on:
+      - api
+    restart: unless-stopped
+
+volumes:
+  datos_db:
+  documentos:

@@ -1,0 +1,218 @@
+############ SOLICITUDES EN LA TABLA
+ solicitudes | de_bim11 
+-------------+----------
+       11168 |    11168
+(1 row)
+
+
+################################################################
+## DESPUÉS: con los índices de 0004 (estado actual del esquema)
+################################################################
+=== 1. Bandeja paginada de la unidad (oficial de logística), página 1
+                                                                          QUERY PLAN                                                                          
+--------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.41..4.48 rows=20 width=124) (actual time=0.019..0.040 rows=20 loops=1)
+   Buffers: shared hit=22
+   ->  Index Scan using ix_requerimiento_unidad_creado on requerimiento  (cost=0.41..2272.54 rows=11168 width=124) (actual time=0.017..0.036 rows=20 loops=1)
+         Index Cond: (unidad_id = 'e886cf9d-eb68-5d4b-b503-dcf0ce5fca42'::uuid)
+         Buffers: shared hit=22
+ Planning:
+   Buffers: shared hit=38
+ Planning Time: 0.265 ms
+ Execution Time: 0.509 ms
+(9 rows)
+
+=== 2. Bandeja de la División (sin borradores), página 1
+                                                                            QUERY PLAN                                                                             
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.41..5.01 rows=20 width=124) (actual time=0.059..0.649 rows=20 loops=1)
+   Buffers: shared hit=977
+   ->  Index Scan using ix_requerimiento_gran_unidad_creado on requerimiento  (cost=0.41..2300.46 rows=10000 width=124) (actual time=0.058..0.644 rows=20 loops=1)
+         Index Cond: (gran_unidad_id = '07d8150c-170f-5cc5-a724-e4290770b129'::uuid)
+         Filter: (estado <> 'BORRADOR'::estado_requerimiento)
+         Rows Removed by Filter: 1168
+         Buffers: shared hit=977
+ Planning:
+   Buffers: shared hit=2
+ Planning Time: 0.114 ms
+ Execution Time: 0.670 ms
+(11 rows)
+
+=== 3. Bandeja del almacén, página 50
+                                                                           QUERY PLAN                                                                            
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=199.79..203.86 rows=20 width=124) (actual time=0.701..0.724 rows=20 loops=1)
+   Buffers: shared hit=823
+   ->  Index Scan using ix_requerimiento_almacen_creado on requerimiento  (cost=0.41..2272.54 rows=11168 width=124) (actual time=0.023..0.651 rows=1000 loops=1)
+         Index Cond: (almacen_id = '3a882614-76ab-5441-9777-e672f40dde71'::uuid)
+         Buffers: shared hit=823
+ Planning Time: 0.151 ms
+ Execution Time: 0.747 ms
+(7 rows)
+
+=== 4. Total de la bandeja (paginación)
+                                                      QUERY PLAN                                                       
+-----------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=663.52..663.53 rows=1 width=8) (actual time=3.754..3.755 rows=1 loops=1)
+   Buffers: shared hit=496
+   ->  Seq Scan on requerimiento  (cost=0.00..635.60 rows=11168 width=0) (actual time=0.014..2.766 rows=11168 loops=1)
+         Filter: (unidad_id = 'e886cf9d-eb68-5d4b-b503-dcf0ce5fca42'::uuid)
+         Buffers: shared hit=496
+ Planning Time: 0.114 ms
+ Execution Time: 3.788 ms
+(7 rows)
+
+=== 5. Detalle: la solicitud, sus ítems y su línea de tiempo
+                                                            QUERY PLAN                                                            
+----------------------------------------------------------------------------------------------------------------------------------
+ Index Scan using pk_requerimiento on requerimiento  (cost=0.29..8.30 rows=1 width=124) (actual time=0.024..0.026 rows=1 loops=1)
+   Index Cond: (id = 'acc21b50-f69a-4fc6-9b96-25efde53b666'::uuid)
+   Buffers: shared hit=3
+ Planning Time: 0.172 ms
+ Execution Time: 0.048 ms
+(5 rows)
+
+                                                                QUERY PLAN                                                                 
+-------------------------------------------------------------------------------------------------------------------------------------------
+ Index Scan using pk_item_requerimiento on item_requerimiento  (cost=0.29..8.30 rows=1 width=76) (actual time=0.014..0.015 rows=1 loops=1)
+   Index Cond: (requerimiento_id = 'acc21b50-f69a-4fc6-9b96-25efde53b666'::uuid)
+   Buffers: shared hit=3
+ Planning:
+   Buffers: shared hit=29
+ Planning Time: 0.391 ms
+ Execution Time: 0.031 ms
+(7 rows)
+
+                                                                               QUERY PLAN                                                                                
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Incremental Sort  (cost=8.30..8.35 rows=2 width=112) (actual time=0.081..0.082 rows=0 loops=1)
+   Sort Key: ocurrido_en, id
+   Presorted Key: ocurrido_en
+   Full-sort Groups: 1  Sort Method: quicksort  Average Memory: 25kB  Peak Memory: 25kB
+   Buffers: shared hit=5
+   ->  Index Scan using ix_historial_requerimiento_linea_tiempo on historial_requerimiento  (cost=0.28..8.29 rows=1 width=112) (actual time=0.008..0.008 rows=0 loops=1)
+         Index Cond: (requerimiento_id = 'acc21b50-f69a-4fc6-9b96-25efde53b666'::uuid)
+         Buffers: shared hit=2
+ Planning:
+   Buffers: shared hit=79
+ Planning Time: 0.598 ms
+ Execution Time: 0.141 ms
+(12 rows)
+
+=== 6. Catálogo: ítems activos de intendencia (lo que cachea Redis)
+                                                               QUERY PLAN                                                                
+-----------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=8.17..8.18 rows=1 width=133) (actual time=0.045..0.047 rows=10 loops=1)
+   Sort Key: codigo
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=2
+   ->  Index Scan using ix_item_categoria_activos on item  (cost=0.14..8.16 rows=1 width=133) (actual time=0.017..0.021 rows=10 loops=1)
+         Index Cond: (categoria = 'INTENDENCIA'::categoria)
+         Buffers: shared hit=2
+ Planning Time: 0.163 ms
+ Execution Time: 0.183 ms
+(9 rows)
+
+=== 7. Stock del almacén (pantalla de stock)
+                                                          QUERY PLAN                                                          
+------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=13.74..13.76 rows=6 width=20) (actual time=0.201..0.207 rows=10 loops=1)
+   Buffers: shared hit=2
+   ->  Sort  (cost=13.74..13.76 rows=6 width=20) (actual time=0.141..0.144 rows=10 loops=1)
+         Sort Key: item_id
+         Sort Method: quicksort  Memory: 25kB
+         Buffers: shared hit=2
+         ->  Bitmap Heap Scan on stock  (cost=4.20..13.67 rows=6 width=20) (actual time=0.113..0.119 rows=10 loops=1)
+               Recheck Cond: (almacen_id = '3a882614-76ab-5441-9777-e672f40dde71'::uuid)
+               Heap Blocks: exact=1
+               Buffers: shared hit=2
+               ->  Bitmap Index Scan on pk_stock  (cost=0.00..4.20 rows=6 width=0) (actual time=0.090..0.091 rows=10 loops=1)
+                     Index Cond: (almacen_id = '3a882614-76ab-5441-9777-e672f40dde71'::uuid)
+                     Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=27
+ Planning Time: 1.042 ms
+ Execution Time: 0.254 ms
+(17 rows)
+
+=== 8. Stock al despachar: bloqueo de la fila (ADR-003)
+                                                                   QUERY PLAN                                                                   
+------------------------------------------------------------------------------------------------------------------------------------------------
+ LockRows  (cost=0.15..8.18 rows=1 width=10) (actual time=0.028..0.030 rows=1 loops=1)
+   Buffers: shared hit=3 dirtied=1
+   ->  Index Scan using pk_stock on stock  (cost=0.15..8.17 rows=1 width=10) (actual time=0.016..0.017 rows=1 loops=1)
+         Index Cond: ((almacen_id = '3a882614-76ab-5441-9777-e672f40dde71'::uuid) AND (item_id = '003f8e6b-80a4-5cce-9b36-a9f76dc4d3fe'::uuid))
+         Buffers: shared hit=2
+ Planning Time: 0.084 ms
+ Execution Time: 0.058 ms
+(7 rows)
+
+
+################################################################
+## ANTES: sin los índices de 0004 (esquema de 001 y 002)
+################################################################
+=== 1. Bandeja paginada de la unidad (oficial de logística), página 1
+                                                          QUERY PLAN                                                           
+-------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=932.78..932.83 rows=20 width=124) (actual time=5.710..5.719 rows=20 loops=1)
+   Buffers: shared hit=496
+   ->  Sort  (cost=932.78..960.70 rows=11168 width=124) (actual time=5.707..5.713 rows=20 loops=1)
+         Sort Key: creado_en DESC, id
+         Sort Method: top-N heapsort  Memory: 35kB
+         Buffers: shared hit=496
+         ->  Seq Scan on requerimiento  (cost=0.00..635.60 rows=11168 width=124) (actual time=0.016..3.212 rows=11168 loops=1)
+               Filter: (unidad_id = 'e886cf9d-eb68-5d4b-b503-dcf0ce5fca42'::uuid)
+               Buffers: shared hit=496
+ Planning:
+   Buffers: shared hit=5
+ Planning Time: 0.234 ms
+ Execution Time: 5.750 ms
+(13 rows)
+
+=== 2. Bandeja de la División (sin borradores), página 1
+                                                                QUERY PLAN                                                                
+------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=929.62..929.67 rows=20 width=124) (actual time=5.328..5.338 rows=20 loops=1)
+   Buffers: shared hit=496
+   ->  Sort  (cost=929.62..954.62 rows=10000 width=124) (actual time=5.326..5.331 rows=20 loops=1)
+         Sort Key: creado_en DESC, id
+         Sort Method: top-N heapsort  Memory: 30kB
+         Buffers: shared hit=496
+         ->  Seq Scan on requerimiento  (cost=0.00..663.52 rows=10000 width=124) (actual time=0.763..3.189 rows=10000 loops=1)
+               Filter: ((estado <> 'BORRADOR'::estado_requerimiento) AND (gran_unidad_id = '07d8150c-170f-5cc5-a724-e4290770b129'::uuid))
+               Rows Removed by Filter: 1168
+               Buffers: shared hit=496
+ Planning Time: 0.136 ms
+ Execution Time: 5.367 ms
+(12 rows)
+
+=== 3. Bandeja del almacén, página 50
+                                                          QUERY PLAN                                                           
+-------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=1250.38..1250.43 rows=20 width=124) (actual time=8.392..8.403 rows=20 loops=1)
+   Buffers: shared hit=496
+   ->  Sort  (cost=1247.93..1275.85 rows=11168 width=124) (actual time=7.993..8.323 rows=1000 loops=1)
+         Sort Key: creado_en DESC, id
+         Sort Method: top-N heapsort  Memory: 351kB
+         Buffers: shared hit=496
+         ->  Seq Scan on requerimiento  (cost=0.00..635.60 rows=11168 width=124) (actual time=0.012..4.124 rows=11168 loops=1)
+               Filter: (almacen_id = '3a882614-76ab-5441-9777-e672f40dde71'::uuid)
+               Buffers: shared hit=496
+ Planning Time: 0.175 ms
+ Execution Time: 8.452 ms
+(11 rows)
+
+=== 4. Total de la bandeja (paginación)
+                                                      QUERY PLAN                                                       
+-----------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=663.52..663.53 rows=1 width=8) (actual time=4.668..4.671 rows=1 loops=1)
+   Buffers: shared hit=496
+   ->  Seq Scan on requerimiento  (cost=0.00..635.60 rows=11168 width=0) (actual time=0.018..3.550 rows=11168 loops=1)
+         Filter: (unidad_id = 'e886cf9d-eb68-5d4b-b503-dcf0ce5fca42'::uuid)
+         Buffers: shared hit=496
+ Planning Time: 0.159 ms
+ Execution Time: 4.716 ms
+(7 rows)
+
+
+ROLLBACK: la base quedó como estaba (sin las 10 000 solicitudes y con los índices).

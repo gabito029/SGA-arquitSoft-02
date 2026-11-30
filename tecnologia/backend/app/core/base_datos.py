@@ -31,9 +31,11 @@ def obtener_motor() -> Engine:
     configuracion = obtener_configuracion()
     return create_engine(
         configuracion.database_url,
-        pool_size=10,
-        max_overflow=10,
+        pool_size=configuracion.db_pool_size,
+        max_overflow=configuracion.db_max_overflow,
         pool_pre_ping=True,
+        # Renueva las conexiones cada 30 min (cortes de red o reinicios de PostgreSQL).
+        pool_recycle=1800,
     )
 
 

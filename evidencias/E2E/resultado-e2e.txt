@@ -1,0 +1,34 @@
+# Suite Playwright del incremento 003 (2026-11-29 18:05), Chromium, contra Docker Compose
+## http://localhost:8080
+
+Running 9 tests using 1 worker
+
+  ✓  1 [chromium] › pruebas\aislamiento-cologe.spec.ts:5:1 › el jefe de logística de la 2.ª División no ve una solicitud de la 1.ª (6.0s)
+  ✓  2 [chromium] › pruebas\aislamiento-cologe.spec.ts:26:1 › una solicitud de material de guerra queda bloqueada por el COLOGE (2.0s)
+  ✓  3 [chromium] › pruebas\cabeceras.spec.ts:4:1 › la página principal se revalida y los archivos con huella son inmutables (172ms)
+  ✓  4 [chromium] › pruebas\cabeceras.spec.ts:30:1 › la API no se puede cachear en una CDN compartida (44ms)
+  ✓  5 [chromium] › pruebas\flujo-completo.spec.ts:33:1 › el oficial de BIM-11 registra y envía una solicitud de intendencia (2.2s)
+  ✓  6 [chromium] › pruebas\flujo-completo.spec.ts:40:1 › comandante, División y jefe de almacén firman tras revisar el documento (5.6s)
+  ✓  7 [chromium] › pruebas\flujo-completo.spec.ts:61:1 › el almacenero despacha lo aprobado (2.1s)
+  ✓  8 [chromium] › pruebas\flujo-completo.spec.ts:74:1 › el oficial firma el acta con una diferencia y descarga el PDF (3.4s)
+  ✓  9 [chromium] › pruebas\flujo-completo.spec.ts:102:1 › el PDF descargado es AUTÉNTICO y una copia con un byte cambiado es ALTERADO (2.0s)
+
+  9 passed (26.1s)
+Duración total: 31 s
+
+## https://localhost:8443
+
+Running 9 tests using 1 worker
+
+  ✓  1 [chromium] › pruebas\aislamiento-cologe.spec.ts:5:1 › el jefe de logística de la 2.ª División no ve una solicitud de la 1.ª (4.4s)
+  ✓  2 [chromium] › pruebas\aislamiento-cologe.spec.ts:26:1 › una solicitud de material de guerra queda bloqueada por el COLOGE (1.5s)
+  ✓  3 [chromium] › pruebas\cabeceras.spec.ts:4:1 › la página principal se revalida y los archivos con huella son inmutables (146ms)
+  ✓  4 [chromium] › pruebas\cabeceras.spec.ts:30:1 › la API no se puede cachear en una CDN compartida (44ms)
+  ✓  5 [chromium] › pruebas\flujo-completo.spec.ts:33:1 › el oficial de BIM-11 registra y envía una solicitud de intendencia (1.6s)
+  ✓  6 [chromium] › pruebas\flujo-completo.spec.ts:40:1 › comandante, División y jefe de almacén firman tras revisar el documento (5.9s)
+  ✓  7 [chromium] › pruebas\flujo-completo.spec.ts:61:1 › el almacenero despacha lo aprobado (1.7s)
+  ✓  8 [chromium] › pruebas\flujo-completo.spec.ts:74:1 › el oficial firma el acta con una diferencia y descarga el PDF (3.2s)
+  ✓  9 [chromium] › pruebas\flujo-completo.spec.ts:102:1 › el PDF descargado es AUTÉNTICO y una copia con un byte cambiado es ALTERADO (1.9s)
+
+  9 passed (22.6s)
+Duración total: 27 s

@@ -1,0 +1,121 @@
+# Despliegue continuo del SGA (incremento 003; contracts/despliegue-cd.md; research §9).
+# Corre cuando el CI termina en verde en main (o a mano). Construye las imágenes y, solo si existen
+# los secretos del servidor, las copia por SSH y levanta Docker Compose con HTTPS (cierre de DT-02).
+# Sin secretos, el despliegue se omite con un aviso y el workflow termina en verde.
+# Ningún secreto se versiona ni se imprime (constitución, principio X).
+name: CD
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: despliegue
+  cancel-in-progress: false
+
+jobs:
+  desplegar:
+    name: Construir y desplegar
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Revisar los secretos del servidor
+        id: secretos
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USUARIO: ${{ secrets.SSH_USUARIO }}
+          SSH_CLAVE_PRIVADA: ${{ secrets.SSH_CLAVE_PRIVADA }}
+        run: |
+          faltan=""
+          [ -n "$SSH_HOST" ] || faltan="$faltan SSH_HOST"
+          [ -n "$SSH_USUARIO" ] || faltan="$faltan SSH_USUARIO"
+          [ -n "$SSH_CLAVE_PRIVADA" ] || faltan="$faltan SSH_CLAVE_PRIVADA"
+          if [ -n "$faltan" ]; then
+            echo "configurado=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Despliegue omitido::faltan los secretos:${faltan}"
+          else
+            echo "configurado=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # El commit exacto que pasó el CI.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - name: Construir las imágenes
+        run: |
+          docker build -t sga-api:latest tecnologia/backend
+          docker build -t sga-web:latest -f tecnologia/frontend/Dockerfile tecnologia
+
+      - name: Desplegar por SSH
+        if: steps.secretos.outputs.configurado == 'true'
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USUARIO: ${{ secrets.SSH_USUARIO }}
+          SSH_CLAVE_PRIVADA: ${{ secrets.SSH_CLAVE_PRIVADA }}
+          SSH_PUERTO: ${{ secrets.SSH_PUERTO }}
+          SSH_HUELLA_HOST: ${{ secrets.SSH_HUELLA_HOST }}
+          DESPLIEGUE_DIR: ${{ secrets.DESPLIEGUE_DIR }}
+        run: |
+          set -euo pipefail
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_CLAVE_PRIVADA" > ~/.ssh/despliegue
+          chmod 600 ~/.ssh/despliegue
+          if [ -n "$SSH_HUELLA_HOST" ]; then
+            printf '%s\n' "$SSH_HUELLA_HOST" > ~/.ssh/known_hosts
+            verificacion="StrictHostKeyChecking=yes"
+          else
+            verificacion="StrictHostKeyChecking=accept-new"
+          fi
+          puerto="${SSH_PUERTO:-22}"
+          dir="${DESPLIEGUE_DIR:-sga}"
+          destino="$SSH_USUARIO@$SSH_HOST"
+          opciones=(-i ~/.ssh/despliegue -o "$verificacion" -o BatchMode=yes)
+          remoto() { ssh "${opciones[@]}" -p "$puerto" "$destino" "$@"; }
+
+          remoto "mkdir -p '$dir/certs' && test -f '$dir/.env'" \
+            || { echo "::error::Falta $dir/.env en el servidor (créelo a partir de .env.example)."; exit 1; }
+
+          # Respaldo de las imágenes vigentes, para volver atrás si la nueva versión no responde.
+          # Comillas simples a propósito: "$i" se expande en el servidor.
+          # shellcheck disable=SC2016
+          remoto 'for i in sga-api sga-web; do
+                    if docker image inspect "$i:latest" >/dev/null 2>&1; then
+                      docker tag "$i:latest" "$i:anterior"; fi; done'
+
+          docker save sga-api:latest sga-web:latest | gzip | remoto "gunzip | docker load"
+          scp "${opciones[@]}" -P "$puerto" tecnologia/docker-compose.despliegue.yml "$destino:$dir/"
+          remoto "cd '$dir' && docker compose -f docker-compose.despliegue.yml up -d --no-build --remove-orphans"
+
+          # shellcheck disable=SC2016
+          verificar='for _ in $(seq 1 30); do
+                       if curl -kfsS https://localhost/health >/dev/null 2>&1 \
+                         || wget -q --no-check-certificate -O /dev/null https://localhost/health; then
+                         exit 0; fi; sleep 2; done; exit 1'
+          if remoto "$verificar"; then
+            echo "Despliegue verificado: https://localhost/health responde en el servidor."
+          else
+            echo "::error::La versión nueva no respondió en 60 s; se restauran las imágenes anteriores."
+            remoto "cd '$dir' && for i in sga-api sga-web; do
+                      if docker image inspect \"\$i:anterior\" >/dev/null 2>&1; then
+                        docker tag \"\$i:anterior\" \"\$i:latest\"; fi; done &&
+                    docker compose -f docker-compose.despliegue.yml up -d --no-build"
+            exit 1
+          fi
+
+      - name: Resumen
+        if: always()
+        run: |
+          if [ "${{ steps.secretos.outputs.configurado }}" = "true" ]; then
+            echo "### Despliegue ejecutado" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "### Despliegue omitido: el repositorio no tiene los secretos del servidor" >> "$GITHUB_STEP_SUMMARY"
+            echo "Las imágenes se construyeron igual (comprobación del build)." >> "$GITHUB_STEP_SUMMARY"
+          fi

@@ -5,6 +5,7 @@ Los secretos nunca se versionan: llegan por el entorno o por el archivo ``.env``
 
 from decimal import Decimal
 from functools import lru_cache
+from typing import Literal
 
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -29,6 +30,14 @@ class Configuracion(BaseSettings):
 
     umbral_monto_alto: Decimal = Field(default=Decimal("50000"), ge=0)
     catalogo_cache_activa: bool = True
+    # Caché del catálogo (DV-11, incremento 003): "memoria" por instancia o "redis" compartida.
+    cache_backend: Literal["memoria", "redis"] = "memoria"
+    redis_url: str | None = None
+
+    # Pool de conexiones por instancia (estrategia-crecimiento-bd.md):
+    # instancias × (db_pool_size + db_max_overflow) ≤ max_connections − 10 reservadas.
+    db_pool_size: int = Field(default=10, gt=0)
+    db_max_overflow: int = Field(default=10, ge=0)
 
     contrasena_demo: str | None = None
 

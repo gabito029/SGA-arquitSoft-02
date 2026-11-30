@@ -27,6 +27,16 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
+      # Caché compartida del catálogo (DV-11): pruebas de integración con un Redis real.
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
     env:
       # Valores solo para CI; no son secretos reales.
       DATABASE_URL: postgresql+psycopg://sga:sga-ci@localhost:5432/sga_test
@@ -35,6 +45,7 @@ jobs:
       JWT_MINUTOS: "60"
       UMBRAL_MONTO_ALTO: "50000"
       CONTRASENA_DEMO: demo-ci
+      REDIS_URL_TEST: redis://localhost:6379/0
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -85,3 +96,126 @@ jobs:
         with:
           name: cobertura-frontend
           path: tecnologia/frontend/coverage/
+
+  e2e:
+    name: E2E en el navegador (Playwright contra Docker Compose)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: tecnologia
+    env:
+      # Solo para CI; no son secretos reales.
+      CONTRASENA_DEMO: demo-e2e-ci
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: tecnologia/pruebas/e2e/package-lock.json
+      - name: Crear el .env de CI (con una clave Ed25519 efímera)
+        run: |
+          pip install --quiet "cryptography>=43"
+          {
+            echo "POSTGRES_USER=sga"
+            echo "POSTGRES_PASSWORD=sga-e2e-ci"
+            echo "POSTGRES_DB=sga"
+            echo "DATABASE_URL=postgresql+psycopg://sga:sga-e2e-ci@db:5432/sga"
+            echo "JWT_SECRETO=secreto-e2e-solo-para-ci-no-usar-en-produccion"
+            echo "JWT_MINUTOS=60"
+            echo "UMBRAL_MONTO_ALTO=50000"
+            echo "CONTRASENA_DEMO=${CONTRASENA_DEMO}"
+            python backend/scripts/generar_clave_firma.py
+          } > .env
+      - name: Levantar el sistema
+        run: docker compose up --build -d
+      - name: Esperar /health
+        run: |
+          for _ in $(seq 1 60); do
+            curl -fsS http://localhost:8080/health && exit 0
+            sleep 2
+          done
+          exit 1
+      - name: Instalar Playwright (Chromium)
+        working-directory: tecnologia/pruebas/e2e
+        run: |
+          npm ci
+          npx tsc --noEmit -p .
+          npx playwright install --with-deps chromium
+      - name: Pruebas E2E
+        working-directory: tecnologia/pruebas/e2e
+        run: npx playwright test
+      - name: Registros de Docker Compose
+        if: failure()
+        run: docker compose logs --no-color
+      - name: Publicar el reporte E2E
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reporte-e2e
+          path: |
+            tecnologia/pruebas/e2e/playwright-report/
+            tecnologia/pruebas/e2e/test-results/
+
+  jest-api:
+    name: Reglas de negocio por la API (Jest + Supertest contra Docker Compose)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: tecnologia
+    env:
+      # Solo para CI; no son secretos reales.
+      CONTRASENA_DEMO: demo-jest-ci
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: tecnologia/pruebas/jest-api/package-lock.json
+      - name: Crear el .env de CI (con una clave Ed25519 efímera)
+        run: |
+          pip install --quiet "cryptography>=43"
+          {
+            echo "POSTGRES_USER=sga"
+            echo "POSTGRES_PASSWORD=sga-jest-ci"
+            echo "POSTGRES_DB=sga"
+            echo "DATABASE_URL=postgresql+psycopg://sga:sga-jest-ci@db:5432/sga"
+            echo "JWT_SECRETO=secreto-jest-solo-para-ci-no-usar-en-produccion"
+            echo "JWT_MINUTOS=60"
+            echo "UMBRAL_MONTO_ALTO=50000"
+            echo "CONTRASENA_DEMO=${CONTRASENA_DEMO}"
+            python backend/scripts/generar_clave_firma.py
+          } > .env
+      - name: Levantar el sistema
+        run: docker compose up --build -d
+      - name: Esperar /health
+        run: |
+          for _ in $(seq 1 60); do
+            curl -fsS http://localhost:8080/health && exit 0
+            sleep 2
+          done
+          exit 1
+      - name: Jest + Supertest con cobertura
+        working-directory: tecnologia/pruebas/jest-api
+        run: |
+          npm ci
+          npx tsc -p .
+          npm run test:cov
+      - name: Registros de Docker Compose
+        if: failure()
+        run: docker compose logs --no-color
+      - name: Publicar los reportes de Jest (API)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reporte-jest-api
+          path: evidencias/EQ-07/jest-api/
