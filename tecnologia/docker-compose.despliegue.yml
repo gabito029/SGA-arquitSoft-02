@@ -1,12 +1,14 @@
-# SGA en el servidor (incremento 003; contracts/despliegue-cd.md). Lo usa el workflow de CD.
-# Es autónomo: no construye nada, usa las imágenes sga-api:latest y sga-web:latest que el CD copia
-# al servidor con "docker save | docker load". El .env lo crea la autora en la misma carpeta
-# (mismas variables que .env.example); nunca se versiona.
+# SGA en el servidor de producción (incremento 004; specs/004-despliegue/contracts/compose-produccion.md).
+# Lo ejecuta tecnologia/despliegue/desplegar.sh (el CD) desde /opt/sga/tecnologia, construyendo las
+# imágenes en el propio servidor. El .env lo crea despliegue/generar-env-produccion.sh; nunca se versiona.
 #
-#   docker compose -f docker-compose.despliegue.yml up -d --no-build --remove-orphans
+#   docker compose -f docker-compose.despliegue.yml up -d --build --remove-orphans
 #
-# HTTPS (cierre de DT-02): el puerto 80 solo redirige a HTTPS. El certificado se lee de ./certs
-# (sga.crt y sga.key); si falta, Nginx genera uno autofirmado allí mismo.
+# - 2 instancias de la API detrás de Nginx (ADR-012); EQ-09 con 1: up -d --no-build --scale api=1
+# - Reinicio automático y /health (ADR-013); Uptime Kuma solo en 127.0.0.1:3001 (túnel SSH, EQ-06).
+# - HTTPS (AC01): el puerto 80 solo redirige a HTTPS. ./certs tiene el certificado de origen de
+#   Cloudflare (sga.crt) y su clave (sga.key); se monta de solo lectura: si falta, Nginx no arranca
+#   (no se sirve en silencio un certificado autofirmado que Cloudflare "Full (strict)" rechazaría).
 
 name: sga
 
@@ -49,8 +51,10 @@ services:
     restart: unless-stopped
 
   api:
+    build: ./backend
     image: sga-api:latest
-    pull_policy: never
+    deploy:
+      replicas: 2
     env_file: .env
     environment:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-sga}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-sga}
@@ -80,20 +84,49 @@ services:
       start_period: 10s
 
   web:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
     image: sga-web:latest
-    pull_policy: never
     environment:
       REDIRIGIR_HTTPS: "si"
-      SGA_DOMINIO: ${SGA_DOMINIO:-localhost}
+      SGA_DOMINIO: ${SGA_DOMINIO:-sga.bluescreen404.me}
     ports:
       - "80:80"
       - "443:443"
     volumes:
-      - ./certs:/etc/nginx/certs
+      - ./certs:/etc/nginx/certs:ro
     depends_on:
       - api
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "wget",
+          "-q",
+          "-O",
+          "/dev/null",
+          "--no-check-certificate",
+          "https://127.0.0.1/health",
+        ]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  # Monitoreo de disponibilidad (ADR-013, C4 nivel 2, EQ-06). Solo en la interfaz local del
+  # servidor: se abre con un túnel SSH (ssh -L 3001:127.0.0.1:3001 ...), nunca por Internet.
+  monitoreo:
+    image: louislam/uptime-kuma:1
+    ports:
+      - "127.0.0.1:3001:3001"
+    volumes:
+      - datos_monitoreo:/app/data
     restart: unless-stopped
 
 volumes:
   datos_db:
+  # PDF firmados en el disco del servidor (ADR-010).
   documentos:
+  datos_monitoreo:
