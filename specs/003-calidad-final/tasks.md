@@ -134,7 +134,7 @@ tiene las tres corridas; `evidencias/README.md` los resume.
 ## Phase 8: Polish & Cross-Cutting Concerns
 
 - [X] T036 [P] Actualizar `tecnologia/docker-compose.yml` (comentario de cabecera), `README.md` (Redis, HTTPS, E2E, Lighthouse, CD y comandos) y `specs/001-flujo-solicitud`/`002` solo si citan algo que cambió (no `docs/`)
-- [ ] T037 (PENDIENTE: Newman 81 de 82; la aserción que sube el PDF descargado falla porque el sandbox de Newman no envía bytes desde un buffer) Ejecutar toda la validación de quickstart.md (Ruff, pytest, ESLint, `tsc`, Jest, Playwright, Compose con HTTPS) y la colección Newman sin regresiones
+- [X] T037 Ejecutar toda la validación de quickstart.md (Ruff, pytest, ESLint, `tsc`, Jest, Playwright, Compose con HTTPS) y la colección Newman sin regresiones. Newman: 82 de 82 aserciones ([newman-003.html](../../evidencias/NEWMAN/newman-003.html)). En la colección, el paso del PDF comprueba solo la descarga (200, `application/pdf`, firma `%PDF-`) y el código de verificación `SGA-…`; la verificación AUTENTICO del PDF descargado la cubren pytest (`test_eq02_pdf.py`, `test_verificar_pdf.py`), Jest de la API (`integridad.test.ts`) y Playwright (`flujo-completo.spec.ts`), porque Newman no puede reenviar los bytes binarios de un archivo descargado
 - [X] T038 Revisar que ningún archivo versionado contiene secretos (`git grep` de claves, contraseñas y `PRIVATE KEY`) y que `.gitignore` cubre `certs/`, `playwright-report/` y `test-results/`
 
 ---

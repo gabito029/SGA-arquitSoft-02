@@ -1434,7 +1434,7 @@
           ]
         },
         {
-          "name": "Descargar el PDF y verificarlo (auditor)",
+          "name": "Descargar el PDF y su código de verificación (auditor)",
           "request": {
             "method": "GET",
             "header": [
@@ -1464,23 +1464,12 @@
                   "  pm.response.to.have.status(200);",
                   "  pm.expect(pm.response.headers.get('Content-Type')).to.include('application/pdf');",
                   "});",
+                  "pm.test('el cuerpo empieza con la firma %PDF', () => pm.expect(pm.response.text().slice(0, 5)).to.eql('%PDF-'));",
                   "const codigo = pm.response.headers.get('X-Codigo-Verificacion');",
                   "pm.test('trae el código de verificación', () => pm.expect(codigo).to.match(/^SGA-/));",
                   "pm.collectionVariables.set('codigo_pdf', codigo);",
-                  "// Se sube el mismo archivo, byte por byte, a la verificación (US5, EQ-02).",
-                  "pm.sendRequest({",
-                  "  url: pm.variables.replaceIn('{{base_url}}/api/v1/documentos/verificacion'),",
-                  "  method: 'POST',",
-                  "  header: { 'Content-Type': 'application/pdf', Authorization: 'Bearer ' + pm.variables.get('t_auditor') },",
-                  "  body: { mode: 'file', file: { content: pm.response.stream } },",
-                  "}, (err, res) => {",
-                  "  pm.test('la verificación del PDF descargado es AUTENTICO', () => {",
-                  "    pm.expect(err).to.eql(null);",
-                  "    pm.expect(res.code).to.eql(200);",
-                  "    pm.expect(res.json().resultado).to.eql('AUTENTICO');",
-                  "    pm.expect(res.json().documento.codigo_verificacion).to.eql(codigo);",
-                  "  });",
-                  "});"
+                  "// La verificación AUTENTICO del PDF descargado (US5, EQ-02) la cubren pytest, Jest (API) y Playwright:",
+                  "// el sandbox de Newman no puede reenviar los bytes binarios de un archivo descargado."
                 ]
               }
             }

@@ -191,6 +191,18 @@ conducto regular, stock, integridad y anulación. También corre en el CI (job `
 apoyo](EQ-07/jest-api/cobertura/index.html). La cobertura de la lógica de la API la mide
 pytest-cov.
 
+### Colección de Postman (Newman)
+
+82 de 82 aserciones en 43 peticiones (8,1 s) contra el sistema levantado con la base limpia.
+[Reporte HTML](NEWMAN/newman-003.html).
+
+En el paso del PDF, Newman comprueba solo la descarga (200, `application/pdf`, el cuerpo empieza
+con `%PDF-`) y el código de verificación (`SGA-…`, el mismo en la segunda descarga y distinto en
+el del acta). La verificación **AUTENTICO** del PDF descargado la cubren pytest
+(`test_eq02_pdf.py`, `test_verificar_pdf.py`), Jest de la API (`integridad.test.ts`) y Playwright
+(`flujo-completo.spec.ts`), porque Newman no puede reenviar los bytes binarios de un archivo
+descargado.
+
 ### HTTPS (cierre de DT-02)
 
 `https://localhost:8443/health` responde 200 con TLS 1.2/1.3 y `Strict-Transport-Security`. Con
