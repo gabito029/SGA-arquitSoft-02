@@ -62,7 +62,7 @@ servidor; tienen paradas obligatorias con la autora (costo y Cloudflare).
 - [ ] T023 [US2] Reescribir `.github/workflows/cd.yml` según contracts/despliegue-cd.md (SSH + `desplegar.sh`, `SSH_HUELLA_HOST` obligatorio, `StrictHostKeyChecking=yes`, sin imprimir secretos)
 - [ ] T024 [US2] Generar la clave SSH exclusiva de `deploy`, instalar la pública en `/home/deploy/.ssh/authorized_keys` y obtener `known_hosts` del servidor (data-model.md Servidor.Usuarios)
 - [ ] T025 [US2] Cargar los secretos en GitHub (`gh secret set` o la autora en la web) y borrar la clave privada local de `deploy`
-- [ ] T026 [US2] Probar el CD con el merge a main: CI verde → CD verde y `git -C /opt/sga rev-parse HEAD` igual al commit; guardar en `evidencias/DESPLIEGUE/us2-cd.md`
+- [ ] T026 [US2] Probar `desplegar.sh` en el servidor como `deploy` (antes del merge): (a) con el último commit de `004-despliegue` → sale con 0 y `/health` responde; (b) vuelta atrás: con `DESPLIEGUE_URL_SALUD=https://localhost/no-existe` → sale con 1 y el repositorio vuelve al commit anterior con el sistema sano (acceptance US2-3); guardar en `evidencias/DESPLIEGUE/us2-cd.md`. La prueba del CD real por push a main es T039
 - [ ] T027 [US2] Actualizar la referencia de 003 en `specs/003-calidad-final/contracts/despliegue-cd.md` con una nota que remita al contrato v2 de 004
 
 ## Phase 5: User Story 3 - Disponibilidad monitoreada y recuperación (EQ-06) (Priority: P2)
@@ -92,14 +92,16 @@ servidor; tienen paradas obligatorias con la autora (costo y Cloudflare).
 - [ ] T036 [P] Actualizar `evidencias/README.md` con las carpetas de producción
 - [ ] T037 Revisar que ningún secreto quedó en el repositorio (`git grep` de patrones de clave y del valor de las contraseñas) ni en los registros del CD
 - [ ] T038 Marcar las tareas, commit y push por fase; `git merge --no-ff 004-despliegue` en `main` y push
-- [ ] T039 Preguntar a la autora si conserva los recursos de AWS o los detiene/elimina para reducir el costo
+- [ ] T039 [US2] Verificar el CD real disparado por el push de T038: CI verde → CD verde y `git -C /opt/sga rev-parse HEAD` igual al commit de `main`; añadirlo a `evidencias/DESPLIEGUE/us2-cd.md` (acceptance US2-1)
+- [ ] T040 Preguntar a la autora si conserva los recursos de AWS o los detiene/elimina para reducir el costo
 
 ## Dependencies & Execution Order
 
 - Fase 1 → Fase 2 (los scripts se ejecutan en el servidor) → **parada T018** → Fase 3 (US1).
 - US2 y US3 dependen de US1 (sistema en línea); son independientes entre sí.
 - US4 depende de US1; EQ-09 con 1 instancia no debe coincidir con la prueba EQ-06.
-- Fase 7 al final; T038 tras el CD verde de T026 (el merge dispara el propio CD).
+- Fase 7 al final; T038 tras T026 (prueba manual del script), y T039 después de T038 porque el
+  merge a main es lo que dispara el CD real.
 
 ## Parallel Example
 

@@ -268,8 +268,9 @@ pero depende de que P1 esté terminado.
   no se cumple, se reporta la causa con datos.
 - **SC-006**: Tras reiniciar el servidor, el sistema vuelve a estar disponible en menos de 5
   minutos sin intervención, con sus datos y PDF intactos.
-- **SC-007**: El gasto mensual previsto se mantiene dentro del presupuesto fijado, con una alerta
-  antes de superarlo.
+- **SC-007**: Antes de crear cualquier recurso con costo, la autora conoce el gasto mensual
+  previsto y lo aprueba; la alerta de presupuesto avisa por correo al llegar al 80 % y al 100 % del
+  tope de 20 USD (real) y al 100 % del pronosticado.
 - **SC-008**: Ningún secreto aparece en el repositorio ni en los registros del pipeline.
 
 ## Assumptions

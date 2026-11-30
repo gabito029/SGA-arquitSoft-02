@@ -32,6 +32,7 @@ Reemplaza al contrato de `specs/003-calidad-final/contracts/despliegue-cd.md` (r
 2. Guarda el commit actual; `git fetch --prune origin` y `git checkout --detach <sha>` (falla si
    el árbol tiene cambios locales).
 3. `docker compose -f docker-compose.despliegue.yml up -d --build --remove-orphans`.
-4. Espera hasta 120 s a que `https://localhost/health` responda 200.
+4. Espera hasta 120 s a que `https://localhost/health` responda 200 (la URL se puede cambiar con
+   `DESPLIEGUE_URL_SALUD`, solo para probar la vuelta atrás).
 5. Si no responde: `git checkout --detach <anterior>`, reconstruye y levanta, y sale con 1.
 6. `docker image prune -f` al terminar bien.
