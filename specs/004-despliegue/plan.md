@@ -7,7 +7,7 @@
 ## Summary
 
 Incremento de despliegue, sin reglas de negocio nuevas. El SGA de 001–003 corre en **un servidor
-EC2** (us-east-2, t3.medium, Ubuntu 24.04, 30 GB gp3, IP elástica) con **Docker Compose** (RC08):
+EC2** (us-east-2, c7i-flex.large, Ubuntu 24.04, 30 GB gp3, IP elástica) con **Docker Compose** (RC08):
 PostgreSQL, Redis, **2 réplicas de la API** detrás de **Nginx** (ADR-012), reinicio automático y
 `/health` (ADR-013), los PDF en un volumen del disco del servidor (ADR-010) y **Uptime Kuma**
 (C4 nivel 2) solo en la interfaz local. Se publica en `https://sga.bluescreen404.me` detrás de
@@ -42,7 +42,7 @@ EQ-06 recuperación < 60 s; CD completo < 15 min; arranque tras reinicio del ser
 
 **Constraints**: `docs/` no se modifica; ningún secreto se versiona ni se imprime; la clave del
 certificado de origen no sale del servidor; recursos solo en us-east-2; gasto vigilado por una
-alerta de 20 USD (research §2: el previsto la supera y la autora decide).
+alerta de 40 USD (research §2); tras la evaluación final la instancia se detiene o se elimina.
 
 **Scale/Scope**: 1 servidor, 1 grupo de seguridad, 1 IP elástica, 1 presupuesto; 1 Compose de
 despliegue modificado, 1 workflow modificado, 6 scripts en `tecnologia/despliegue/`, evidencias de
@@ -135,4 +135,4 @@ Sin violaciones de la constitución. Notas registradas:
 |---|---|---|
 | Build en el servidor en lugar de imágenes del CI | El servidor ya tiene el repositorio; sin registro ni transferencia de imágenes | `docker save | ssh` de 003: lento y con el Compose fuera de sincronía |
 | Puerto 22 abierto a Internet | Los ejecutores de GitHub Actions no tienen IP fija | IP fija de la autora: rompe el CD |
-| Costo previsto ≈ 37 USD/mes > alerta de 20 USD | Tamaño pedido por la autora (t3.medium) | t3.small o detener la instancia: lo decide la autora |
+| c7i-flex.large (≈ 68 USD/mes, pagado con créditos) en lugar de t3.medium | El plan FREE solo admite tipos de la capa gratuita; mismos 4 GB | t3.small: 2 GB, riesgo de falta de memoria |

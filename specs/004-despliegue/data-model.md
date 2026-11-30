@@ -9,9 +9,9 @@ los recursos y la configuración del despliegue, con sus reglas de validación.
 |---|---|---|
 | Par de claves `sga-admin` | tipo ed25519 o RSA; huella | La privada solo en `~/.ssh/sga-admin.pem` de la autora (permisos de solo dueño), fuera del repositorio |
 | Grupo de seguridad `sga-produccion` | entrada 22/tcp (0.0.0.0/0), 80 y 443/tcp (rangos de Cloudflare IPv4 e IPv6) | Ninguna otra entrada; se revisa con `ips-cloudflare.sh` |
-| Instancia `sga-produccion` | t3.medium, Ubuntu 24.04 LTS amd64, 30 GB gp3, IMDSv2 obligatorio, etiqueta `Name=sga-produccion` | Una sola instancia; el volumen se cifra |
+| Instancia `sga-produccion` | c7i-flex.large (research §2), Ubuntu 24.04 LTS amd64, 30 GB gp3, IMDSv2 obligatorio, etiqueta `Name=sga-produccion` | Una sola instancia; el volumen se cifra |
 | IP elástica | asociada a la instancia | Es el destino del DNS de Cloudflare |
-| Presupuesto `sga-mensual` | 20 USD/mes, costo; avisos 80 % y 100 % real y 100 % pronosticado | Avisa al correo de la autora |
+| Presupuesto `sga-mensual` | 40 USD/mes, costo sin descontar créditos; avisos al 50 %, 80 % y 100 % del real | Avisa al correo de la autora |
 
 ## Servidor
 

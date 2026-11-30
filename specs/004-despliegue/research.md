@@ -5,7 +5,7 @@ del 2026-11-30 (spec.md) se toman como dadas.
 
 ## §1. Servidor único con Docker Compose
 
-- **Decisión**: una instancia EC2 `t3.medium` (2 vCPU, 4 GB) con Ubuntu 24.04 LTS y un disco gp3
+- **Decisión**: una instancia EC2 `c7i-flex.large` (2 vCPU, 4 GB; ver §2) con Ubuntu 24.04 LTS y un disco gp3
   de 30 GB, en us-east-2, con una IP elástica. Todo el sistema corre allí con Docker Compose
   (RC08): `db`, `cache`, 2 réplicas de `api`, `web` (Nginx) y `monitoreo` (Uptime Kuma).
 - **Por qué**: es el modelo de despliegue de `docs/` (C4 nivel 2, ADR-012, ADR-013) sin servicios
@@ -14,26 +14,30 @@ del 2026-11-30 (spec.md) se toman como dadas.
 - **Descartado**: ECS/Fargate o RDS (cambian el modelo de despliegue de `docs/` y cuestan más);
   `t3.small` (2 GB: el build del frontend y dos instancias de la API quedan al límite de memoria).
 
-## §2. Costo previsto frente al tope de 20 USD (DA07, FR-016)
+## §2. Costo y tipo de instancia (DA07, FR-016)
 
-Estimación a precios bajo demanda de us-east-2 (730 h/mes), sin contar créditos ni capa gratuita:
+- **Hallazgo (2026-11-30)**: el proyecto de AWS está en el plan **FREE** (100 USD de créditos,
+  vencen el 2027-05-30) y AWS rechazó `t3.medium` ("not eligible for Free Tier").
+- **Decisión de la autora**: **`c7i-flex.large`** (2 vCPU, 4 GB, x86_64, apta para la capa
+  gratuita): los mismos recursos que `t3.medium`, pagados con los créditos.
 
-| Recurso | USD/mes aprox. |
+| Recurso (us-east-2, bajo demanda, 730 h) | USD/mes aprox. |
 |---|---|
-| EC2 t3.medium (0,0416 USD/h) | 30,4 |
-| EBS gp3 30 GB (0,08 USD/GB) | 2,4 |
-| IPv4 pública / IP elástica asociada (0,005 USD/h) | 3,7 |
-| Transferencia de salida (Cloudflare cachea lo estático) | < 1 |
-| **Total** | **≈ 37** |
+| EC2 c7i-flex.large (0,08479 USD/h, API de precios) | 61,9 |
+| EBS gp3 30 GB | 2,4 |
+| IPv4 pública (IP elástica asociada) | 3,7 |
+| **Total** | **≈ 68** (sale de los créditos) |
 
-- **Decisión**: la alerta de presupuesto se crea en 20 USD como pidió la autora (avisos al 80 % y
-  100 % del real y al 100 % del pronosticado), pero **el gasto previsto la supera**. Antes de
-  crear la instancia se informa a la autora (regla "detente si algo podría costar más de lo
-  previsto"). Alternativas que ella puede elegir: créditos de la capa gratuita, `t3.small`
-  (≈ 21 USD/mes) o detener la instancia fuera de las sesiones de prueba y demostración (una
-  instancia detenida solo paga el disco y la IP).
-- **Por qué**: DA07 pide bajo costo; la decisión de gastar es de la autora.
-
+- Con la instancia encendida todo el tiempo, los 100 USD de créditos duran unas **6 semanas**.
+- **Presupuesto** `sga-mensual`: **40 USD/mes** con avisos por correo al **50 %, 80 % y 100 %**
+  del gasto real. Se configuró **sin descontar los créditos**, para que la alerta refleje cuánto se
+  consume de ellos (con los créditos incluidos, el gasto neto sería 0 y la alerta nunca sonaría).
+  Con este tipo de instancia, el 100 % se alcanza hacia el día 18 de cada mes encendida.
+- **Tras la evaluación final, la instancia se detendrá o se eliminará** (decisión de la autora).
+  Detenida solo paga el disco y la IP (≈ 6 USD/mes); eliminada, además se libera la IP.
+- **Descartado**: `t3.small` (2 GB, riesgo de falta de memoria al compilar), `m7i-flex.large`
+  (más cara) y pasar al plan de pago con `t3.medium` (lo puede hacer la autora más adelante; el
+  Compose no cambia).
 ## §3. Cloudflare delante del origen (HTTPS "Full (strict)")
 
 - **Decisión**: registro DNS `sga` (y el dominio raíz) con proxy de Cloudflare hacia la IP
@@ -53,7 +57,7 @@ Estimación a precios bajo demanda de us-east-2 (730 h/mes), sin contar crédito
 - **Decisión**: entrada TCP 80 y 443 solo desde los rangos IPv4 e IPv6 publicados en
   `https://www.cloudflare.com/ips/` (consultados al crear el grupo); TCP 22 desde cualquier
   origen, porque los ejecutores de GitHub Actions no tienen IP fija, pero sshd solo acepta claves
-  (PasswordAuthentication no, sin login de root por contraseña). Salida abierta.
+  (`PasswordAuthentication no`, `PermitRootLogin no`) y fail2ban bloquea a quien insista. Salida abierta.
 - **Mantenimiento**: el script `tecnologia/despliegue/ips-cloudflare.sh` imprime los rangos
   vigentes para compararlos con el grupo; si Cloudflare los cambia, se actualizan las reglas.
 - **Descartado**: limitar el 22 a la IP de la autora (rompe el CD); Cloudflare Tunnel (agrega un
@@ -132,7 +136,7 @@ Estimación a precios bajo demanda de us-east-2 (730 h/mes), sin contar crédito
 
 - **Decisión**: `tecnologia/despliegue/preparar-servidor.sh` (idempotente, con sudo): instala
   Docker Engine y el plugin Compose desde el repositorio oficial de Docker, desactiva
-  `PasswordAuthentication` y `KbdInteractiveAuthentication`, activa `unattended-upgrades`
+  `PasswordAuthentication` y `KbdInteractiveAuthentication` y `PermitRootLogin`, instala **fail2ban** (cárcel `sshd`), activa `unattended-upgrades`
   (solo seguridad), crea `deploy` y clona `main` en `/opt/sga`. `generar-env-produccion.sh` crea
   `/opt/sga/tecnologia/.env` (permiso 600) con valores aleatorios (`openssl rand`) y la clave
   Ed25519 de `generar_clave_firma.py` (ejecutado con `python3-cryptography`); nunca imprime los

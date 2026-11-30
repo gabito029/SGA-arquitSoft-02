@@ -226,7 +226,7 @@ pero depende de que P1 esté terminado.
 
 **Costo y operación**
 
-- **FR-016**: DEBE existir una alerta de presupuesto mensual de 20 USD que avise por correo a la
+- **FR-016**: DEBE existir una alerta de presupuesto mensual de 40 USD que avise por correo a la
   autora.
 - **FR-017**: El servidor DEBE aplicar automáticamente las actualizaciones de seguridad del
   sistema operativo.
@@ -269,8 +269,8 @@ pero depende de que P1 esté terminado.
 - **SC-006**: Tras reiniciar el servidor, el sistema vuelve a estar disponible en menos de 5
   minutos sin intervención, con sus datos y PDF intactos.
 - **SC-007**: Antes de crear cualquier recurso con costo, la autora conoce el gasto mensual
-  previsto y lo aprueba; la alerta de presupuesto avisa por correo al llegar al 80 % y al 100 % del
-  tope de 20 USD (real) y al 100 % del pronosticado.
+  previsto y lo aprueba; la alerta de presupuesto avisa por correo al llegar al 50 %, 80 % y 100 %
+  del tope de 40 USD (gasto real, sin descontar créditos).
 - **SC-008**: Ningún secreto aparece en el repositorio ni en los registros del pipeline.
 
 ## Assumptions

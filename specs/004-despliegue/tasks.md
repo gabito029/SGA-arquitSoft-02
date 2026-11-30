@@ -14,7 +14,7 @@ servidor; tienen paradas obligatorias con la autora (costo y Cloudflare).
 
 ## Phase 1: Setup (scripts versionados)
 
-- [ ] T001 [P] Crear `tecnologia/despliegue/preparar-servidor.sh` (idempotente, con sudo): Docker Engine y plugin Compose del repositorio oficial, sshd sin contraseñas (`PasswordAuthentication no`, `KbdInteractiveAuthentication no`, `PermitRootLogin prohibit-password`), `unattended-upgrades` solo seguridad, usuario `deploy` (grupo `docker`) y clon de `main` en `/opt/sga` con dueño `deploy` (research §10; data-model.md Servidor.Usuarios, Servidor.Repositorio)
+- [ ] T001 [P] Crear `tecnologia/despliegue/preparar-servidor.sh` (idempotente, con sudo): Docker Engine y plugin Compose del repositorio oficial, sshd sin contraseñas (`PasswordAuthentication no`, `KbdInteractiveAuthentication no`, `PermitRootLogin no`), fail2ban con la cárcel `sshd`, `unattended-upgrades` solo seguridad, usuario `deploy` (grupo `docker`) y clon de `main` en `/opt/sga` con dueño `deploy` (research §10; data-model.md Servidor.Usuarios, Servidor.Repositorio)
 - [ ] T002 [P] Crear `tecnologia/despliegue/generar-env-produccion.sh`: copia `.env.example` a `/opt/sga/tecnologia/.env` (600, dueño `deploy`) con `POSTGRES_PASSWORD`, `DATABASE_URL`, `JWT_SECRETO`, `CONTRASENA_DEMO` aleatorios (`openssl rand`) y la clave de `backend/scripts/generar_clave_firma.py`; no imprime valores y no sobrescribe un `.env` existente (data-model.md Servidor.Configuración de producción)
 - [ ] T003 [P] Crear `tecnologia/despliegue/generar-csr.sh`: clave EC P-256 o RSA 2048 en `tecnologia/certs/sga.key` (600) y CSR con SAN `sga.bluescreen404.me` y `bluescreen404.me` en `tecnologia/certs/sga.csr`; imprime solo el CSR (data-model.md Servidor.Certificado de origen)
 - [ ] T004 [P] Crear `tecnologia/despliegue/ips-cloudflare.sh` que imprima los rangos IPv4/IPv6 vigentes de Cloudflare (research §4)
@@ -29,9 +29,9 @@ servidor; tienen paradas obligatorias con la autora (costo y Cloudflare).
 - [ ] T008 Comprobar con el AWS MCP (perfil `sga`) la cuenta, la región us-east-2 y el plan (`freetier get-account-plan-state`)
 - [ ] T009 Crear el par de claves `sga-admin` y guardar la privada en `~/.ssh/sga-admin.pem` con permisos de solo dueño, fuera del repositorio (data-model.md Recursos de AWS.Par de claves)
 - [ ] T010 Crear el grupo de seguridad `sga-produccion` con 22/tcp abierto y 80/443 solo para los rangos de T004 (data-model.md Recursos de AWS.Grupo de seguridad)
-- [ ] T011 Lanzar la instancia `t3.medium` Ubuntu 24.04 (AMI del parámetro SSM de Canonical), 30 GB gp3 cifrado, IMDSv2, `Name=sga-produccion` (data-model.md Recursos de AWS.Instancia)
+- [ ] T011 Lanzar la instancia `c7i-flex.large` (research §2) Ubuntu 24.04 (AMI del parámetro SSM de Canonical), 30 GB gp3 cifrado, IMDSv2, `Name=sga-produccion` (data-model.md Recursos de AWS.Instancia)
 - [ ] T012 Asignar y asociar la IP elástica (data-model.md Recursos de AWS.IP elástica)
-- [ ] T013 Crear el presupuesto `sga-mensual` de 20 USD con avisos al correo de la autora (data-model.md Recursos de AWS.Presupuesto)
+- [ ] T013 Crear el presupuesto `sga-mensual` de 40 USD (avisos 50/80/100 %) al correo de la autora (data-model.md Recursos de AWS.Presupuesto)
 - [ ] T014 Registrar identificadores (no secretos) en `evidencias/DESPLIEGUE/infraestructura.md`
 - [ ] T015 Ejecutar T001 por SSH como `ubuntu`; verificar `docker compose version`, `sshd -T | grep -i passwordauthentication` y `unattended-upgrades`
 - [ ] T016 Ejecutar T002 en el servidor; leer una sola vez `CONTRASENA_DEMO` y guardarla en `~/sga-produccion-credenciales.txt` de la autora (data-model.md Archivo de credenciales local)
