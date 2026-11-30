@@ -18,9 +18,9 @@ servidor; tienen paradas obligatorias con la autora (costo y Cloudflare).
 - [x] T002 [P] Crear `tecnologia/despliegue/generar-env-produccion.sh`: copia `.env.example` a `/opt/sga/tecnologia/.env` (600, dueño `deploy`) con `POSTGRES_PASSWORD`, `DATABASE_URL`, `JWT_SECRETO`, `CONTRASENA_DEMO` aleatorios (`openssl rand`) y la clave de `backend/scripts/generar_clave_firma.py`; no imprime valores y no sobrescribe un `.env` existente (data-model.md Servidor.Configuración de producción)
 - [x] T003 [P] Crear `tecnologia/despliegue/generar-csr.sh`: clave EC P-256 o RSA 2048 en `tecnologia/certs/sga.key` (600) y CSR con SAN `sga.bluescreen404.me` y `bluescreen404.me` en `tecnologia/certs/sga.csr`; imprime solo el CSR (data-model.md Servidor.Certificado de origen)
 - [x] T004 [P] Crear `tecnologia/despliegue/ips-cloudflare.sh` que imprima los rangos IPv4/IPv6 vigentes de Cloudflare (research §4)
-- [ ] T005 Modificar `tecnologia/docker-compose.despliegue.yml` según contracts/compose-produccion.md: `build:` para `api` y `web`, `deploy.replicas: 2` en `api`, servicio `monitoreo` (`louislam/uptime-kuma:1`, `127.0.0.1:3001`, volumen `datos_monitoreo`), `SGA_DOMINIO=sga.bluescreen404.me`, certs de solo lectura y healthcheck de `web`
-- [ ] T006 [P] Crear `tecnologia/despliegue/desplegar.sh <sha>` según contracts/despliegue-cd.md (checkout del commit, `up -d --build`, espera de `/health` 120 s, vuelta atrás y `image prune`)
-- [ ] T007 Verificar en local `docker compose -f tecnologia/docker-compose.despliegue.yml config` y `bash -n` de los scripts; commit `feat(despliegue): scripts del servidor y Compose de producción`
+- [x] T005 Modificar `tecnologia/docker-compose.despliegue.yml` según contracts/compose-produccion.md: `build:` para `api` y `web`, `deploy.replicas: 2` en `api`, servicio `monitoreo` (`louislam/uptime-kuma:1`, `127.0.0.1:3001`, volumen `datos_monitoreo`), `SGA_DOMINIO=sga.bluescreen404.me`, certs de solo lectura y healthcheck de `web`
+- [x] T006 [P] Crear `tecnologia/despliegue/desplegar.sh <sha>` según contracts/despliegue-cd.md (checkout del commit, `up -d --build`, espera de `/health` 120 s, vuelta atrás y `image prune`)
+- [x] T007 Verificar en local `docker compose -f tecnologia/docker-compose.despliegue.yml config` y `bash -n` de los scripts; commit `feat(despliegue): scripts del servidor y Compose de producción`
 
 ## Phase 2: Foundational (infraestructura; bloquea todas las historias)
 
