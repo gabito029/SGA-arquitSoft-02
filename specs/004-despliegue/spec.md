@@ -30,6 +30,31 @@ y el estrés de 2 000 VU contra el sistema desplegado.
 | C4 | k6 contra el sistema desplegado | EQ-04/EQ-09 con Locust (20 y 40 usuarios, p95 < 2 s) | Desviación ya aprobada (constitución v1.1.0): se usa k6 con el estímulo y las medidas de `docs/`. La red entre el generador de carga y el servidor se reporta junto con el resultado |
 | C5 | CD "en cada push a main" | `docs/` no define CD; la constitución (VI) exige que un pipeline en rojo bloquee la integración | El despliegue ocurre en cada push a main **solo si el CI de ese commit termina en verde**; un commit en rojo no llega a producción |
 
+## Clarifications
+
+### Session 2026-11-30
+
+Respondidas por el agente en modo autónomo con la opción más simple que respeta `docs/` y la
+constitución (pedido de la autora).
+
+- Q: ¿Cómo obtiene el servidor la versión nueva en cada despliegue: construyendo las imágenes en el
+  servidor a partir del repositorio clonado, o recibiéndolas ya construidas desde el pipeline? →
+  A: El servidor tiene el repositorio clonado en `/opt/sga` (rama main); el CD entra por SSH, se
+  sitúa en el commit que pasó el CI y ejecuta `docker compose up -d --build` allí mismo. No se
+  usa un registro de imágenes (DA07).
+- Q: ¿Cómo se accede al panel de Uptime Kuma sin dejarlo abierto en Internet? → A: Uptime Kuma
+  escucha solo en la interfaz local del servidor (127.0.0.1) y se abre por un túnel SSH; además
+  tiene su propio usuario administrador. No se publica por Nginx ni por Cloudflare.
+- Q: ¿Cuántas instancias de la API corren en producción? → A: 2 de forma permanente (ADR-012); la
+  medición de EQ-09 con 1 instancia se hace bajando temporalmente a 1 y volviendo a 2.
+- Q: ¿Qué datos tiene la base de producción? → A: Solo los seeds ficticios de demostración
+  (RC13), con una contraseña de demo nueva y aleatoria que la autora guarda fuera del
+  repositorio.
+- Q: ¿Desde dónde se lanzan las pruebas de carga y qué cubren? → A: Desde la máquina de la autora,
+  con los mismos scripts k6 de 003, contra `https://sga.bluescreen404.me` (a través de
+  Cloudflare). Si Cloudflare limita o desafía la carga del estrés de 2 000 VU, se reporta como
+  límite del entorno y no como falla del sistema.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Usar el SGA en producción por HTTPS (Priority: P1)
@@ -58,7 +83,7 @@ comprobar que el estado de salud del sistema responde.
 4. **Given** el servidor, **When** alguien intenta conectarse a la aplicación directamente por la
    IP del servidor sin pasar por Cloudflare, **Then** la conexión es rechazada.
 5. **Given** el sistema desplegado, **When** se revisa qué atiende las peticiones de la API,
-   **Then** hay al menos dos instancias de la API detrás del balanceador.
+   **Then** hay dos instancias de la API detrás del balanceador.
 
 ---
 
@@ -171,8 +196,9 @@ pero depende de que P1 esté terminado.
 **Ejecución (RC08, ADR-010, ADR-012, ADR-013)**
 
 - **FR-006**: El sistema completo DEBE ejecutarse en el servidor con Docker Compose (RC08).
-- **FR-007**: Nginx DEBE repartir las peticiones entre **al menos 2 instancias** de la API
-  (ADR-012).
+- **FR-007**: Nginx DEBE repartir las peticiones entre **2 instancias** de la API de forma
+  permanente (ADR-012); solo durante la medición de EQ-09 con 1 instancia se baja a 1 y luego se
+  vuelve a 2.
 - **FR-008**: Cada contenedor DEBE reiniciarse automáticamente ante una caída y la API DEBE tener
   un chequeo de salud sobre `/health` (ADR-013); todos los servicios DEBEN volver solos tras un
   reinicio del servidor.
@@ -183,14 +209,16 @@ pero depende de que P1 esté terminado.
 
 - **FR-010**: Uptime Kuma DEBE revisar el estado de salud de la API cada 20 segundos y registrar
   caídas y recuperaciones.
-- **FR-011**: El panel de Uptime Kuma NO PUEDE quedar abierto sin autenticación en Internet.
+- **FR-011**: El panel de Uptime Kuma NO PUEDE quedar expuesto a Internet: escucha solo en la
+  interfaz local del servidor, se abre por un túnel SSH y exige su propio usuario administrador.
 - **FR-012**: La prueba de recuperación de EQ-06 (caída forzada del contenedor de la API, 3
   repeticiones, recuperación < 1 min) DEBE ejecutarse en el servidor y guardar su evidencia.
 
 **Despliegue continuo**
 
 - **FR-013**: Cada push a main cuyo CI termine en verde DEBE desplegar ese commit en el servidor por
-  SSH, sin intervención manual; un CI en rojo NO PUEDE desplegar.
+  SSH, sin intervención manual: el servidor actualiza su copia del repositorio a ese commit y
+  reconstruye y levanta los servicios con Docker Compose. Un CI en rojo NO PUEDE desplegar.
 - **FR-014**: El despliegue DEBE verificar el estado de salud tras actualizar y, si no responde,
   restablecer la versión anterior y terminar en rojo.
 - **FR-015**: El despliegue DEBE usar un usuario del servidor dedicado, distinto del administrador,
@@ -256,6 +284,7 @@ pero depende de que P1 esté terminado.
 - Los datos de producción son los seeds ficticios de demostración (RC13); no hay datos reales.
 - Cloudflare se usa en su plan gratuito; su CDN cachea solo los archivos estáticos del frontend
   con huella, nunca las respuestas de la API.
-- Las pruebas de carga se lanzan desde la máquina de la autora o desde el pipeline; la latencia de
-  red hasta el servidor forma parte de la medida y se reporta.
+- Las pruebas de carga se lanzan desde la máquina de la autora contra la dirección pública; la
+  latencia de red hasta el servidor forma parte de la medida y se reporta. Un límite de Cloudflare
+  durante el estrés de 2 000 VU se reporta como límite del entorno.
 - Al terminar el curso, la autora decide si conserva o elimina los recursos de la nube.
