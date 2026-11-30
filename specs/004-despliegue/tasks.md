@@ -46,8 +46,8 @@ servidor; tienen paradas obligatorias con la autora (costo y Cloudflare).
 
 **Independent Test**: quickstart pasos 1–4.
 
-- [ ] T019 [US1] Instalar el certificado de origen recibido en `/opt/sga/tecnologia/certs/sga.crt` y verificar que corresponde a `sga.key` (comparar la clave pública)
-- [ ] T020 [US1] `docker compose -f docker-compose.despliegue.yml up -d --build` en `/opt/sga/tecnologia`; comprobar 2 réplicas `healthy` y `curl -ks https://localhost/health`
+- [x] T019 [US1] Instalar el certificado de origen recibido en `/opt/sga/tecnologia/certs/sga.crt` y verificar que corresponde a `sga.key` (comparar la clave pública)
+- [x] T020 [US1] `docker compose -f docker-compose.despliegue.yml up -d --build` en `/opt/sga/tecnologia`; comprobar 2 réplicas `healthy` y `curl -ks https://localhost/health`
 - [ ] T021 [US1] Verificar desde fuera: redirección 301, `/health` público sin `-k`, conexión directa a la IP rechazada, inicio de sesión y PDF AUTENTICO; guardar en `evidencias/DESPLIEGUE/us1-https.md`
 - [ ] T022 [US1] Reiniciar el servidor y comprobar que todo vuelve en < 5 min con los PDF intactos (SC-006); anotar en `evidencias/DESPLIEGUE/us1-https.md`
 
@@ -60,7 +60,7 @@ servidor; tienen paradas obligatorias con la autora (costo y Cloudflare).
 **Independent Test**: quickstart paso 5.
 
 - [ ] T023 [US2] Reescribir `.github/workflows/cd.yml` según contracts/despliegue-cd.md (SSH + `desplegar.sh`, `SSH_HUELLA_HOST` obligatorio, `StrictHostKeyChecking=yes`, sin imprimir secretos)
-- [ ] T024 [US2] Generar la clave SSH exclusiva de `deploy`, instalar la pública en `/home/deploy/.ssh/authorized_keys` y obtener `known_hosts` del servidor (data-model.md Servidor.Usuarios)
+- [x] T024 [US2] Generar la clave SSH exclusiva de `deploy`, instalar la pública en `/home/deploy/.ssh/authorized_keys` y obtener `known_hosts` del servidor (data-model.md Servidor.Usuarios)
 - [ ] T025 [US2] Cargar los secretos en GitHub (`gh secret set` o la autora en la web) y borrar la clave privada local de `deploy`
 - [ ] T026 [US2] Probar `desplegar.sh` en el servidor como `deploy` (antes del merge): (a) con el último commit de `004-despliegue` → sale con 0 y `/health` responde; (b) vuelta atrás: con `DESPLIEGUE_URL_SALUD=https://localhost/no-existe` → sale con 1 y el repositorio vuelve al commit anterior con el sistema sano (acceptance US2-3); guardar en `evidencias/DESPLIEGUE/us2-cd.md`. La prueba del CD real por push a main es T039
 - [ ] T027 [US2] Actualizar la referencia de 003 en `specs/003-calidad-final/contracts/despliegue-cd.md` con una nota que remita al contrato v2 de 004
