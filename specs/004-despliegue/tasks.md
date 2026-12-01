@@ -48,8 +48,8 @@ servidor; tienen paradas obligatorias con la autora (costo y Cloudflare).
 
 - [x] T019 [US1] Instalar el certificado de origen recibido en `/opt/sga/tecnologia/certs/sga.crt` y verificar que corresponde a `sga.key` (comparar la clave pública)
 - [x] T020 [US1] `docker compose -f docker-compose.despliegue.yml up -d --build` en `/opt/sga/tecnologia`; comprobar 2 réplicas `healthy` y `curl -ks https://localhost/health`
-- [ ] T021 [US1] Verificar desde fuera: redirección 301, `/health` público sin `-k`, conexión directa a la IP rechazada, inicio de sesión y PDF AUTENTICO; guardar en `evidencias/DESPLIEGUE/us1-https.md`
-- [ ] T022 [US1] Reiniciar el servidor y comprobar que todo vuelve en < 5 min con los PDF intactos (SC-006); anotar en `evidencias/DESPLIEGUE/us1-https.md`
+- [x] T021 [US1] Verificar desde fuera: redirección 301, `/health` público sin `-k`, conexión directa a la IP rechazada, inicio de sesión y PDF AUTENTICO; guardar en `evidencias/DESPLIEGUE/us1-https.md`
+- [x] T022 [US1] Reiniciar el servidor y comprobar que todo vuelve en < 5 min con los PDF intactos (SC-006); anotar en `evidencias/DESPLIEGUE/us1-https.md`
 
 **Checkpoint**: MVP en línea.
 
