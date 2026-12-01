@@ -1,0 +1,482 @@
+{
+ "SGA público": [
+  {
+   "hora": "2026-12-01 19:53:11.783",
+   "estado": "MonitorStatus.UP",
+   "ms": 179,
+   "msg": "200 - OK"
+  },
+  {
+   "hora": "2026-12-01 19:53:31.968",
+   "estado": "MonitorStatus.UP",
+   "ms": 74,
+   "msg": "200 - OK"
+  },
+  {
+   "hora": "2026-12-01 19:53:52.046",
+   "estado": "MonitorStatus.UP",
+   "ms": 67,
+   "msg": "200 - OK"
+  },
+  {
+   "hora": "2026-12-01 19:54:12.118",
+   "estado": "MonitorStatus.UP",
+   "ms": 78,
+   "msg": "200 - OK"
+  },
+  {
+   "hora": "2026-12-01 19:54:32.200",
+   "estado": "MonitorStatus.UP",
+   "ms": 81,
+   "msg": "200 - OK"
+  },
+  {
+   "hora": "2026-12-01 19:54:52.285",
+   "estado": "MonitorStatus.UP",
+   "ms": 52,
+   "msg": "200 - OK"
+  },
+  {
+   "hora": "2026-12-01 19:55:12.341",
+   "estado": "MonitorStatus.UP",
+   "ms": 60,
+   "msg": "200 - OK"
+  },
+  {
+   "hora": "2026-12-01 19:55:32.408",
+   "estado": "MonitorStatus.UP",
+   "ms": 64,
+   "msg": "200 - OK"
+  },
+  {
+   "hora": "2026-12-01 19:55:52.476",
+   "estado": "MonitorStatus.UP",
+   "ms": 68,
+   "msg": "200 - OK"
+  },
+  {
+   "hora": "2026-12-01 19:56:12.555",
+   "estado": "MonitorStatus.UP",
+   "ms": 96,
+   "msg": "200 - OK"
+  },
+  {
+   "hora": "2026-12-01 19:56:32.656",
+   "estado": "MonitorStatus.UP",
+   "ms": 131,
+   "msg": "200 - OK"
+  },
+  {
+   "hora": "2026-12-01 19:56:52.793",
+   "estado": "MonitorStatus.UP",
+   "ms": 77,
+   "msg": "200 - OK"
+  },
+  {
+   "hora": "2026-12-01 19:57:12.874",
+   "estado": "MonitorStatus.UP",
+   "ms": 97,
+   "msg": "200 - OK"
+  },
+  {
+   "hora": "2026-12-01 19:57:32.973",
+   "estado": "MonitorStatus.UP",
+   "ms": 91,
+   "msg": "200 - OK"
+  },
+  {
+   "hora": "2026-12-01 19:57:53.068",
+   "estado": "MonitorStatus.UP",
+   "ms": 123,
+   "msg": "200 - OK"
+  },
+  {
+   "hora": "2026-12-01 19:58:13.195",
+   "estado": "MonitorStatus.UP",
+   "ms": 126,
+   "msg": "200 - OK"
+  },
+  {
+   "hora": "2026-12-01 19:58:33.324",
+   "estado": "MonitorStatus.UP",
+   "ms": 69,
+   "msg": "200 - OK"
+  },
+  {
+   "hora": "2026-12-01 19:58:53.396",
+   "estado": "MonitorStatus.UP",
+   "ms": 76,
+   "msg": "200 - OK"
+  },
+  {
+   "hora": "2026-12-01 19:59:13.474",
+   "estado": "MonitorStatus.UP",
+   "ms": 64,
+   "msg": "200 - OK"
+  },
+  {
+   "hora": "2026-12-01 19:59:33.541",
+   "estado": "MonitorStatus.UP",
+   "ms": 52,
+   "msg": "200 - OK"
+  },
+  {
+   "hora": "2026-12-01 19:59:53.597",
+   "estado": "MonitorStatus.UP",
+   "ms": 63,
+   "msg": "200 - OK"
+  },
+  {
+   "hora": "2026-12-01 20:00:13.664",
+   "estado": "MonitorStatus.UP",
+   "ms": 118,
+   "msg": "200 - OK"
+  },
+  {
+   "hora": "2026-12-01 20:00:33.788",
+   "estado": "MonitorStatus.UP",
+   "ms": 57,
+   "msg": "200 - OK"
+  },
+  {
+   "hora": "2026-12-01 20:00:53.848",
+   "estado": "MonitorStatus.UP",
+   "ms": 64,
+   "msg": "200 - OK"
+  },
+  {
+   "hora": "2026-12-01 20:01:13.918",
+   "estado": "MonitorStatus.UP",
+   "ms": 111,
+   "msg": "200 - OK"
+  },
+  {
+   "hora": "2026-12-01 20:01:34.034",
+   "estado": "MonitorStatus.UP",
+   "ms": 41,
+   "msg": "200 - OK"
+  },
+  {
+   "hora": "2026-12-01 20:01:54.079",
+   "estado": "MonitorStatus.UP",
+   "ms": 62,
+   "msg": "200 - OK"
+  }
+ ],
+ "API instancia 1": [
+  {
+   "hora": "2026-12-01 19:53:12.194",
+   "estado": "MonitorStatus.UP",
+   "ms": 4,
+   "msg": "200 - OK"
+  },
+  {
+   "hora": "2026-12-01 19:53:32.204",
+   "estado": "MonitorStatus.UP",
+   "ms": 7,
+   "msg": "200 - OK"
+  },
+  {
+   "hora": "2026-12-01 19:53:52.213",
+   "estado": "MonitorStatus.UP",
+   "ms": 5,
+   "msg": "200 - OK"
+  },
+  {
+   "hora": "2026-12-01 19:54:12.221",
+   "estado": "MonitorStatus.DOWN",
+   "ms": null,
+   "msg": "connect EHOSTUNREACH 172.18.0.5:8000"
+  },
+  {
+   "hora": "2026-12-01 19:54:54.813",
+   "estado": "MonitorStatus.DOWN",
+   "ms": null,
+   "msg": "connect EHOSTUNREACH 172.18.0.5:8000"
+  },
+  {
+   "hora": "2026-12-01 19:55:17.915",
+   "estado": "MonitorStatus.DOWN",
+   "ms": null,
+   "msg": "connect EHOSTUNREACH 172.18.0.5:8000"
+  },
+  {
+   "hora": "2026-12-01 19:55:41.019",
+   "estado": "MonitorStatus.DOWN",
+   "ms": null,
+   "msg": "connect EHOSTUNREACH 172.18.0.5:8000"
+  },
+  {
+   "hora": "2026-12-01 19:56:04.123",
+   "estado": "MonitorStatus.DOWN",
+   "ms": null,
+   "msg": "connect EHOSTUNREACH 172.18.0.5:8000"
+  },
+  {
+   "hora": "2026-12-01 19:56:27.227",
+   "estado": "MonitorStatus.DOWN",
+   "ms": null,
+   "msg": "connect EHOSTUNREACH 172.18.0.5:8000"
+  },
+  {
+   "hora": "2026-12-01 19:56:50.331",
+   "estado": "MonitorStatus.DOWN",
+   "ms": null,
+   "msg": "connect EHOSTUNREACH 172.18.0.5:8000"
+  },
+  {
+   "hora": "2026-12-01 19:57:13.435",
+   "estado": "MonitorStatus.DOWN",
+   "ms": null,
+   "msg": "connect EHOSTUNREACH 172.18.0.5:8000"
+  },
+  {
+   "hora": "2026-12-01 19:57:36.538",
+   "estado": "MonitorStatus.DOWN",
+   "ms": null,
+   "msg": "connect EHOSTUNREACH 172.18.0.5:8000"
+  },
+  {
+   "hora": "2026-12-01 19:57:59.642",
+   "estado": "MonitorStatus.UP",
+   "ms": 4,
+   "msg": "200 - OK"
+  },
+  {
+   "hora": "2026-12-01 19:58:19.650",
+   "estado": "MonitorStatus.UP",
+   "ms": 4,
+   "msg": "200 - OK"
+  },
+  {
+   "hora": "2026-12-01 19:58:39.657",
+   "estado": "MonitorStatus.UP",
+   "ms": 4,
+   "msg": "200 - OK"
+  },
+  {
+   "hora": "2026-12-01 19:58:59.663",
+   "estado": "MonitorStatus.UP",
+   "ms": 5,
+   "msg": "200 - OK"
+  },
+  {
+   "hora": "2026-12-01 19:59:19.673",
+   "estado": "MonitorStatus.UP",
+   "ms": 7,
+   "msg": "200 - OK"
+  },
+  {
+   "hora": "2026-12-01 19:59:39.683",
+   "estado": "MonitorStatus.UP",
+   "ms": 4,
+   "msg": "200 - OK"
+  },
+  {
+   "hora": "2026-12-01 19:59:59.690",
+   "estado": "MonitorStatus.UP",
+   "ms": 5,
+   "msg": "200 - OK"
+  },
+  {
+   "hora": "2026-12-01 20:00:19.698",
+   "estado": "MonitorStatus.UP",
+   "ms": 6,
+   "msg": "200 - OK"
+  },
+  {
+   "hora": "2026-12-01 20:00:39.707",
+   "estado": "MonitorStatus.UP",
+   "ms": 4,
+   "msg": "200 - OK"
+  },
+  {
+   "hora": "2026-12-01 20:00:59.714",
+   "estado": "MonitorStatus.UP",
+   "ms": 6,
+   "msg": "200 - OK"
+  },
+  {
+   "hora": "2026-12-01 20:01:19.725",
+   "estado": "MonitorStatus.UP",
+   "ms": 5,
+   "msg": "200 - OK"
+  },
+  {
+   "hora": "2026-12-01 20:01:39.734",
+   "estado": "MonitorStatus.DOWN",
+   "ms": null,
+   "msg": "connect ECONNREFUSED 172.18.0.5:8000"
+  },
+  {
+   "hora": "2026-12-01 20:01:59.746",
+   "estado": "MonitorStatus.UP",
+   "ms": 7,
+   "msg": "200 - OK"
+  }
+ ],
+ "API instancia 2": [
+  {
+   "hora": "2026-12-01 19:53:12.607",
+   "estado": "MonitorStatus.UP",
+   "ms": 5,
+   "msg": "200 - OK"
+  },
+  {
+   "hora": "2026-12-01 19:53:32.620",
+   "estado": "MonitorStatus.UP",
+   "ms": 4,
+   "msg": "200 - OK"
+  },
+  {
+   "hora": "2026-12-01 19:53:52.628",
+   "estado": "MonitorStatus.UP",
+   "ms": 5,
+   "msg": "200 - OK"
+  },
+  {
+   "hora": "2026-12-01 19:54:12.638",
+   "estado": "MonitorStatus.UP",
+   "ms": 5,
+   "msg": "200 - OK"
+  },
+  {
+   "hora": "2026-12-01 19:54:32.645",
+   "estado": "MonitorStatus.UP",
+   "ms": 5,
+   "msg": "200 - OK"
+  },
+  {
+   "hora": "2026-12-01 19:54:52.653",
+   "estado": "MonitorStatus.UP",
+   "ms": 7,
+   "msg": "200 - OK"
+  },
+  {
+   "hora": "2026-12-01 19:55:12.663",
+   "estado": "MonitorStatus.UP",
+   "ms": 4,
+   "msg": "200 - OK"
+  },
+  {
+   "hora": "2026-12-01 19:55:32.672",
+   "estado": "MonitorStatus.UP",
+   "ms": 6,
+   "msg": "200 - OK"
+  },
+  {
+   "hora": "2026-12-01 19:55:52.681",
+   "estado": "MonitorStatus.UP",
+   "ms": 5,
+   "msg": "200 - OK"
+  },
+  {
+   "hora": "2026-12-01 19:56:12.690",
+   "estado": "MonitorStatus.UP",
+   "ms": 5,
+   "msg": "200 - OK"
+  },
+  {
+   "hora": "2026-12-01 19:56:32.702",
+   "estado": "MonitorStatus.UP",
+   "ms": 4,
+   "msg": "200 - OK"
+  },
+  {
+   "hora": "2026-12-01 19:56:52.710",
+   "estado": "MonitorStatus.UP",
+   "ms": 4,
+   "msg": "200 - OK"
+  },
+  {
+   "hora": "2026-12-01 19:57:12.717",
+   "estado": "MonitorStatus.UP",
+   "ms": 4,
+   "msg": "200 - OK"
+  },
+  {
+   "hora": "2026-12-01 19:57:32.725",
+   "estado": "MonitorStatus.UP",
+   "ms": 5,
+   "msg": "200 - OK"
+  },
+  {
+   "hora": "2026-12-01 19:57:52.734",
+   "estado": "MonitorStatus.UP",
+   "ms": 15,
+   "msg": "200 - OK"
+  },
+  {
+   "hora": "2026-12-01 19:58:12.771",
+   "estado": "MonitorStatus.UP",
+   "ms": 4,
+   "msg": "200 - OK"
+  },
+  {
+   "hora": "2026-12-01 19:58:32.776",
+   "estado": "MonitorStatus.UP",
+   "ms": 4,
+   "msg": "200 - OK"
+  },
+  {
+   "hora": "2026-12-01 19:58:52.783",
+   "estado": "MonitorStatus.UP",
+   "ms": 4,
+   "msg": "200 - OK"
+  },
+  {
+   "hora": "2026-12-01 19:59:12.789",
+   "estado": "MonitorStatus.UP",
+   "ms": 4,
+   "msg": "200 - OK"
+  },
+  {
+   "hora": "2026-12-01 19:59:32.795",
+   "estado": "MonitorStatus.UP",
+   "ms": 4,
+   "msg": "200 - OK"
+  },
+  {
+   "hora": "2026-12-01 19:59:52.802",
+   "estado": "MonitorStatus.UP",
+   "ms": 6,
+   "msg": "200 - OK"
+  },
+  {
+   "hora": "2026-12-01 20:00:12.810",
+   "estado": "MonitorStatus.UP",
+   "ms": 4,
+   "msg": "200 - OK"
+  },
+  {
+   "hora": "2026-12-01 20:00:32.821",
+   "estado": "MonitorStatus.UP",
+   "ms": 5,
+   "msg": "200 - OK"
+  },
+  {
+   "hora": "2026-12-01 20:00:52.836",
+   "estado": "MonitorStatus.UP",
+   "ms": 7,
+   "msg": "200 - OK"
+  },
+  {
+   "hora": "2026-12-01 20:01:12.848",
+   "estado": "MonitorStatus.UP",
+   "ms": 5,
+   "msg": "200 - OK"
+  },
+  {
+   "hora": "2026-12-01 20:01:32.857",
+   "estado": "MonitorStatus.UP",
+   "ms": 4,
+   "msg": "200 - OK"
+  },
+  {
+   "hora": "2026-12-01 20:01:52.864",
+   "estado": "MonitorStatus.UP",
+   "ms": 4,
+   "msg": "200 - OK"
+  }
+ ]
+}
