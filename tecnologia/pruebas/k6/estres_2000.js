@@ -3,7 +3,7 @@
 // Cada petición lleva la etiqueta `escalon` (según el tiempo transcurrido), y el resumen trae el
 // p95, la tasa de errores y las peticiones de cada escalón: el punto de quiebre es el primer
 // escalón que supera los umbrales. abortOnFail está desactivado para medir todos los escalones.
-//   k6 run -e CONTRASENA=... --summary-export ../../evidencias/ESTRES/k6-estres-2000.json k6/estres_2000.js
+//   k6 run -e CONTRASENA=... [-e DESCARTAR_CUERPOS=1] [-e BASE_URL=https://sga.bluescreen404.me] --summary-export ../../evidencias/ESTRES/k6-estres-2000.json k6/estres_2000.js
 import exec from 'k6/execution';
 import { sleep } from 'k6';
 import { mezcla, preparar } from './comun.js';
@@ -24,6 +24,9 @@ for (const vus of ESCALONES) {
 }
 
 export const options = {
+  // DESCARTAR_CUERPOS=1 (004): el generador no guarda los cuerpos de las respuestas del escenario,
+  // para que un solo equipo alcance los 2 000 VU. Los checks solo usan el código de estado.
+  discardResponseBodies: __ENV.DESCARTAR_CUERPOS === '1',
   scenarios: {
     estres: {
       executor: 'ramping-vus',

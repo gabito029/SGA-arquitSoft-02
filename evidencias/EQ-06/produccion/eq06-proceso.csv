@@ -1,0 +1,4 @@
+repeticion,inicio_utc,segundos_hasta_responder,reinicios_docker,fallos_via_nginx,cumple_menos_60s
+1,19:58:28,3.4,1,0,si
+2,20:00:02,4.6,1,0,si
+3,20:01:37,4.5,1,0,si
