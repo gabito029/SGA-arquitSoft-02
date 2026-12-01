@@ -71,8 +71,8 @@ servidor; tienen paradas obligatorias con la autora (costo y Cloudflare).
 
 **Independent Test**: quickstart paso 6.
 
-- [ ] T028 [P] [US3] Crear `tecnologia/despliegue/configurar_uptime_kuma.py` (paquete `uptime-kuma-api`): crea el administrador si no existe y los 3 monitores HTTP cada 20 s de research §8; lee la contraseña de una variable de entorno
-- [ ] T029 [P] [US3] Crear `tecnologia/despliegue/eq06_recuperacion.sh`: 3 × `docker kill sga-api-1`, sondeo de `/health` de esa instancia cada 1 s, tiempos en CSV y Markdown
+- [x] T028 [P] [US3] Crear `tecnologia/despliegue/configurar_uptime_kuma.py` (paquete `uptime-kuma-api`): crea el administrador si no existe y los 3 monitores HTTP cada 20 s de research §8; lee la contraseña de una variable de entorno
+- [x] T029 [P] [US3] Crear `tecnologia/despliegue/eq06_recuperacion.sh`: 3 × `docker kill sga-api-1`, sondeo de `/health` de esa instancia cada 1 s, tiempos en CSV y Markdown
 - [ ] T030 [US3] Configurar Uptime Kuma por el túnel SSH y guardar sus credenciales en `~/sga-produccion-credenciales.txt`
 - [ ] T031 [US3] Ejecutar T029 en el servidor; guardar resultados y la exportación/captura del historial de Uptime Kuma en `evidencias/EQ-06/produccion/`
 
