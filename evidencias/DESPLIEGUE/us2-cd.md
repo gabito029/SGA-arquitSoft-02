@@ -40,4 +40,15 @@ salida=0  HEAD = 56d4daf
 
 ## CD real tras el merge a main (T039)
 
-Pendiente: se completa después del merge.
+Merge `--no-ff` de `004-despliegue` en `main`: commit `296d5d6`.
+
+| Paso | Resultado |
+|---|---|
+| CI (run 46740773609) | ✅ success |
+| CD (run 46741273774), job "Desplegar en producción" | ✅ success, de 20:45:34 a 20:45:41 UTC. Pasos: revisar secretos, checkout del commit, desplegar por SSH y resumen |
+| `git -C /opt/sga rev-parse HEAD` en el servidor | `296d5d6cfd5bc57fff5ffb4616643bec43f6ef02`, igual al commit de `main` |
+| `https://sga.bluescreen404.me/health` | `{"estado":"OK","base_datos":"OK"}` |
+| Contenedores | Los 6 en `healthy`. Compose no los recreó, porque el merge no cambió el código de las imágenes |
+| Guion temporal `/tmp/sga-desplegar-*.sh` | Borrado tras la ejecución |
+
+El workflow no imprime secretos: solo los pasa por variables de entorno y GitHub los enmascara.
