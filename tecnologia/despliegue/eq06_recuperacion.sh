@@ -4,9 +4,17 @@
 # Se repite 3 veces. Mientras tanto mide también /health a través de Nginx (la otra instancia sigue
 # atendiendo, ADR-012). Uptime Kuma registra en paralelo la caída y la recuperación (cada 20 s).
 #
-# Uso en el servidor (usuario con acceso a Docker):
-#   bash eq06_recuperacion.sh [carpeta_resultados] [contenedor] [repeticiones] [pausa_entre_pruebas_s]
+# Cómo se provoca la caída (EQ06_MODO):
+# - proceso (por defecto): SIGKILL al proceso principal del contenedor desde el host (requiere sudo).
+#   Es una caída inesperada: Docker la ve como un fallo y aplica "restart: always" (ADR-013).
+# - docker-kill: "docker kill", literal a docs/. Desde Docker 20.10, docker kill marca el contenedor
+#   como detenido a mano y la política de reinicio NO se aplica (comprobado en producción con Docker
+#   29.10.1: 0 reinicios en 121 s; evidencias/EQ-06/produccion/README.md).
+#
+# Uso en el servidor (con sudo):
+#   sudo bash eq06_recuperacion.sh [carpeta_resultados] [contenedor] [repeticiones] [pausa_entre_pruebas_s]
 set -euo pipefail
+MODO="${EQ06_MODO:-proceso}"
 
 SALIDA="${1:-$HOME/eq06-$(date -u +%Y%m%dT%H%M%SZ)}"
 CONTENEDOR="${2:-sga-api-1}"
@@ -16,6 +24,7 @@ LIMITE=120  # segundos máximos de espera por repetición
 
 mkdir -p "$SALIDA"
 CSV="$SALIDA/eq06.csv"
+echo "modo=$MODO" > "$SALIDA/modo.txt"
 echo "repeticion,inicio_utc,segundos_hasta_responder,reinicios_docker,fallos_via_nginx,cumple_menos_60s" > "$CSV"
 
 # /health de la instancia, consultado desde el contenedor de Nginx (misma red de Compose).
@@ -32,7 +41,11 @@ for n in $(seq 1 "$REPETICIONES"); do
     reinicios_antes="$(docker inspect -f '{{.RestartCount}}' "$CONTENEDOR")"
     inicio_utc="$(date -u +%H:%M:%S)"
     t0="$(date +%s%3N)"
-    docker kill "$CONTENEDOR" >/dev/null
+    if [ "$MODO" = docker-kill ]; then
+        docker kill "$CONTENEDOR" >/dev/null
+    else
+        kill -9 "$(docker inspect -f '{{.State.Pid}}' "$CONTENEDOR")"
+    fi
     fallos_nginx=0
     # Primero espera a que la caída sea efectiva y luego a la recuperación.
     sleep 1
@@ -55,7 +68,7 @@ for n in $(seq 1 "$REPETICIONES"); do
 done
 
 {
-    echo "# EQ-06: recuperación de $CONTENEDOR tras docker kill"
+    echo "# EQ-06: recuperación de $CONTENEDOR (caída provocada con: $MODO)"
     echo
     echo "| Repetición | Inicio (UTC) | Segundos hasta responder | Reinicios de Docker | Fallos vía Nginx | < 60 s |"
     echo "|---|---|---|---|---|---|"
