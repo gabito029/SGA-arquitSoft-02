@@ -82,9 +82,9 @@ servidor; tienen paradas obligatorias con la autora (costo y Cloudflare).
 
 **Independent Test**: quickstart paso 7.
 
-- [ ] T032 [US4] k6 `eq04_rendimiento.js` (20 VU, 5 min) contra `https://sga.bluescreen404.me`; resumen en `evidencias/EQ-04/produccion/`
-- [ ] T033 [US4] k6 `eq09_escalabilidad.js` con `--scale api=1` y luego `--scale api=2`; resúmenes y comparación en `evidencias/EQ-09/produccion/`
-- [ ] T034 [US4] k6 `estres_2000.js`; resumen (p95, errores, punto de quiebre, límites de Cloudflare si aparecen) en `evidencias/ESTRES/produccion/`; comprobar que el servidor vuelve a `healthy`
+- [x] T032 [US4] k6 `eq04_rendimiento.js` (20 VU, 5 min) contra `https://sga.bluescreen404.me`; resumen en `evidencias/EQ-04/produccion/`
+- [x] T033 [US4] k6 `eq09_escalabilidad.js` con `--scale api=1` y luego `--scale api=2`; resúmenes y comparación en `evidencias/EQ-09/produccion/`
+- [x] T034 [US4] k6 `estres_2000.js`; resumen (p95, errores, punto de quiebre, límites de Cloudflare si aparecen) en `evidencias/ESTRES/produccion/`; comprobar que el servidor vuelve a `healthy`
 
 ## Phase 7: Polish & Cross-Cutting Concerns
 
