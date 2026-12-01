@@ -91,8 +91,8 @@ servidor; tienen paradas obligatorias con la autora (costo y Cloudflare).
 - [x] T035 [P] README: URL de producción, arquitectura del despliegue, cómo desplegar, monitorear y medir, sin secretos (`README.md`)
 - [x] T036 [P] Actualizar `evidencias/README.md` con las carpetas de producción
 - [x] T037 Revisar que ningún secreto quedó en el repositorio (`git grep` de patrones de clave y del valor de las contraseñas) ni en los registros del CD
-- [ ] T038 Marcar las tareas, commit y push por fase; `git merge --no-ff 004-despliegue` en `main` y push
-- [ ] T039 [US2] Verificar el CD real disparado por el push de T038: CI verde → CD verde y `git -C /opt/sga rev-parse HEAD` igual al commit de `main`; añadirlo a `evidencias/DESPLIEGUE/us2-cd.md` (acceptance US2-1)
+- [x] T038 Marcar las tareas, commit y push por fase; `git merge --no-ff 004-despliegue` en `main` y push
+- [x] T039 [US2] Verificar el CD real disparado por el push de T038: CI verde → CD verde y `git -C /opt/sga rev-parse HEAD` igual al commit de `main`; añadirlo a `evidencias/DESPLIEGUE/us2-cd.md` (acceptance US2-1)
 - [ ] T040 Preguntar a la autora si conserva los recursos de AWS o los detiene/elimina para reducir el costo
 
 ## Dependencies & Execution Order
