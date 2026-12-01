@@ -1,5 +1,9 @@
 # Contrato: workflow de despliegue continuo (`.github/workflows/cd.yml`)
 
+> **Reemplazado en el incremento 004** por `specs/004-despliegue/contracts/despliegue-cd.md`: el CD ya
+> no copia imágenes con `docker save`; ejecuta `tecnologia/despliegue/desplegar.sh` en el servidor, que
+> reconstruye desde el commit que pasó el CI. Este contrato se conserva como historial de 003.
+
 **Disparador**: `workflow_run` del workflow `CI` con `conclusion == success` en `main`, o
 `workflow_dispatch` manual. Despliega el commit exacto que pasó el CI (`head_sha`).
 
