@@ -1,4 +1,4 @@
-# Evidencias de los atributos de calidad — incrementos 001 a 003
+# Evidencias de los atributos de calidad — incrementos 001 a 004
 
 Resultados de los escenarios de calidad de
 [docs/01-analisis-de-sistema/08-escenarios-atributos-calidad.md](../docs/01-analisis-de-sistema/08-escenarios-atributos-calidad.md)
@@ -12,6 +12,10 @@ y conservan el estímulo y las medidas de `docs/`.
 > Redis, EQ-05 se midió con Lighthouse y se agregaron la suite E2E en el navegador y la suite Jest
 > de reglas de negocio por la API. Ver [Incremento 003](#incremento-003-calidad-final-para-el-despliegue).
 > La tabla de abajo conserva los resultados de 001 y 002.
+>
+> **Incremento 004 (2026-12-01), en producción** (https://sga.bluescreen404.me): EQ-06 con Uptime
+> Kuma, EQ-04, EQ-09 y el estrés completo de 2 000 VU contra el sistema desplegado. Ver
+> [Incremento 004](#incremento-004-producción).
 
 ## Resumen por escenario
 
@@ -209,3 +213,17 @@ descargado.
 `REDIRIGIR_HTTPS=si` (el modo del despliegue) el puerto 80 responde
 `301 Location: https://…`. Las cabeceras de caché para una CDN (archivos con huella inmutables
 por un año, `index.html` con `no-cache` y la API con `no-store`) las verifica la suite E2E.
+
+## Incremento 004: producción
+
+Servidor EC2 c7i-flex.large (2 vCPU y 4 GB, us-east-2) con Docker Compose, detrás de Cloudflare
+(modo Full strict). Hay 2 instancias de la API detrás de Nginx. Las pruebas de carga se lanzaron
+desde el equipo de la autora contra https://sga.bluescreen404.me. Fecha: 2026-12-01.
+
+| Escenario | Resultado | ¿Cumple? | Evidencia |
+|---|---|---|---|
+| **EQ-06** Disponibilidad | Se mató 3 veces el proceso de `sga-api-1`. Volvió a responder sola en 3,4, 4,6 y 4,5 s (objetivo < 60 s). Por Nginx, 0 fallos. Uptime Kuma: `SGA público` siempre UP. `docker kill` no sirve como estímulo: Docker lo trata como una detención manual y no reinicia el contenedor | ✅ Sí | [EQ-06/produccion](EQ-06/produccion/README.md) |
+| **EQ-04** Rendimiento | 20 VU durante 5 min: p95 de 369 ms y 0,02 % de errores (1 de 4 753, corte de red del lado del generador) | ✅ Sí | [EQ-04/produccion](EQ-04/produccion/README.md) |
+| **EQ-09** Escalabilidad | 40 VU: p95 de 213 ms con 1 instancia y 194 ms con 2. Máximo de 1,77 s con 1 instancia y 0,77 s con 2. 0 % de errores | ✅ Sí | [EQ-09/produccion](EQ-09/produccion/README.md) |
+| **Estrés** hasta 2 000 VU | Corrida completa. p95 de 204 ms (50 VU), 962 ms (200), 4,03 s (500), 10,7 s (1 000) y 15,4 s (2 000). Punto de quiebre entre 200 y 500 VU (~150 peticiones/s, CPU del servidor). Errores solo con 2 000 VU (10,95 %, límite de 1 024 descriptores en Nginx y la API) | ✅ Registrado | [ESTRES/produccion](ESTRES/produccion/README.md) |
+| Despliegue | HTTPS con el certificado de origen (TLS 1.2 y 1.3), redirección 301 y el origen cerrado a quien no es Cloudflare. Prueba de `desplegar.sh` con vuelta atrás | ✅ | [DESPLIEGUE](DESPLIEGUE/) |

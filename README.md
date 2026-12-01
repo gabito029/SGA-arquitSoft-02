@@ -3,6 +3,8 @@
 [![CI](https://github.com/gabito029/SGA-arquitSoft-02/actions/workflows/ci.yml/badge.svg)](https://github.com/gabito029/SGA-arquitSoft-02/actions/workflows/ci.yml)
 [![CD](https://github.com/gabito029/SGA-arquitSoft-02/actions/workflows/cd.yml/badge.svg)](https://github.com/gabito029/SGA-arquitSoft-02/actions/workflows/cd.yml)
 
+**En producción:** **https://sga.bluescreen404.me** (usuarios de demostración con datos ficticios).
+
 **Autora:** Rodrigo Cutipa, Gabriela Ana ·
 **Curso:** IS488 Arquitectura de Software, Universidad Nacional de San Cristóbal de Huamanga
 (UNSCH) · **Docente:** Ing. Lizbeth Jaico Quispe
@@ -51,7 +53,8 @@ Cómo se llevó esta arquitectura a código: [SOLID y patrones](docs-sprint2/SOL
 | Caché compartida | Redis 7, opcional y solo para el catálogo (desviación aprobada DV-11) |
 | Contenedores | Docker Compose |
 | Pruebas y calidad | pytest + httpx (backend), Jest + Testing Library (frontend), Jest + Supertest (reglas de negocio por la API), Playwright (E2E en el navegador), Postman/Newman, k6, Lighthouse, Ruff, ESLint |
-| CI/CD | GitHub Actions: CI en cada push y CD por SSH a un servidor con Docker Compose |
+| CI/CD | GitHub Actions: CI en cada push y CD por SSH al servidor de producción |
+| Producción | AWS EC2 (us-east-2) con Docker Compose, detrás de Cloudflare (DNS, CDN y HTTPS "Full (strict)"); monitoreo con Uptime Kuma |
 
 ## Cómo levantarlo
 
@@ -102,6 +105,32 @@ versiona.
 | `oficial.bim21` · `jlog.2de` | Para probar el aislamiento entre unidades | Unidad y División distintas |
 | `auditor` | Auditor (solo consulta y verificación) | Inspectoría General |
 
+## Producción
+
+El sistema está desplegado en **https://sga.bluescreen404.me** (incremento 004).
+
+```text
+Navegador ──HTTPS──▶ Cloudflare (DNS, CDN de lo estático, TLS ≥ 1.2)
+                        │ HTTPS "Full (strict)" con certificado de origen
+                        ▼
+      EC2 c7i-flex.large · Ubuntu 24.04 · Docker Compose (us-east-2)
+      Nginx :443 ──▶ api ×2 (FastAPI) ──▶ PostgreSQL 16 · Redis 7
+         :80 → 301 a HTTPS      │
+                                └─ PDF firmados en un volumen del disco (ADR-010)
+      Uptime Kuma (solo 127.0.0.1:3001) revisa /health cada 20 s (EQ-06)
+```
+
+| Aspecto | Cómo está resuelto |
+|---|---|
+| Docker Compose (RC08) | [`docker-compose.despliegue.yml`](tecnologia/docker-compose.despliegue.yml): 2 instancias de la API detrás de Nginx (ADR-012), `restart` y healthcheck (ADR-013) |
+| Seguridad | 80/443 abiertos solo a los rangos de IP de Cloudflare; SSH solo con clave (sin contraseña ni root) y fail2ban; actualizaciones de seguridad automáticas; secretos solo en el `.env` del servidor (600) |
+| Despliegue continuo | [`cd.yml`](.github/workflows/cd.yml): cuando el CI termina en verde en `main`, entra por SSH como `deploy` (con la huella del servidor fija) y ejecuta [`desplegar.sh`](tecnologia/despliegue/desplegar.sh), que actualiza el repositorio al commit, reconstruye, verifica `/health` y vuelve a la versión anterior si no responde |
+| Monitoreo | Uptime Kuma con 3 monitores (público y uno por instancia). Panel por túnel SSH: `ssh -i ~/.ssh/sga-admin.pem -L 3001:127.0.0.1:3001 ubuntu@<IP>` y http://localhost:3001 |
+| Costo | Plan FREE de AWS (créditos); alerta de presupuesto de 40 USD/mes. Tras la evaluación final la instancia se detiene o se elimina |
+
+Puesta en marcha del servidor desde cero: [`tecnologia/despliegue/`](tecnologia/despliegue/) y la
+[guía de validación de 004](specs/004-despliegue/quickstart.md).
+
 ## Metodología SDD con Spec Kit
 
 El proyecto se desarrolla con **Spec-Driven Development**: ninguna funcionalidad se programa sin
@@ -121,6 +150,7 @@ y cada incremento sigue el flujo `/speckit-specify` → `/speckit-clarify` → `
 | **001** Flujo de solicitud | Registro y envío; conducto regular con firma Ed25519 por nivel; aprobación del almacén; despacho con bloqueo de stock; acta de recepción firmada; verificación de integridad; línea de tiempo y anulación | [spec](specs/001-flujo-solicitud/spec.md) · [plan](specs/001-flujo-solicitud/plan.md) · [tareas](specs/001-flujo-solicitud/tasks.md) · [OpenAPI](specs/001-flujo-solicitud/contracts/openapi.yaml) |
 | **002** Documento firmado y PDF verificable | Documento oficial con sus sellos; revisión obligatoria antes de firmar; PDF firmado con código de verificación; PDF del acta; verificación de un PDF subido (AUTENTICO o ALTERADO) | [spec](specs/002-documento-firmado/spec.md) · [plan](specs/002-documento-firmado/plan.md) · [tareas](specs/002-documento-firmado/tasks.md) · [OpenAPI](specs/002-documento-firmado/contracts/openapi.yaml) |
 | **003** Calidad final para el despliegue | E2E con Playwright en el CI; caché compartida en Redis; índices de la bandeja y estrategia de crecimiento de la base; cabeceras para CDN; HTTPS (cierra DT-02); EQ-05 con Lighthouse; CD por SSH | [spec](specs/003-calidad-final/spec.md) · [plan](specs/003-calidad-final/plan.md) · [tareas](specs/003-calidad-final/tasks.md) · [contratos](specs/003-calidad-final/contracts/) · [estrategia de la BD](tecnologia/backend/estrategia-crecimiento-bd.md) |
+| **004** Despliegue en producción | EC2 con Docker Compose detrás de Cloudflare (Full strict); CD por SSH con vuelta atrás; Uptime Kuma y EQ-06; EQ-04, EQ-09 y estrés de 2 000 VU contra producción | [spec](specs/004-despliegue/spec.md) · [plan](specs/004-despliegue/plan.md) · [tareas](specs/004-despliegue/tasks.md) · [contratos](specs/004-despliegue/contracts/) |
 
 ## Evidencias de calidad
 
@@ -133,14 +163,14 @@ El detalle, con el resultado y si cumple, está en [`evidencias/README.md`](evid
 | EQ-01 Seguridad | 536 de 536 intentos no autorizados rechazados | ✅ |
 | EQ-02 Integridad | 11 de 11 alteraciones detectadas; PDF auténtico → AUTENTICO, con un byte cambiado → ALTERADO | ✅ |
 | EQ-03 Consistencia del inventario | Despachos simultáneos sin diferencias de stock | ✅ |
-| EQ-04 Rendimiento (k6) | 003, 20 usuarios: p95 de 40,4 ms con Redis, 33,0 ms con caché en memoria y 687 ms sin caché (objetivo < 2 s) | ✅ |
+| EQ-04 Rendimiento (k6) | Producción, 20 usuarios: p95 de 369 ms y 0,02 % de errores. 003 en local: 40,4 ms con Redis, 33,0 ms con caché en memoria y 687 ms sin caché (objetivo < 2 s) | ✅ |
 | EQ-05 Usabilidad (Lighthouse, modo celular) | Inicio de sesión, registro y bandeja: 100 en accesibilidad y 100 en buenas prácticas por HTTPS; formulario de 3 campos (máximo 5) | ✅ |
-| EQ-06 Disponibilidad | Uptime Kuma pendiente | ⏳ |
+| EQ-06 Disponibilidad (producción, Uptime Kuma) | 3 de 3 caídas de la API recuperadas solas en 3,4 a 4,6 s (objetivo < 1 min); el sitio público no dejó de responder | ✅ |
 | EQ-07 Mantenibilidad | pytest (97 % de cobertura), Jest 253 pruebas en el frontend (100 % de líneas), Jest + Supertest 27 pruebas de reglas de negocio por la API, Ruff y ESLint sin errores | ✅ |
 | EQ-08 Trazabilidad | 6 de 6 pasos con usuario, rol, órgano y fecha | ✅ |
-| EQ-09 Escalabilidad (k6, 2 instancias) | p95 de 55,9 ms con 40 usuarios y Redis compartido (48,2 ms en 001 con caché por instancia) | ✅ |
+| EQ-09 Escalabilidad (k6, 2 instancias) | Producción, 40 usuarios: p95 de 194 ms con 2 instancias y 213 ms con 1, 0 % de errores. 003 en local: 55,9 ms con Redis compartido | ✅ |
 | E2E en el navegador (Playwright) | 9 de 9: flujo completo, aislamiento entre Divisiones, bloqueo del COLOGE y cabeceras de caché, por HTTP y por HTTPS | ✅ |
-| Estrés hasta 2 000 VU (k6) | Llegó a 2 000 VU con 0 errores; punto de quiebre en unos 80 a 100 VU (CPU de la API, no de la base de datos). Corrida interrumpida al 88 % por falta de memoria del equipo de pruebas | ⚠️ |
+| Estrés hasta 2 000 VU (k6, producción) | Corrida completa con 2 000 VU. p95 de 204 ms (50 VU), 962 ms (200), 4,0 s (500), 10,7 s (1 000) y 15,4 s (2 000). Punto de quiebre entre 200 y 500 VU (~150 peticiones/s, CPU). Errores solo con 2 000 VU (10,95 %, límite de descriptores de archivo) | ✅ [detalle](evidencias/ESTRES/produccion/README.md) |
 
 ### Cómo correr las pruebas
 
@@ -173,6 +203,7 @@ cd tecnologia/pruebas && npx newman run postman/sga-001.postman_collection.json 
 k6 run -e CONTRASENA=<CONTRASENA_DEMO> k6/eq04_rendimiento.js     # EQ-04 rendimiento
 k6 run -e CONTRASENA=<CONTRASENA_DEMO> k6/eq09_escalabilidad.js   # EQ-09 (con docker compose up -d --scale api=2 api)
 k6 run -e CONTRASENA=<CONTRASENA_DEMO> k6/estres_2000.js          # estrés progresivo hasta 2 000 VU
+# Contra producción: -e BASE_URL=https://sga.bluescreen404.me (y -e DESCARTAR_CUERPOS=1 en el estrés)
 bash k6/medir-eq04-003.sh    # (desde tecnologia/: bash pruebas/k6/medir-eq04-003.sh) EQ-04 con Redis, memoria y sin caché
 ```
 
@@ -183,12 +214,11 @@ El backend se prueba con **pytest** porque es Python (ADR-011); **Jest** se usa 
 GitHub Actions ([`ci.yml`](.github/workflows/ci.yml)) ejecuta lint y pruebas en cada push y cada
 pull request (backend con PostgreSQL y Redis, frontend y la suite E2E contra Docker Compose) y
 publica los reportes de cobertura y de Playwright. El despliegue continuo
-([`cd.yml`](.github/workflows/cd.yml)) corre cuando el CI termina en verde en `main`: construye las
-imágenes y, solo si el repositorio tiene los secretos `SSH_HOST`, `SSH_USUARIO` y
-`SSH_CLAVE_PRIVADA`, las copia por SSH y levanta
-[`docker-compose.despliegue.yml`](tecnologia/docker-compose.despliegue.yml) con HTTPS. Sin esos
-secretos, omite el despliegue y termina en verde. El servidor necesita Docker y un `.env` propio
-(ver [contrato del CD](specs/003-calidad-final/contracts/despliegue-cd.md)).
+([`cd.yml`](.github/workflows/cd.yml)) corre cuando el CI termina en verde en `main` y actualiza
+producción por SSH (ver [Producción](#producción) y el
+[contrato del CD](specs/004-despliegue/contracts/despliegue-cd.md)). Usa los secretos `SSH_HOST`,
+`SSH_USUARIO`, `SSH_CLAVE_PRIVADA` y `SSH_HUELLA_HOST`; sin ellos, omite el despliegue y termina en
+verde.
 
 ## Demostración del flujo completo
 
@@ -211,8 +241,8 @@ Con la base limpia y desde http://localhost:8080:
 - [x] Incremento 002: documento firmado y PDF verificable (cierra la desviación DT-01).
 - [x] Incremento 003: E2E con Playwright, caché compartida en Redis, índices de la bandeja,
   cabeceras para CDN, HTTPS (cierra DT-02), EQ-05 con Lighthouse y CD por SSH.
-- [ ] Despliegue en un servidor real: el CD está listo y espera los secretos del servidor.
-- [ ] EQ-06 con Uptime Kuma.
+- [x] Incremento 004: despliegue en producción en https://sga.bluescreen404.me con CD por SSH,
+  Uptime Kuma (EQ-06) y pruebas de carga contra producción.
 - [ ] Nivel del COLOGE y aprobación automática.
 
 ## Estructura del repositorio
@@ -222,6 +252,6 @@ Con la base limpia y desde http://localhost:8080:
 | [`docs/`](docs/) | Sprint 1: análisis, arquitectura, diseño y C4 (solo lectura) |
 | [`docs-sprint2/`](docs-sprint2/) | Sprint 2: actividades y entregables, SOLID y patrones |
 | [`specs/`](specs/) | Especificaciones SDD de cada incremento |
-| [`tecnologia/`](tecnologia/) | Código: `backend/`, `frontend/`, `nginx/`, `pruebas/` (Postman, k6 y `e2e/` con Playwright y Lighthouse), `docker-compose.yml` y `docker-compose.despliegue.yml` |
-| [`evidencias/`](evidencias/) | Resultados de los escenarios de calidad |
+| [`tecnologia/`](tecnologia/) | Código: `backend/`, `frontend/`, `nginx/`, `pruebas/` (Postman, k6 y `e2e/` con Playwright y Lighthouse), `docker-compose.yml`, `docker-compose.despliegue.yml` y `despliegue/` (scripts del servidor) |
+| [`evidencias/`](evidencias/) | Resultados de los escenarios de calidad (las carpetas `produccion/` y `DESPLIEGUE/` son de 004) |
 | [`img/`](img/) | Organigrama y diagramas (PNG), con sus fuentes en `img/fuentes-svg/` |
