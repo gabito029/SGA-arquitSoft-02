@@ -12,7 +12,7 @@ export function iniciarSesion(usuario) {
   const respuesta = http.post(
     `${API}/auth/login`,
     JSON.stringify({ usuario, contrasena: __ENV.CONTRASENA }),
-    { headers: { 'Content-Type': 'application/json' }, tags: { nombre: 'login' } },
+    { headers: { 'Content-Type': 'application/json' }, tags: { nombre: 'login' }, responseType: 'text' },
   );
   if (!check(respuesta, { 'login 200': (r) => r.status === 200 })) {
     fail(`No se pudo iniciar sesión con ${usuario}: ${respuesta.status}`);
@@ -25,13 +25,14 @@ export function preparar() {
   const token = iniciarSesion('oficial.bim11');
   const cabeceras = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
   const items = http
-    .get(`${API}/catalogo/items?categoria=INTENDENCIA`, { headers: cabeceras })
+    .get(`${API}/catalogo/items?categoria=INTENDENCIA`, { headers: cabeceras, responseType: 'text' })
     .json()
     .map((i) => i.id);
   const creada = http.post(
     `${API}/requerimientos`,
     JSON.stringify({ items: [{ item_id: items[0], cantidad: 1 }] }),
-    { headers: cabeceras },
+    // responseType 'text': el setup necesita el cuerpo aunque el escenario los descarte.
+    { headers: cabeceras, responseType: 'text' },
   );
   return { cabeceras, items, requerimientoId: creada.json('id') };
 }
