@@ -133,7 +133,7 @@ class RepositorioRequerimientosPostgres:
         size: int,
     ) -> Pagina:
         if filtro.ninguno:
-            return Pagina(elementos=[], total=0, page=page, size=size)
+            return Pagina(elementos=[], total=0, page=page, size=size, totales_por_estado={})
 
         condiciones = []
         if filtro.campo is not None:
@@ -153,12 +153,19 @@ class RepositorioRequerimientosPostgres:
                 )
                 visibles = or_(visibles, rechazado_aqui)
             condiciones.append(visibles)
+
+        # Un solo conteo agrupado da el resumen y el total de la paginación (FR-020 de 004).
+        totales = {
+            e: cantidad
+            for e, cantidad in self._sesion.execute(
+                select(RequerimientoModelo.estado, func.count())
+                .where(*condiciones)
+                .group_by(RequerimientoModelo.estado)
+            )
+        }
         if estado is not None:
             condiciones.append(RequerimientoModelo.estado == estado)
-
-        total = self._sesion.scalar(
-            select(func.count()).select_from(RequerimientoModelo).where(*condiciones)
-        )
+        total = sum(totales.values()) if estado is None else totales.get(estado, 0)
         # Recientes primero (índices de bandeja de data-model.md §8).
         modelos = list(
             self._sesion.scalars(
@@ -172,9 +179,10 @@ class RepositorioRequerimientosPostgres:
         items = self._items_de([m.id for m in modelos])
         return Pagina(
             elementos=[_entidad(m, items[m.id]) for m in modelos],
-            total=total or 0,
+            total=total,
             page=page,
             size=size,
+            totales_por_estado=totales,
         )
 
     # --- Escritura ---

@@ -39,6 +39,7 @@ describe('Bandeja', () => {
         total: 2,
         page: 1,
         size: 20,
+        totales_por_estado: {},
       }),
     );
     renderizar();
@@ -65,39 +66,52 @@ describe('Bandeja', () => {
     expect(within(primera).getAllByRole('cell')[3]).toHaveAttribute('data-etiqueta', 'Fecha');
   });
 
-  it('muestra arriba un resumen de la cantidad de solicitudes por estado (T110)', async () => {
+  it('resume los totales de todas las solicitudes visibles, no los de la página (FR-020)', async () => {
+    const totales_por_estado = {
+      BORRADOR: 30,
+      PENDIENTE_VB_UNIDAD: 4,
+      PENDIENTE_APROBACION: 3,
+      CONFIRMADA: 2,
+      ANULADA: 1,
+    };
     const fetchSimulado = simularFetch(
       respuesta(200, {
-        items: [
-          requerimiento({ id: 'a', estado: 'PENDIENTE_VB_UNIDAD' }),
-          requerimiento({ id: 'b', estado: 'PENDIENTE_APROBACION' }),
-          requerimiento({ id: 'c', estado: 'CONFIRMADA' }),
-          requerimiento({ id: 'd', estado: 'ANULADA' }),
-        ],
-        total: 4,
+        items: [requerimiento({ estado: 'BORRADOR' })],
+        total: 40,
         page: 1,
         size: 20,
+        totales_por_estado,
       }),
+      respuesta(200, { items: [], total: 0, page: 1, size: 20, totales_por_estado }),
     );
     renderizar();
-    const resumen = await screen.findByRole('region', { name: 'Resumen por estado' });
-    const tarjetas = within(resumen)
-      .getAllByRole('listitem')
-      .map((t) => t.textContent);
-    expect(tarjetas).toEqual(['2En trámite', '1Recibidas', '1Rechazadas o anuladas']);
-    // El resumen sale de la página ya cargada: no hay llamadas nuevas a la API.
+    const tarjetas = () =>
+      within(screen.getByRole('region', { name: 'Resumen por estado' }))
+        .getAllByRole('listitem')
+        .map((t) => t.textContent);
+    const esperadas = ['30Registradas', '7En trámite', '2Recibidas', '1Rechazadas o anuladas'];
+    expect(
+      await screen.findByText('Totales de todas las solicitudes que puede ver'),
+    ).toBeInTheDocument();
+    expect(tarjetas()).toEqual(esperadas);
+    // Los totales llegan con la bandeja: no hay llamadas nuevas a la API.
     expect(fetchSimulado).toHaveBeenCalledTimes(1);
+
+    // Con un filtro sin resultados, el resumen sigue mostrando todas.
+    await userEvent.setup().selectOptions(screen.getByLabelText('Estado'), 'APROBADA');
+    expect(await screen.findByText('No hay solicitudes en este estado.')).toBeInTheDocument();
+    expect(tarjetas()).toEqual(esperadas);
   });
 
   it('muestra el estado de lista vacía', async () => {
-    simularFetch(respuesta(200, { items: [], total: 0, page: 1, size: 20 }));
+    simularFetch(respuesta(200, { items: [], total: 0, page: 1, size: 20, totales_por_estado: {} }));
     renderizar();
     expect(await screen.findByText('No hay solicitudes para mostrar.')).toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'Resumen por estado' })).not.toBeInTheDocument();
   });
 
   it('filtra por estado y vuelve a la primera página', async () => {
-    const vacia = { items: [], total: 0, page: 1, size: 20 };
+    const vacia = { items: [], total: 0, page: 1, size: 20, totales_por_estado: {} };
     const fetchSimulado = simularFetch(respuesta(200, vacia), respuesta(200, vacia));
     renderizar();
     await screen.findByText('No hay solicitudes para mostrar.');
@@ -113,8 +127,8 @@ describe('Bandeja', () => {
   it('pagina cuando hay más de una página', async () => {
     const items = [requerimiento()];
     const fetchSimulado = simularFetch(
-      respuesta(200, { items, total: 25, page: 1, size: 20 }),
-      respuesta(200, { items, total: 25, page: 2, size: 20 }),
+      respuesta(200, { items, total: 25, page: 1, size: 20, totales_por_estado: {} }),
+      respuesta(200, { items, total: 25, page: 2, size: 20, totales_por_estado: {} }),
     );
     renderizar();
     const usuario = userEvent.setup();

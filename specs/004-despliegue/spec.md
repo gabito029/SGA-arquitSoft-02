@@ -238,6 +238,13 @@ pero depende de que P1 esté terminado.
 - **FR-019**: El README DEBE indicar la URL de producción y cómo se despliega y monitorea el
   sistema, sin incluir secretos.
 
+**Ajuste de la bandeja tras las pruebas en producción (pedido de la autora, 2026-12-02)**
+
+- **FR-020**: El resumen de la bandeja (T110 de 001) DEBE mostrar los totales por estado de **todas**
+  las solicitudes visibles para el usuario (data-model.md §7 de 001), no solo los de la página
+  cargada. No cambian con el filtro ni con la página, y no requieren otra llamada a la API: la
+  respuesta de la bandeja agrega `totales_por_estado`. Es la única pantalla que cambia en 004.
+
 ### Key Entities
 
 - **Servidor de producción**: la máquina donde corre Docker Compose; tiene una IP pública fija, un

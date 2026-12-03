@@ -67,6 +67,7 @@ class PaginaVistas:
     total: int
     page: int
     size: int
+    totales_por_estado: dict[EstadoRequerimiento, int]
 
 
 class ConstructorVistas:
@@ -141,6 +142,7 @@ class ConsultarRequerimientos:
             total=pagina.total,
             page=pagina.page,
             size=pagina.size,
+            totales_por_estado=pagina.totales_por_estado,
         )
 
     def detalle(self, actor: Actor, requerimiento_id: uuid.UUID) -> VistaRequerimiento:

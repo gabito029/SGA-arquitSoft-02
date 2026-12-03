@@ -303,6 +303,25 @@ def test_requerimiento_inexistente_responde_404(cliente, oficial):
 # --- Bandeja paginada (FR-002, FR-029) ---
 
 
+def test_bandeja_totales_por_estado_de_todas_las_visibles(cliente, oficial, crear, login):
+    propios = [crear() for _ in range(3)]
+    crear(cabeceras=login("oficial.bim12"))  # de otra unidad: no cuenta
+    cliente.post(f"{URL}/{propios[0]['id']}/enviar", headers=oficial)
+    esperado = {"BORRADOR": 2, "PENDIENTE_VB_UNIDAD": 1}
+
+    # No dependen de la página ni del filtro (FR-020 de 004); el total sí respeta el filtro.
+    pagina = cliente.get(URL, params={"size": 1, "page": 2}, headers=oficial).json()
+    assert (pagina["totales_por_estado"], pagina["total"]) == (esperado, 3)
+    filtrada = cliente.get(URL, params={"estado": "BORRADOR"}, headers=oficial).json()
+    assert (filtrada["totales_por_estado"], filtrada["total"]) == (esperado, 2)
+    vacia = cliente.get(URL, params={"estado": "ANULADA"}, headers=oficial).json()
+    assert (vacia["totales_por_estado"], vacia["total"]) == (esperado, 0)
+
+    # El comandante no ve los borradores: tampoco se cuentan.
+    comandante = cliente.get(URL, headers=login("cmdte.bim11")).json()
+    assert comandante["totales_por_estado"] == {"PENDIENTE_VB_UNIDAD": 1}
+
+
 def test_bandeja_paginada_solo_muestra_su_unidad(cliente, oficial, crear, login):
     propios = [crear() for _ in range(3)]
     crear(cabeceras=login("oficial.bim12"))

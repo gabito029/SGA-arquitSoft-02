@@ -44,16 +44,16 @@ export const GRUPOS_RESUMEN: { tono: TonoEstado; etiqueta: string }[] = [
   { tono: 'rechazada', etiqueta: 'Rechazadas o anuladas' },
 ];
 
-/** Cuántas solicitudes hay de cada tono; solo devuelve los grupos con al menos una. */
+/** Suma los totales por estado en cada tono; solo devuelve los grupos con al menos una. */
 export function resumenPorTono(
-  solicitudes: { estado: EstadoRequerimiento }[],
+  totales: Partial<Record<EstadoRequerimiento, number>>,
 ): { tono: TonoEstado; etiqueta: string; cantidad: number }[] {
   const conteo = new Map<TonoEstado, number>();
-  for (const s of solicitudes) {
-    const tono = tonoEstado(s.estado);
-    conteo.set(tono, (conteo.get(tono) ?? 0) + 1);
+  for (const [estado, cantidad] of Object.entries(totales)) {
+    const tono = tonoEstado(estado as EstadoRequerimiento);
+    conteo.set(tono, (conteo.get(tono) ?? 0) + cantidad);
   }
-  return GRUPOS_RESUMEN.filter((g) => conteo.has(g.tono)).map((g) => ({
+  return GRUPOS_RESUMEN.filter((g) => conteo.get(g.tono)).map((g) => ({
     ...g,
     cantidad: conteo.get(g.tono) as number,
   }));
