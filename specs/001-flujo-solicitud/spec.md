@@ -301,6 +301,8 @@ visible en su lista y en su historial.
   bloquearse con el aviso "Requiere autorización del COLOGE (disponible en un próximo
   incremento)"; la solicitud sigue en "Registrada" y el intento queda en el historial. Ningún
   nivel se omite.
+  **Reemplazado por el incremento 005** (FR-001 a FR-003 de `specs/005-cologe-aprobacion/spec.md`): el
+  envío ya no se bloquea y el COLOGE interviene tras la conformidad.
 - **FR-013**: Cada nivel DEBE actuar una sola vez por solicitud.
 - **FR-014**: Cualquier firmante DEBE poder rechazar la solicitud en su nivel, con motivo
   obligatorio; una solicitud rechazada no admite más acciones.
