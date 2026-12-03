@@ -3,6 +3,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import type { Firma } from '../../src/api/tipos';
+import { ETIQUETAS_ESTADO } from '../../src/logica/estados';
 import { DetalleSolicitud } from '../../src/paginas/DetalleSolicitud';
 import { requerimiento } from '../apoyo/catalogo';
 import { documento } from '../apoyo/documento';
@@ -52,6 +53,34 @@ describe('DetalleSolicitud', () => {
     renderizar();
     expect(await screen.findByRole('button', { name: 'Firmar' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Rechazar' })).toBeInTheDocument();
+  });
+
+  it('en el nivel del COLOGE muestra la insignia, las acciones y su sello (005, HU04)', async () => {
+    simularFetch(
+      respuesta(
+        200,
+        requerimiento({
+          estado: 'PENDIENTE_AUTORIZACION_COLOGE',
+          acciones_disponibles: ['FIRMAR', 'RECHAZAR'],
+        }),
+      ),
+      respuesta(200, [
+        {
+          ...FIRMA_VB,
+          nivel: 'AUTORIZACION_COLOGE',
+          firmante: 'Jefe de logística del COLOGE',
+          rol: 'JEFE_LOGISTICA_COLOGE',
+          organo: { id: 'c1', codigo: 'COLOGE', nombre: 'COLOGE' },
+        },
+      ]),
+    );
+    renderizar();
+    expect(await screen.findByRole('button', { name: 'Firmar' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Rechazar' })).toBeInTheDocument();
+    expect(
+      screen.getByText(ETIQUETAS_ESTADO.PENDIENTE_AUTORIZACION_COLOGE),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Autorización del COLOGE')).toBeInTheDocument();
   });
 
   it('no muestra acciones si no hay ninguna disponible', async () => {

@@ -8,17 +8,29 @@ Todo ocurre en una sola Unidad de Trabajo:
    cambió (``version`` distinta), responde 409 ESTADO_CAMBIADO: dos firmas concurrentes dejan una
    sola registrada.
 3. El nivel sale del estado (PENDIENTE_VB_UNIDAD → VB_UNIDAD, PENDIENTE_CONFORMIDAD →
-   CONFORMIDAD_GU, PENDIENTE_APROBACION → APROBACION_ALMACEN) y debe ser el del rol del firmante.
+   CONFORMIDAD_GU, PENDIENTE_AUTORIZACION_COLOGE → AUTORIZACION_COLOGE, PENDIENTE_APROBACION →
+   APROBACION_ALMACEN) y debe ser el del rol del firmante.
 4. La entidad aplica la transición: un nivel no firma dos veces (NIVEL_YA_FIRMADO), un estado que
    no corresponde responde TRANSICION_NO_PERMITIDA y rechazar exige motivo.
 5. Firma con Ed25519 (servicio de ``signing``), guarda el estado y registra historial y auditoría.
+
+Al dar la conformidad, ``ReglaAprobacion`` decide el camino (RF04, ADR-008): COLOGE, almacén o
+aprobación automática. La automática no crea ninguna firma del almacén: registra su propia entrada
+con la regla como motivo. Su usuario es quien dio la conformidad que activó la regla, porque el
+sistema no es un actor (principio X; research §2 de 005).
 """
 
 import uuid
 from dataclasses import dataclass
+from decimal import Decimal
 
 from app.core.errores import DetalleError
-from app.modules.requests.aplicacion.politica_acceso import NIVEL_POR_ROL, Actor, exigir_visible
+from app.modules.requests.aplicacion.politica_acceso import (
+    NIVEL_POR_ROL,
+    Actor,
+    exigir_visible,
+    filtro_visibilidad,
+)
 from app.modules.requests.aplicacion.registrar_requerimiento import entrada_historial, evento
 from app.modules.requests.dominio.errores import (
     EstadoCambiado,
@@ -29,13 +41,18 @@ from app.modules.requests.dominio.estado import AccionHistorial, EstadoRequerimi
 from app.modules.requests.dominio.puertos import FirmasRequerimiento, RegistroAuditoria
 from app.modules.requests.dominio.puertos import RepositorioRequerimientos as Repositorio
 from app.modules.requests.dominio.requerimiento import Requerimiento
+from app.modules.rules.dominio.regla_aprobacion import (
+    CaminoAprobacion,
+    DecisionCamino,
+    ReglaAprobacion,
+)
 from app.modules.signing.dominio.contenido_canonico import (
     DocumentoFirmable,
     Firmante,
     LineaFirmable,
 )
 from app.modules.signing.dominio.puertos import FirmaRegistrada
-from app.modules.signing.dominio.tipos import DecisionFirma
+from app.modules.signing.dominio.tipos import DecisionFirma, NivelFirma
 
 
 def documento_firmable(req: Requerimiento) -> DocumentoFirmable:
@@ -70,7 +87,9 @@ def cargar_visible(repositorio: Repositorio, actor: Actor, requerimiento_id: uui
         if req is not None and req.estado is EstadoRequerimiento.RECHAZADA
         else None
     )
-    return exigir_visible(actor, req, rechazado_desde)
+    exigido = filtro_visibilidad(actor).paso_por
+    paso_por = req is not None and exigido is not None and repositorio.llego_a(req.id, exigido)
+    return exigir_visible(actor, req, rechazado_desde, paso_por)
 
 
 def bloquear_sin_cambios(repositorio: Repositorio, previo: Requerimiento) -> Requerimiento:
@@ -93,10 +112,36 @@ class FirmarRequerimiento:
         repositorio: Repositorio,
         firmas: FirmasRequerimiento,
         auditoria: RegistroAuditoria,
+        regla: ReglaAprobacion,
     ) -> None:
         self._repositorio = repositorio
         self._firmas = firmas
         self._auditoria = auditoria
+        self._regla = regla
+
+    def _registrar_automatica(
+        self, req: Requerimiento, actor: Actor, decision: DecisionCamino
+    ) -> None:
+        self._repositorio.agregar_historial(
+            entrada_historial(
+                req,
+                actor,
+                AccionHistorial.APROBACION_AUTOMATICA,
+                req.estado,
+                motivo=decision.motivo,
+            )
+        )
+        self._auditoria.registrar(
+            evento(
+                req,
+                actor,
+                "REQUERIMIENTO.APROBACION_AUTOMATICA",
+                regla="RN04",
+                firma_de_persona=False,
+                monto_total=str(req.monto_total),
+                motivo=decision.motivo,
+            )
+        )
 
     def ejecutar(
         self,
@@ -113,6 +158,7 @@ class FirmarRequerimiento:
         if nivel is None:
             raise TransicionNoPermitida("Su rol no firma en el conducto regular.")
         anterior = req.estado
+        camino: DecisionCamino | None = None
         if decision is DecisionFirma.RECHAZAR:
             if motivo is None or not motivo.strip():
                 raise MotivoObligatorio(
@@ -122,7 +168,11 @@ class FirmarRequerimiento:
             req.rechazar(nivel, motivo)
             accion, motivo_historial = AccionHistorial.RECHAZAR, motivo.strip()
         else:
-            req.firmar(nivel)
+            if nivel is NivelFirma.CONFORMIDAD_GU:
+                # El monto quedó fijado al enviar; la configuración es la vigente ahora. Sin monto
+                # (un borrador), la entidad rechaza la firma por su estado.
+                camino = self._regla.decidir(req.categoria, req.monto_total or Decimal("0"))
+            req.firmar(nivel, camino.camino if camino else None)
             accion, motivo_historial = AccionHistorial.FIRMAR, None
 
         firma = self._firmas.firmar_nivel(
@@ -144,4 +194,6 @@ class FirmarRequerimiento:
                 **({"motivo": motivo_historial} if motivo_historial else {}),
             )
         )
+        if camino is not None and camino.camino is CaminoAprobacion.AUTOMATICA:
+            self._registrar_automatica(req, actor, camino)
         return ResultadoFirma(requerimiento=req, firma=firma)

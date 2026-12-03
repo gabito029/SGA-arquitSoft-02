@@ -3,9 +3,10 @@
 Los campos son **fijos por nivel**, para que un cambio legítimo posterior (el despacho, el acta)
 no invalide una firma anterior:
 
-- ``VB_UNIDAD``, ``CONFORMIDAD_GU`` y ``APROBACION_ALMACEN``: ``id``, ``codigo``, ``unidad_id`` y
-  ``categoria`` de la solicitud; los ítems (``item_id`` + ``cantidad_solicitada``) ordenados por
-  ``item_id``; y el nivel, la decisión, el firmante (id, rol, órgano) y la fecha y hora.
+- ``VB_UNIDAD``, ``CONFORMIDAD_GU``, ``AUTORIZACION_COLOGE`` y ``APROBACION_ALMACEN``: ``id``,
+  ``codigo``, ``unidad_id`` y ``categoria`` de la solicitud; los ítems (``item_id`` +
+  ``cantidad_solicitada``) ordenados por ``item_id``; y el nivel, la decisión, el
+  firmante (id, rol, órgano) y la fecha y hora.
 - ``ACTA_RECEPCION``: lo anterior y, por ítem, ``cantidad_despachada``, ``cantidad_recibida`` y
   ``observacion``.
 - **Nunca** se firman ``estado`` ni ``version``.

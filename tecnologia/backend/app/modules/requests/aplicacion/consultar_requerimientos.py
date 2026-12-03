@@ -11,11 +11,11 @@ from datetime import datetime
 from decimal import Decimal
 
 from app.modules.catalog.dominio.tipos import Categoria
+from app.modules.requests.aplicacion.firmar_requerimiento import cargar_visible
 from app.modules.requests.aplicacion.politica_acceso import (
     Accion,
     Actor,
     acciones_disponibles,
-    exigir_visible,
     filtro_visibilidad,
 )
 from app.modules.requests.dominio.estado import EstadoRequerimiento
@@ -146,10 +146,4 @@ class ConsultarRequerimientos:
         )
 
     def detalle(self, actor: Actor, requerimiento_id: uuid.UUID) -> VistaRequerimiento:
-        req = self._repositorio.obtener(requerimiento_id)
-        rechazado_desde = (
-            self._repositorio.estado_previo_al_rechazo(req.id)
-            if req is not None and req.estado is EstadoRequerimiento.RECHAZADA
-            else None
-        )
-        return self._vistas.una(actor, exigir_visible(actor, req, rechazado_desde))
+        return self._vistas.una(actor, cargar_visible(self._repositorio, actor, requerimiento_id))

@@ -100,7 +100,8 @@ class HistorialRequerimientoModelo(Base):
     __tablename__ = "historial_requerimiento"
     __table_args__ = (
         CheckConstraint(
-            "accion NOT IN ('RECHAZAR', 'ANULAR', 'ENVIO_BLOQUEADO') "
+            "accion::text NOT IN "
+            "('RECHAZAR', 'ANULAR', 'ENVIO_BLOQUEADO', 'APROBACION_AUTOMATICA') "
             "OR (motivo IS NOT NULL AND btrim(motivo) <> '')",
             name="motivo_obligatorio",
         ),

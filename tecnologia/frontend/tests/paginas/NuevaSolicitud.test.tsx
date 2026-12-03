@@ -123,26 +123,6 @@ describe('NuevaSolicitud', () => {
     );
   });
 
-  it('el envío bloqueado muestra el aviso del COLOGE y la deja Registrada', async () => {
-    simularFetch(
-      respuesta(200, CATALOGO),
-      respuesta(201, requerimiento()),
-      respuesta(409, {
-        codigo: 'REQUIERE_COLOGE',
-        mensaje: 'Requiere autorización del COLOGE (disponible en un próximo incremento).',
-      }),
-    );
-    renderizar();
-    await listo();
-    const usuario = userEvent.setup();
-    await agregarItem(usuario, ITEM_INT_1.id, '2');
-    await usuario.click(screen.getByRole('button', { name: 'Enviar' }));
-
-    const aviso = await screen.findByText(/Requiere autorización del COLOGE/);
-    expect(aviso.closest('.mensaje')).toHaveClass('mensaje--aviso');
-    expect(screen.getByText('Registrada')).toBeInTheDocument();
-  });
-
   it('muestra los errores 422 junto a cada línea', async () => {
     simularFetch(
       respuesta(200, CATALOGO),

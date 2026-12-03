@@ -7,7 +7,6 @@ class EstadoRequerimiento(StrEnum):
     BORRADOR = "BORRADOR"
     PENDIENTE_VB_UNIDAD = "PENDIENTE_VB_UNIDAD"
     PENDIENTE_CONFORMIDAD = "PENDIENTE_CONFORMIDAD"
-    # Existe en el enum, pero no se alcanza en el incremento 001 (FR-012).
     PENDIENTE_AUTORIZACION_COLOGE = "PENDIENTE_AUTORIZACION_COLOGE"
     PENDIENTE_APROBACION = "PENDIENTE_APROBACION"
     APROBADA = "APROBADA"
@@ -27,14 +26,22 @@ class AccionHistorial(StrEnum):
 
     CREAR = "CREAR"
     ENVIAR = "ENVIAR"
+    # Solo en entradas anteriores al incremento 005: el envío ya no se bloquea.
     ENVIO_BLOQUEADO = "ENVIO_BLOQUEADO"
     FIRMAR = "FIRMAR"
     RECHAZAR = "RECHAZAR"
     ANULAR = "ANULAR"
     DESPACHAR = "DESPACHAR"
     FIRMAR_ACTA = "FIRMAR_ACTA"
+    # RN04: la decidió una regla de la configuración, sin firma de persona en el almacén.
+    APROBACION_AUTOMATICA = "APROBACION_AUTOMATICA"
 
 
 ACCIONES_CON_MOTIVO = frozenset(
-    {AccionHistorial.RECHAZAR, AccionHistorial.ANULAR, AccionHistorial.ENVIO_BLOQUEADO}
+    {
+        AccionHistorial.RECHAZAR,
+        AccionHistorial.ANULAR,
+        AccionHistorial.ENVIO_BLOQUEADO,
+        AccionHistorial.APROBACION_AUTOMATICA,
+    }
 )

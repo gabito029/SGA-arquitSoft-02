@@ -1,0 +1,17 @@
+
+Running 10 tests using 1 worker
+
+(node:37800) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 [chromium] › pruebas\aislamiento-cologe.spec.ts:6:1 › el jefe de logística de la 2.ª División no ve una solicitud de la 1.ª (6.4s)
+  ✓   2 [chromium] › pruebas\cabeceras.spec.ts:4:1 › la página principal se revalida y los archivos con huella son inmutables (118ms)
+  ✓   3 [chromium] › pruebas\cabeceras.spec.ts:30:1 › la API no se puede cachear en una CDN compartida (42ms)
+  ✓   4 [chromium] › pruebas\flujo-completo.spec.ts:24:1 › el oficial de BIM-11 registra y envía una solicitud de intendencia (2.0s)
+  ✓   5 [chromium] › pruebas\flujo-completo.spec.ts:32:1 › comandante, División y jefe de almacén firman tras revisar el documento (6.3s)
+  ✓   6 [chromium] › pruebas\flujo-completo.spec.ts:53:1 › el almacenero despacha lo aprobado (1.9s)
+  ✓   7 [chromium] › pruebas\flujo-completo.spec.ts:66:1 › el oficial firma el acta con una diferencia y descarga el PDF (2.8s)
+  ✓   8 [chromium] › pruebas\flujo-completo.spec.ts:94:1 › el PDF descargado es AUTÉNTICO y una copia con un byte cambiado es ALTERADO (2.0s)
+  ✓   9 [chromium] › pruebas\reglas-aprobacion.spec.ts:19:1 › el material de guerra pasa por el COLOGE y su sello queda en el documento (10.4s)
+  ✓  10 [chromium] › pruebas\reglas-aprobacion.spec.ts:43:1 › la intendencia de monto bajo se aprueba automáticamente, sin firma del almacén (8.0s)
+
+  10 passed (43.5s)

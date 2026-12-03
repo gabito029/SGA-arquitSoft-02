@@ -1,6 +1,6 @@
 {
-  "escenario": "EQ-08 trazabilidad del flujo completo (incremento 001)",
-  "generado_en": "2026-11-25T16:33:32+00:00",
+  "escenario": "EQ-08 trazabilidad del flujo de material de guerra (incremento 005)",
+  "generado_en": "2026-12-03T05:00:35+00:00",
   "pasos": [
     {
       "accion": "ENVIAR",
@@ -9,7 +9,7 @@
       "usuario": "Oficial de logística BIM-11",
       "rol": "OFICIAL_LOGISTICA",
       "organo": "BIM-11",
-      "ocurrido_en": "2026-11-25T16:33:32.282594Z"
+      "ocurrido_en": "2026-12-03T05:00:34.558576Z"
     },
     {
       "accion": "FIRMAR",
@@ -18,34 +18,43 @@
       "usuario": "Comandante BIM-11",
       "rol": "COMANDANTE_UNIDAD",
       "organo": "BIM-11",
-      "ocurrido_en": "2026-11-25T16:33:32.355912Z"
+      "ocurrido_en": "2026-12-03T05:00:34.636666Z"
     },
     {
       "accion": "FIRMAR",
       "estado_anterior": "PENDIENTE_CONFORMIDAD",
-      "estado_nuevo": "PENDIENTE_APROBACION",
+      "estado_nuevo": "PENDIENTE_AUTORIZACION_COLOGE",
       "usuario": "Jefe de logística 1.ª DE",
       "rol": "JEFE_LOGISTICA_GU",
       "organo": "1DE",
-      "ocurrido_en": "2026-11-25T16:33:32.436035Z"
+      "ocurrido_en": "2026-12-03T05:00:34.734087Z"
+    },
+    {
+      "accion": "FIRMAR",
+      "estado_anterior": "PENDIENTE_AUTORIZACION_COLOGE",
+      "estado_nuevo": "PENDIENTE_APROBACION",
+      "usuario": "Jefe de logística del COLOGE",
+      "rol": "JEFE_LOGISTICA_COLOGE",
+      "organo": "COLOGE",
+      "ocurrido_en": "2026-12-03T05:00:34.825932Z"
     },
     {
       "accion": "FIRMAR",
       "estado_anterior": "PENDIENTE_APROBACION",
       "estado_nuevo": "APROBADA",
-      "usuario": "Jefe del almacén de Intendencia",
+      "usuario": "Jefe del almacén de Material de Guerra",
       "rol": "JEFE_ALMACEN",
-      "organo": "SINTE",
-      "ocurrido_en": "2026-11-25T16:33:32.516482Z"
+      "organo": "SMGE",
+      "ocurrido_en": "2026-12-03T05:00:34.928113Z"
     },
     {
       "accion": "DESPACHAR",
       "estado_anterior": "APROBADA",
       "estado_nuevo": "EN_TRANSITO",
-      "usuario": "Almacenero de Intendencia",
+      "usuario": "Almacenero de Material de Guerra",
       "rol": "ALMACENERO",
-      "organo": "SINTE",
-      "ocurrido_en": "2026-11-25T16:33:32.640062Z"
+      "organo": "SMGE",
+      "ocurrido_en": "2026-12-03T05:00:35.016896Z"
     },
     {
       "accion": "FIRMAR_ACTA",
@@ -54,13 +63,13 @@
       "usuario": "Oficial de logística BIM-11",
       "rol": "OFICIAL_LOGISTICA",
       "organo": "BIM-11",
-      "ocurrido_en": "2026-11-25T16:33:32.730492Z"
+      "ocurrido_en": "2026-12-03T05:00:35.113790Z"
     }
   ],
-  "pasos_confirmados_por_sql": "6/6",
+  "pasos_confirmados_por_sql": "7/7",
   "porcentaje": 100.0,
   "cadena_auditoria": {
-    "registros": 7,
+    "registros": 8,
     "huellas_que_no_cuadran": []
   },
   "endpoints_de_escritura_sobre_historial": [],

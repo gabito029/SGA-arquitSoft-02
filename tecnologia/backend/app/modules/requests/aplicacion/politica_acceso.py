@@ -50,6 +50,7 @@ ESTADOS_VISIBLES_ALMACEN = frozenset(
 NIVEL_POR_ROL: dict[Rol, NivelFirma] = {
     Rol.COMANDANTE_UNIDAD: NivelFirma.VB_UNIDAD,
     Rol.JEFE_LOGISTICA_GU: NivelFirma.CONFORMIDAD_GU,
+    Rol.JEFE_LOGISTICA_COLOGE: NivelFirma.AUTORIZACION_COLOGE,
     Rol.JEFE_ALMACEN: NivelFirma.APROBACION_ALMACEN,
 }
 
@@ -64,6 +65,11 @@ def filtro_visibilidad(actor: Actor) -> FiltroVisibilidad:
         return FiltroVisibilidad("unidad_id", actor.organo_id, incluir_borradores=False)
     if actor.rol is Rol.JEFE_LOGISTICA_GU:
         return FiltroVisibilidad("gran_unidad_id", actor.organo_id, incluir_borradores=False)
+    if actor.rol is Rol.JEFE_LOGISTICA_COLOGE:
+        # De todas las Grandes Unidades, pero solo lo que llegó a su nivel (FR-007 de 005).
+        return FiltroVisibilidad(
+            None, None, incluir_borradores=False, paso_por=E.PENDIENTE_AUTORIZACION_COLOGE
+        )
     if actor.rol in ROLES_DE_ALMACEN:
         if actor.almacen_id is None:
             return FiltroVisibilidad(None, None, incluir_borradores=False, ninguno=True)
@@ -80,15 +86,23 @@ def filtro_visibilidad(actor: Actor) -> FiltroVisibilidad:
 
 
 def puede_ver(
-    actor: Actor, req: Requerimiento, rechazado_desde: EstadoRequerimiento | None = None
+    actor: Actor,
+    req: Requerimiento,
+    rechazado_desde: EstadoRequerimiento | None = None,
+    paso_por: bool = False,
 ) -> bool:
-    """Misma regla que ``filtro_visibilidad``, aplicada a un requerimiento ya cargado."""
+    """Misma regla que ``filtro_visibilidad``, aplicada a un requerimiento ya cargado.
+
+    ``paso_por``: si el requerimiento llegó al estado que exige ``FiltroVisibilidad.paso_por``.
+    """
     filtro = filtro_visibilidad(actor)
     if filtro.ninguno:
         return False
     if filtro.campo is not None and getattr(req, filtro.campo) != filtro.valor:
         return False
     if req.estado is E.BORRADOR and not filtro.incluir_borradores:
+        return False
+    if filtro.paso_por is not None and not paso_por:
         return False
     if filtro.estados is not None and req.estado not in filtro.estados:
         return (
@@ -100,10 +114,13 @@ def puede_ver(
 
 
 def exigir_visible(
-    actor: Actor, req: Requerimiento | None, rechazado_desde: EstadoRequerimiento | None = None
+    actor: Actor,
+    req: Requerimiento | None,
+    rechazado_desde: EstadoRequerimiento | None = None,
+    paso_por: bool = False,
 ) -> Requerimiento:
     """Devuelve el requerimiento o lanza 404 si no existe o no es de su jurisdicción (FR-003)."""
-    if req is None or not puede_ver(actor, req, rechazado_desde):
+    if req is None or not puede_ver(actor, req, rechazado_desde, paso_por):
         raise NoEncontrado(MENSAJE_NO_ENCONTRADO)
     return req
 
@@ -126,6 +143,7 @@ def acciones_disponibles(actor: Actor, req: Requerimiento) -> list[Accion]:
             and actor.rol is Rol.JEFE_LOGISTICA_GU
             and req.gran_unidad_id == actor.organo_id
         )
+        or (estado is E.PENDIENTE_AUTORIZACION_COLOGE and actor.rol is Rol.JEFE_LOGISTICA_COLOGE)
         or (estado is E.PENDIENTE_APROBACION and actor.rol is Rol.JEFE_ALMACEN and mismo_almacen)
     )
     if firma_su_nivel:

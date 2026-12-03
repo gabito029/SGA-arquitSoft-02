@@ -32,6 +32,7 @@ NIVELES_DEL_DOCUMENTO: dict[TipoDocumento, tuple[NivelFirma, ...]] = {
     TipoDocumento.REQUERIMIENTO: (
         NivelFirma.VB_UNIDAD,
         NivelFirma.CONFORMIDAD_GU,
+        NivelFirma.AUTORIZACION_COLOGE,
         NivelFirma.APROBACION_ALMACEN,
     ),
     TipoDocumento.ACTA: (NivelFirma.ACTA_RECEPCION,),
@@ -40,6 +41,7 @@ NIVELES_DEL_DOCUMENTO: dict[TipoDocumento, tuple[NivelFirma, ...]] = {
 ETIQUETAS_NIVEL: dict[str, str] = {
     NivelFirma.VB_UNIDAD: "Visto bueno de la unidad",
     NivelFirma.CONFORMIDAD_GU: "Conformidad de la División/Brigada",
+    NivelFirma.AUTORIZACION_COLOGE: "Autorización del COLOGE",
     NivelFirma.APROBACION_ALMACEN: "Aprobación del almacén",
     NivelFirma.ACTA_RECEPCION: "Acta de recepción",
 }
@@ -48,6 +50,7 @@ ETIQUETAS_ROL: dict[str, str] = {
     "OFICIAL_LOGISTICA": "Oficial de logística",
     "COMANDANTE_UNIDAD": "Comandante de la unidad",
     "JEFE_LOGISTICA_GU": "Jefe de logística de la División/Brigada",
+    "JEFE_LOGISTICA_COLOGE": "Jefe de logística del COLOGE",
     "JEFE_ALMACEN": "Jefe de almacén",
     "ALMACENERO": "Almacenero",
     "AUDITOR": "Auditor",

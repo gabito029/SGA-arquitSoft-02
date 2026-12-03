@@ -37,7 +37,6 @@ __all__ = [
     "RegistroAuditoria",
     "RegistroHistorial",
     "RepositorioRequerimientos",
-    "Transaccion",
     "VerificadorFirmas",
 ]
 
@@ -82,6 +81,7 @@ class FiltroVisibilidad:
     - ``incluir_borradores``: solo los oficiales de logística ven los BORRADOR de su unidad.
     - ``estados``: si no es None, solo esos estados…
     - ``rechazados_desde``: …más los RECHAZADA cuyo rechazo ocurrió en este estado.
+    - ``paso_por``: solo los que alguna vez llegaron a este estado (el COLOGE, FR-007 de 005).
     - ``ninguno``: el usuario no ve nada (por ejemplo, un rol de almacén sin almacén).
     """
 
@@ -90,6 +90,7 @@ class FiltroVisibilidad:
     incluir_borradores: bool
     estados: frozenset[EstadoRequerimiento] | None = None
     rechazados_desde: EstadoRequerimiento | None = None
+    paso_por: EstadoRequerimiento | None = None
     ninguno: bool = False
 
 
@@ -154,6 +155,10 @@ class RepositorioRequerimientos(Protocol):
 
     def estado_previo_al_rechazo(self, requerimiento_id: uuid.UUID) -> EstadoRequerimiento | None:
         """Estado en el que se rechazó el requerimiento, o None si no fue rechazado."""
+        ...
+
+    def llego_a(self, requerimiento_id: uuid.UUID, estado: EstadoRequerimiento) -> bool:
+        """Si el requerimiento pasó alguna vez por ``estado``, según su historial."""
         ...
 
     def listar_paginado(
@@ -222,9 +227,3 @@ class ConsultaUsuarios(Protocol):
     """Nombres completos de los usuarios; los provee el servicio público de ``identity``."""
 
     def nombres(self, ids: list[uuid.UUID]) -> dict[uuid.UUID, str]: ...
-
-
-class Transaccion(Protocol):
-    def confirmar(self) -> None:
-        """Confirma lo hecho hasta ahora (el intento bloqueado de FR-012 debe quedar)."""
-        ...

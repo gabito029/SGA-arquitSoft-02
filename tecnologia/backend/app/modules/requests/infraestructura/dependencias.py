@@ -10,7 +10,6 @@ from decimal import Decimal
 from sqlalchemy.orm import Session
 
 from app.core.config import obtener_configuracion
-from app.core.unidad_trabajo import UnidadTrabajo
 from app.modules.audit.infraestructura.dependencias import construir_registro_auditoria
 from app.modules.catalog.aplicacion.consultar_catalogo import ConsultarCatalogo
 from app.modules.catalog.dominio.tipos import Categoria
@@ -34,7 +33,11 @@ from app.modules.requests.dominio.puertos import AlmacenResumen, ItemCatalogo, O
 from app.modules.requests.infraestructura.repositorio_postgres import (
     RepositorioRequerimientosPostgres,
 )
-from app.modules.rules.dominio.regla_aprobacion import ReglaCologePorCategoriaOMonto
+from app.modules.rules.dominio.regla_aprobacion import (
+    PoliticaAprobacion,
+    ReglaAutomaticaBajoRiesgo,
+    ReglaCologePorCategoriaOMonto,
+)
 from app.modules.signing.infraestructura.dependencias import (
     construir_emitir_documento,
     construir_servicio_firma,
@@ -95,15 +98,20 @@ def construir_registrar(sesion: Session) -> RegistrarRequerimiento:
     )
 
 
-def construir_enviar(uow: UnidadTrabajo) -> EnviarRequerimiento:
-    sesion = uow.sesion
+def construir_enviar(sesion: Session) -> EnviarRequerimiento:
     return EnviarRequerimiento(
         repositorio=RepositorioRequerimientosPostgres(sesion),
         catalogo=_catalogo(sesion),
-        # El umbral se lee de la configuración (ADR-008).
-        regla=ReglaCologePorCategoriaOMonto(obtener_configuracion().umbral_monto_alto),
         auditoria=construir_registro_auditoria(sesion),
-        transaccion=uow,
+    )
+
+
+def construir_politica_aprobacion() -> PoliticaAprobacion:
+    """Las reglas y sus umbrales salen de la configuración (RF04, ADR-008)."""
+    configuracion = obtener_configuracion()
+    return PoliticaAprobacion(
+        cologe=ReglaCologePorCategoriaOMonto(configuracion.umbral_monto_alto),
+        automatica=ReglaAutomaticaBajoRiesgo(configuracion.umbral_aprobacion_automatica),
     )
 
 
@@ -112,6 +120,7 @@ def construir_firmar(sesion: Session) -> FirmarRequerimiento:
         repositorio=RepositorioRequerimientosPostgres(sesion),
         firmas=construir_servicio_firma(sesion),
         auditoria=construir_registro_auditoria(sesion),
+        regla=construir_politica_aprobacion(),
     )
 
 

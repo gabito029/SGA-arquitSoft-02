@@ -72,7 +72,15 @@ describe('estadosFiltrables', () => {
   it('solo el oficial filtra borradores y el almacén ve su parte del flujo', () => {
     expect(estadosFiltrables('OFICIAL_LOGISTICA')).toContain('BORRADOR');
     expect(estadosFiltrables('COMANDANTE_UNIDAD')).not.toContain('BORRADOR');
-    expect(estadosFiltrables('AUDITOR')).not.toContain('PENDIENTE_AUTORIZACION_COLOGE');
+    expect(estadosFiltrables('AUDITOR')).toContain('PENDIENTE_AUTORIZACION_COLOGE');
+    expect(estadosFiltrables('JEFE_LOGISTICA_COLOGE')).toEqual([
+      'PENDIENTE_AUTORIZACION_COLOGE',
+      'PENDIENTE_APROBACION',
+      'APROBADA',
+      'EN_TRANSITO',
+      'CONFIRMADA',
+      'RECHAZADA',
+    ]);
     expect(estadosFiltrables('ALMACENERO')).toEqual([
       'PENDIENTE_APROBACION',
       'APROBADA',

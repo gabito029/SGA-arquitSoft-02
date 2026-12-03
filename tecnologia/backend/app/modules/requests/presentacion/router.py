@@ -48,7 +48,12 @@ from app.modules.signing.dominio.documento import TipoDocumento
 router = APIRouter(prefix="/api/v1/requerimientos", tags=["Requerimientos"])
 
 solo_oficial = requiere_rol(Rol.OFICIAL_LOGISTICA)
-solo_firmantes = requiere_rol(Rol.COMANDANTE_UNIDAD, Rol.JEFE_LOGISTICA_GU, Rol.JEFE_ALMACEN)
+solo_firmantes = requiere_rol(
+    Rol.COMANDANTE_UNIDAD,
+    Rol.JEFE_LOGISTICA_GU,
+    Rol.JEFE_LOGISTICA_COLOGE,
+    Rol.JEFE_ALMACEN,
+)
 solo_almacenero = requiere_rol(Rol.ALMACENERO)
 
 _R401 = {401: {"description": "Sin sesión o token inválido/expirado"}}
@@ -56,8 +61,7 @@ _R403 = {403: {"description": "El rol del usuario no puede realizar esta acción
 _R404 = {404: {"description": "No existe o no pertenece a la jurisdicción del usuario"}}
 _R409 = {
     409: {
-        "description": "Regla de negocio: TRANSICION_NO_PERMITIDA, NIVEL_YA_FIRMADO, "
-        "REQUIERE_COLOGE (envío bloqueado; queda ENVIO_BLOQUEADO en el historial) o "
+        "description": "Regla de negocio: TRANSICION_NO_PERMITIDA, NIVEL_YA_FIRMADO o "
         "ESTADO_CAMBIADO (acción concurrente)"
     }
 }
@@ -156,9 +160,8 @@ def editar(
     "/{id}/enviar",
     response_model=RequerimientoSalida,
     summary="Enviar por el conducto regular (BORRADOR → PENDIENTE_VB_UNIDAD)",
-    description="Aplica RN03. Si es de material de guerra o el monto alcanza el umbral, responde "
-    "409 con codigo REQUIERE_COLOGE, registra ENVIO_BLOQUEADO en el historial y el estado no "
-    "cambia (FR-012).",
+    description="Fija el monto total. Las reglas que deciden si interviene el COLOGE (RN03) o si "
+    "se aprueba automáticamente (RN04) se aplican al dar la conformidad (RF04, ADR-008).",
     responses={**_R401, **_R403, **_R404, **_R409},
 )
 def enviar(
@@ -168,7 +171,7 @@ def enviar(
 ) -> RequerimientoSalida:
     actor = _actor(usuario)
     with fabrica_uow() as uow:
-        construir_enviar(uow).ejecutar(actor, id)
+        construir_enviar(uow.sesion).ejecutar(actor, id)
         vista = construir_consultar(uow.sesion).detalle(actor, id)
     return RequerimientoSalida.desde_vista(vista)
 
@@ -199,11 +202,12 @@ def listar_firmas(
     status_code=status.HTTP_201_CREATED,
     tags=["Firmas"],
     summary="Firmar (aprobar) o rechazar en el nivel actual del conducto regular "
-    "(HU03, HU05, RF03, RF05)",
+    "(HU03, HU04, HU05, HU06, RF03, RF04, RF05)",
     description="El nivel se deduce del estado actual; el rol y el órgano del usuario deben "
-    "corresponder a ese nivel. Rechazar exige motivo. Un nivel que ya firmó responde 409 "
-    "NIVEL_YA_FIRMADO; un estado que no corresponde, 409 TRANSICION_NO_PERMITIDA; y una acción "
-    "concurrente que llegó tarde, 409 ESTADO_CAMBIADO.",
+    "corresponder a ese nivel. Tras la conformidad, las reglas de la configuración llevan al "
+    "COLOGE, al almacén o a la aprobación automática. Rechazar exige motivo. Un nivel que ya firmó "
+    "responde 409 NIVEL_YA_FIRMADO; un estado que no corresponde, 409 TRANSICION_NO_PERMITIDA; y "
+    "una acción concurrente que llegó tarde, 409 ESTADO_CAMBIADO.",
     responses={**_R401, **_R403, **_R404, **_R409, **_R422},
 )
 def firmar(

@@ -88,19 +88,21 @@ export async function firmar(id: string, usuario: string, revision: boolean | 'o
 /** Firmantes del conducto regular de una solicitud de intendencia de BIM-11. */
 export const CONDUCTO_BIM11 = ['cmdte.bim11', 'jlog.1de', 'jalm.sinte'] as const;
 
+/** Con monto bajo queda APROBADA con la conformidad (RN04) y el jefe de almacén no firma. */
 export async function aprobada(lineas: [string, number][]): Promise<string> {
   const id = await registrarYEnviar(lineas);
   for (const usuario of CONDUCTO_BIM11) {
     const respuesta = await firmar(id, usuario);
     if (respuesta.status !== 201) throw new Error(`Firma de ${usuario}: ${respuesta.status} ${respuesta.text}`);
+    if (respuesta.body.estado === 'APROBADA') break;
   }
   return id;
 }
 
-export async function despachar(id: string, lineas: [string, number][]) {
+export async function despachar(id: string, lineas: [string, number][], usuario = 'almacenero.sinte') {
   return http()
     .post(`${API}/requerimientos/${id}/despacho`)
-    .set(await cabeceras('almacenero.sinte'))
+    .set(await cabeceras(usuario))
     .send(await cuerpo(...lineas));
 }
 

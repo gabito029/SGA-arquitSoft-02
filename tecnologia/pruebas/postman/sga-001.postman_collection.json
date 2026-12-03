@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "SGA 001 — Flujo principal de abastecimiento",
-    "description": "Colección del incremento 001 (research §13): inicio de sesión por rol, flujo completo de registro a acta y verificación, control de acceso (EQ-01) y conflictos 409. Sirve también como demo de respaldo. La contraseña se toma de la variable `contrasena` del entorno (no se versiona).",
+    "description": "Colección del incremento 001 (research §13): inicio de sesión por rol, flujo completo de registro a acta y verificación, control de acceso (EQ-01) y conflictos 409. Desde el incremento 005, la autorización del COLOGE (HU04) y la aprobación automática (HU06). Sirve también como demo de respaldo. La contraseña se toma de la variable `contrasena` del entorno (no se versiona).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -327,6 +327,86 @@
               }
             }
           ]
+        },
+        {
+          "name": "Login jlog.cologe",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/login",
+              "host": [
+                "{{base_url}}/api/v1/auth/login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuario\": \"jlog.cologe\",\n  \"contrasena\": \"{{contrasena}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('entrega un token bearer', () => pm.expect(pm.response.json().token_type).to.eql('bearer'));",
+                  "pm.collectionVariables.set('t_cologe', pm.response.json().access_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login jalm.smge",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/login",
+              "host": [
+                "{{base_url}}/api/v1/auth/login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuario\": \"jalm.smge\",\n  \"contrasena\": \"{{contrasena}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('entrega un token bearer', () => pm.expect(pm.response.json().token_type).to.eql('bearer'));",
+                  "pm.collectionVariables.set('t_jalm_mg', pm.response.json().access_token);"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -391,7 +471,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"items\": [\n    {\n      \"item_id\": \"{{item_1}}\",\n      \"cantidad\": 2\n    },\n    {\n      \"item_id\": \"{{item_2}}\",\n      \"cantidad\": 1\n    }\n  ]\n}",
+              "raw": "{\n  \"items\": [\n    {\n      \"item_id\": \"{{item_1}}\",\n      \"cantidad\": 10\n    },\n    {\n      \"item_id\": \"{{item_2}}\",\n      \"cantidad\": 1\n    }\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -638,7 +718,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"items\": [\n    {\n      \"item_id\": \"{{item_1}}\",\n      \"cantidad\": 2\n    },\n    {\n      \"item_id\": \"{{item_2}}\",\n      \"cantidad\": 1\n    }\n  ]\n}",
+              "raw": "{\n  \"items\": [\n    {\n      \"item_id\": \"{{item_1}}\",\n      \"cantidad\": 10\n    },\n    {\n      \"item_id\": \"{{item_2}}\",\n      \"cantidad\": 1\n    }\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -681,7 +761,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"items\": [\n    {\n      \"item_id\": \"{{item_1}}\",\n      \"cantidad_recibida\": 1,\n      \"observacion\": \"Llego 1 de 2\"\n    },\n    {\n      \"item_id\": \"{{item_2}}\",\n      \"cantidad_recibida\": 1\n    }\n  ]\n}",
+              "raw": "{\n  \"items\": [\n    {\n      \"item_id\": \"{{item_1}}\",\n      \"cantidad_recibida\": 9,\n      \"observacion\": \"Llego 9 de 10\"\n    },\n    {\n      \"item_id\": \"{{item_2}}\",\n      \"cantidad_recibida\": 1\n    }\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -971,152 +1051,6 @@
                 "exec": [
                   "pm.test('responde 409', () => pm.response.to.have.status(409));",
                   "pm.test('codigo = NIVEL_YA_FIRMADO', () => pm.expect(pm.response.json().codigo).to.eql('NIVEL_YA_FIRMADO'));"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Catálogo de material de guerra",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{t_oficial}}"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}/api/v1/catalogo/items?categoria=MATERIAL_GUERRA",
-              "host": [
-                "{{base_url}}/api/v1/catalogo/items?categoria=MATERIAL_GUERRA"
-              ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
-                  "pm.collectionVariables.set('item_mg', pm.response.json().find((i) => i.codigo === 'MG-001').id);"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Registrar material de guerra",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              },
-              {
-                "key": "Authorization",
-                "value": "Bearer {{t_oficial}}"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}/api/v1/requerimientos",
-              "host": [
-                "{{base_url}}/api/v1/requerimientos"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"items\": [\n    {\n      \"item_id\": \"{{item_mg}}\",\n      \"cantidad\": 1\n    }\n  ]\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('responde 201', () => pm.response.to.have.status(201));",
-                  "pm.collectionVariables.set('req_mg', pm.response.json().id);"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "409 REQUIERE_COLOGE (enviar material de guerra)",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{t_oficial}}"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}/api/v1/requerimientos/{{req_mg}}/enviar",
-              "host": [
-                "{{base_url}}/api/v1/requerimientos/{{req_mg}}/enviar"
-              ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('responde 409', () => pm.response.to.have.status(409));",
-                  "pm.test('codigo = REQUIERE_COLOGE', () => pm.expect(pm.response.json().codigo).to.eql('REQUIERE_COLOGE'));"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Anular el material de guerra bloqueado",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              },
-              {
-                "key": "Authorization",
-                "value": "Bearer {{t_oficial}}"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}/api/v1/requerimientos/{{req_mg}}/anular",
-              "host": [
-                "{{base_url}}/api/v1/requerimientos/{{req_mg}}/anular"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"motivo\": \"Bloqueado hasta la autorización del COLOGE\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
-                  "pm.test('estado = ANULADA', () => pm.expect(pm.response.json().estado).to.eql('ANULADA'));"
                 ]
               }
             }
@@ -1630,6 +1564,636 @@
           ]
         }
       ]
+    },
+    {
+      "name": "5. Reglas de aprobación (005)",
+      "item": [
+        {
+          "name": "Catálogo de material de guerra",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{t_oficial}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/catalogo/items?categoria=MATERIAL_GUERRA",
+              "host": [
+                "{{base_url}}/api/v1/catalogo/items?categoria=MATERIAL_GUERRA"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('item_mg', pm.response.json().find((i) => i.codigo === 'MG-001').id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Registrar material de guerra",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{t_oficial}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/requerimientos",
+              "host": [
+                "{{base_url}}/api/v1/requerimientos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"item_id\": \"{{item_mg}}\",\n      \"cantidad\": 1\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 201', () => pm.response.to.have.status(201));",
+                  "pm.test('estado = BORRADOR', () => pm.expect(pm.response.json().estado).to.eql('BORRADOR'));",
+                  "pm.collectionVariables.set('req_mg', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Enviar material de guerra (ya no se bloquea)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{t_oficial}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/requerimientos/{{req_mg}}/enviar",
+              "host": [
+                "{{base_url}}/api/v1/requerimientos/{{req_mg}}/enviar"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('estado = PENDIENTE_VB_UNIDAD', () => pm.expect(pm.response.json().estado).to.eql('PENDIENTE_VB_UNIDAD'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "VB material de guerra",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{t_cmdte}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/requerimientos/{{req_mg}}/firmas",
+              "host": [
+                "{{base_url}}/api/v1/requerimientos/{{req_mg}}/firmas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"APROBAR\",\n  \"documento_revisado\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 201', () => pm.response.to.have.status(201));",
+                  "pm.test('estado = PENDIENTE_CONFORMIDAD', () => pm.expect(pm.response.json().estado).to.eql('PENDIENTE_CONFORMIDAD'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "404 el COLOGE aún no lo ve",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{t_cologe}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/requerimientos/{{req_mg}}/firmas",
+              "host": [
+                "{{base_url}}/api/v1/requerimientos/{{req_mg}}/firmas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"APROBAR\",\n  \"documento_revisado\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Conformidad material de guerra: va al COLOGE (RN03)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{t_jlog}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/requerimientos/{{req_mg}}/firmas",
+              "host": [
+                "{{base_url}}/api/v1/requerimientos/{{req_mg}}/firmas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"APROBAR\",\n  \"documento_revisado\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 201', () => pm.response.to.have.status(201));",
+                  "pm.test('estado = PENDIENTE_AUTORIZACION_COLOGE', () => pm.expect(pm.response.json().estado).to.eql('PENDIENTE_AUTORIZACION_COLOGE'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "422 el COLOGE rechaza sin motivo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{t_cologe}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/requerimientos/{{req_mg}}/firmas",
+              "host": [
+                "{{base_url}}/api/v1/requerimientos/{{req_mg}}/firmas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"RECHAZAR\",\n  \"documento_revisado\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 422', () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Autorización del COLOGE (jlog.cologe)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{t_cologe}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/requerimientos/{{req_mg}}/firmas",
+              "host": [
+                "{{base_url}}/api/v1/requerimientos/{{req_mg}}/firmas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"APROBAR\",\n  \"documento_revisado\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 201', () => pm.response.to.have.status(201));",
+                  "pm.test('estado = PENDIENTE_APROBACION', () => pm.expect(pm.response.json().estado).to.eql('PENDIENTE_APROBACION'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Aprobación del almacén (jalm.smge)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{t_jalm_mg}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/requerimientos/{{req_mg}}/firmas",
+              "host": [
+                "{{base_url}}/api/v1/requerimientos/{{req_mg}}/firmas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"APROBAR\",\n  \"documento_revisado\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 201', () => pm.response.to.have.status(201));",
+                  "pm.test('estado = APROBADA', () => pm.expect(pm.response.json().estado).to.eql('APROBADA'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Documento con el sello del COLOGE",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{t_cologe}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/requerimientos/{{req_mg}}/documento",
+              "host": [
+                "{{base_url}}/api/v1/requerimientos/{{req_mg}}/documento"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('cuatro sellos en orden', () => pm.expect(pm.response.json().sellos.map((s) => s.nivel)).to.eql(['VB_UNIDAD', 'CONFORMIDAD_GU', 'AUTORIZACION_COLOGE', 'APROBACION_ALMACEN']));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Registrar intendencia de monto bajo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{t_oficial}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/requerimientos",
+              "host": [
+                "{{base_url}}/api/v1/requerimientos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"item_id\": \"{{item_1}}\",\n      \"cantidad\": 1\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 201', () => pm.response.to.have.status(201));",
+                  "pm.test('estado = BORRADOR', () => pm.expect(pm.response.json().estado).to.eql('BORRADOR'));",
+                  "pm.collectionVariables.set('req_auto', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Enviar monto bajo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{t_oficial}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/requerimientos/{{req_auto}}/enviar",
+              "host": [
+                "{{base_url}}/api/v1/requerimientos/{{req_auto}}/enviar"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('estado = PENDIENTE_VB_UNIDAD', () => pm.expect(pm.response.json().estado).to.eql('PENDIENTE_VB_UNIDAD'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "VB monto bajo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{t_cmdte}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/requerimientos/{{req_auto}}/firmas",
+              "host": [
+                "{{base_url}}/api/v1/requerimientos/{{req_auto}}/firmas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"APROBAR\",\n  \"documento_revisado\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 201', () => pm.response.to.have.status(201));",
+                  "pm.test('estado = PENDIENTE_CONFORMIDAD', () => pm.expect(pm.response.json().estado).to.eql('PENDIENTE_CONFORMIDAD'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Conformidad monto bajo: aprobación automática (RN04)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{t_jlog}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/requerimientos/{{req_auto}}/firmas",
+              "host": [
+                "{{base_url}}/api/v1/requerimientos/{{req_auto}}/firmas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"APROBAR\",\n  \"documento_revisado\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 201', () => pm.response.to.have.status(201));",
+                  "pm.test('estado = APROBADA', () => pm.expect(pm.response.json().estado).to.eql('APROBADA'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "El historial explica la regla",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{t_oficial}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/requerimientos/{{req_auto}}/historial",
+              "host": [
+                "{{base_url}}/api/v1/requerimientos/{{req_auto}}/historial"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "const ultima = pm.response.json().pop();",
+                  "pm.test('accion = APROBACION_AUTOMATICA', () => pm.expect(ultima.accion).to.eql('APROBACION_AUTOMATICA'));",
+                  "pm.test('indica que no hay firma de persona', () => pm.expect(ultima.motivo).to.include('Sin firma de persona'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Despacho automática (almacenero.sinte)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{t_almacenero}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/requerimientos/{{req_auto}}/despacho",
+              "host": [
+                "{{base_url}}/api/v1/requerimientos/{{req_auto}}/despacho"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"item_id\": \"{{item_1}}\",\n      \"cantidad\": 1\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 201', () => pm.response.to.have.status(201));",
+                  "pm.test('estado = EN_TRANSITO', () => pm.expect(pm.response.json().estado).to.eql('EN_TRANSITO'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
     }
   ],
   "variable": [
@@ -1695,6 +2259,18 @@
     },
     {
       "key": "codigo_pdf",
+      "value": ""
+    },
+    {
+      "key": "t_cologe",
+      "value": ""
+    },
+    {
+      "key": "t_jalm_mg",
+      "value": ""
+    },
+    {
+      "key": "req_auto",
       "value": ""
     }
   ]

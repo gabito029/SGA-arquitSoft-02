@@ -14,7 +14,7 @@ from tests.integracion.apoyo import (
     historial,
 )
 
-MOTIVO = "Material de guerra bloqueado hasta el COLOGE"
+MOTIVO = "Solicitud registrada por error"
 
 
 def crear_borrador(cliente, login, datos: dict = INTENDENCIA) -> str:
@@ -60,15 +60,6 @@ def test_anular_desde_borrador_con_motivo(cliente, login, motor):
             )
         )
     assert eventos[-1] == "REQUERIMIENTO.ANULAR"
-
-
-def test_anular_el_material_de_guerra_bloqueado(cliente, login):
-    from tests.integracion.apoyo import cuerpo
-
-    rid = crear_borrador(cliente, login, cuerpo(("MG-001", 2)))
-    bloqueado = cliente.post(f"{URL}/{rid}/enviar", headers=login("oficial.bim11"))
-    assert bloqueado.json()["codigo"] == "REQUIERE_COLOGE"
-    assert anular(cliente, login, rid).json()["estado"] == "ANULADA"
 
 
 def test_una_anulada_no_admite_mas_acciones(cliente, login, motor):

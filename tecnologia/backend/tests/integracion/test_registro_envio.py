@@ -2,12 +2,10 @@
 FR-012, FR-029) contra la API y PostgreSQL reales."""
 
 import re
-from decimal import Decimal
 
 import pytest
 from sqlalchemy import text
 
-from app.core.config import obtener_configuracion
 from seeds.cargar import id_fijo
 
 URL = "/api/v1/requerimientos"
@@ -204,57 +202,17 @@ def test_otra_unidad_no_puede_enviar_ni_editar(cliente, crear, login):
     assert cliente.put(f"{URL}/{creado['id']}", json=INTENDENCIA, headers=ajeno).status_code == 404
 
 
-# --- Escenarios 5 y 6: bloqueo del COLOGE (409) ---
+# --- Escenarios 5 y 6 de 001, reemplazados por 005: el envío ya no se bloquea (FR-001) ---
 
 
-def test_material_de_guerra_queda_en_borrador_con_envio_bloqueado(cliente, oficial, crear, motor):
+def test_el_material_de_guerra_se_envia_sin_bloqueo(cliente, oficial, crear, motor):
     creado = crear(MATERIAL_GUERRA)
-    assert creado["estado"] == "BORRADOR"
     assert creado["almacen"]["codigo"] == "SMGE"
-
     respuesta = cliente.post(f"{URL}/{creado['id']}/enviar", headers=oficial)
-    assert respuesta.status_code == 409
-    error = respuesta.json()
-    assert error["codigo"] == "REQUIERE_COLOGE"
-    assert error["mensaje"] == (
-        "Requiere autorización del COLOGE (disponible en un próximo incremento)."
-    )
-
-    despues = cliente.get(f"{URL}/{creado['id']}", headers=oficial).json()
-    assert despues["estado"] == "BORRADOR"
-    assert despues["monto_total"] is None
-    with motor.connect() as conexion:
-        assert (
-            conexion.scalar(
-                text("SELECT version FROM requerimiento WHERE id = :id"), {"id": creado["id"]}
-            )
-            == 1
-        )
-
-    ultimo = historial(motor, creado["id"])[-1]
-    assert ultimo["accion"] == "ENVIO_BLOQUEADO"
-    assert ultimo["estado_anterior"] == ultimo["estado_nuevo"] == "BORRADOR"
-    assert "COLOGE" in ultimo["motivo"]
-    assert eventos_auditoria(motor, creado["id"])[-1] == "REQUERIMIENTO.ENVIO_BLOQUEADO"
-
-
-@pytest.fixture
-def umbral_1800(monkeypatch):
-    monkeypatch.setattr(obtener_configuracion(), "umbral_monto_alto", Decimal("1800.00"))
-
-
-def test_monto_en_el_umbral_bloquea_el_envio(cliente, oficial, crear, umbral_1800):
-    creado = crear(cuerpo(("INT-002", 10)))  # 10 × 180.00 = 1 800.00, justo el umbral
-    respuesta = cliente.post(f"{URL}/{creado['id']}/enviar", headers=oficial)
-    assert respuesta.status_code == 409
-    assert respuesta.json()["codigo"] == "REQUIERE_COLOGE"
-
-
-def test_monto_bajo_el_umbral_se_envia(cliente, oficial, crear, umbral_1800):
-    creado = crear(cuerpo(("INT-002", 9)))  # 1 620.00
-    respuesta = cliente.post(f"{URL}/{creado['id']}/enviar", headers=oficial)
-    assert respuesta.status_code == 200
-    assert respuesta.json()["monto_total"] == "1620.00"
+    assert respuesta.status_code == 200, respuesta.text
+    assert respuesta.json()["estado"] == "PENDIENTE_VB_UNIDAD"
+    assert respuesta.json()["monto_total"] == "2400.00"
+    assert historial(motor, creado["id"])[-1]["accion"] == "ENVIAR"
 
 
 # --- Edición (FR-008) ---

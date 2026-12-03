@@ -2,6 +2,7 @@ import {
   Ban,
   CircleX,
   ClipboardCheck,
+  Cog,
   Feather,
   FilePlus,
   Lock,
@@ -23,6 +24,7 @@ const ICONOS: Record<EntradaHistorial['accion'], LucideIcon> = {
   ANULAR: Ban,
   DESPACHAR: Truck,
   FIRMAR_ACTA: ClipboardCheck,
+  APROBACION_AUTOMATICA: Cog,
 };
 
 /**
@@ -48,6 +50,10 @@ export function LineaTiempo({ entradas }: { entradas: EntradaHistorial[] }) {
                 {ETIQUETAS_ACCION_HISTORIAL[e.accion]}
               </strong>
               <span>
+                {/* RN04: la decidió una regla; la persona solo dio la conformidad que la activó. */}
+                {e.accion === 'APROBACION_AUTOMATICA'
+                  ? 'Sin firma de persona. La activó la conformidad de '
+                  : ''}
                 {e.usuario} · {ETIQUETAS_ROL[e.rol]} · {e.organo.codigo}
               </span>
               <time className="linea-tiempo__meta" dateTime={e.ocurrido_en}>

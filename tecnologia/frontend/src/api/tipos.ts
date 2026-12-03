@@ -4,6 +4,7 @@ export type Rol =
   | 'OFICIAL_LOGISTICA'
   | 'COMANDANTE_UNIDAD'
   | 'JEFE_LOGISTICA_GU'
+  | 'JEFE_LOGISTICA_COLOGE'
   | 'JEFE_ALMACEN'
   | 'ALMACENERO'
   | 'AUDITOR';
@@ -22,7 +23,12 @@ export type EstadoRequerimiento =
   | 'EN_TRANSITO'
   | 'CONFIRMADA';
 
-export type NivelFirma = 'VB_UNIDAD' | 'CONFORMIDAD_GU' | 'APROBACION_ALMACEN' | 'ACTA_RECEPCION';
+export type NivelFirma =
+  | 'VB_UNIDAD'
+  | 'CONFORMIDAD_GU'
+  | 'AUTORIZACION_COLOGE'
+  | 'APROBACION_ALMACEN'
+  | 'ACTA_RECEPCION';
 
 export type AccionDisponible =
   | 'EDITAR'
@@ -157,7 +163,8 @@ export interface EntradaHistorial {
     | 'RECHAZAR'
     | 'ANULAR'
     | 'DESPACHAR'
-    | 'FIRMAR_ACTA';
+    | 'FIRMAR_ACTA'
+    | 'APROBACION_AUTOMATICA';
   estado_anterior?: EstadoRequerimiento | null;
   estado_nuevo: EstadoRequerimiento;
   usuario: string;

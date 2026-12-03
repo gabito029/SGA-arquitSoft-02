@@ -125,6 +125,18 @@ class RepositorioRequerimientosPostgres:
             .limit(1)
         )
 
+    def llego_a(self, requerimiento_id: uuid.UUID, estado: EstadoRequerimiento) -> bool:
+        return bool(
+            self._sesion.scalar(
+                select(
+                    exists().where(
+                        HistorialRequerimientoModelo.requerimiento_id == requerimiento_id,
+                        HistorialRequerimientoModelo.estado_nuevo == estado,
+                    )
+                )
+            )
+        )
+
     def listar_paginado(
         self,
         filtro: FiltroVisibilidad,
@@ -153,6 +165,13 @@ class RepositorioRequerimientosPostgres:
                 )
                 visibles = or_(visibles, rechazado_aqui)
             condiciones.append(visibles)
+        if filtro.paso_por is not None:
+            condiciones.append(
+                exists().where(
+                    HistorialRequerimientoModelo.requerimiento_id == RequerimientoModelo.id,
+                    HistorialRequerimientoModelo.estado_nuevo == filtro.paso_por,
+                )
+            )
 
         # Un solo conteo agrupado da el resumen y el total de la paginación (FR-020 de 004).
         totales = {

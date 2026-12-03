@@ -45,6 +45,7 @@ describe('menuPorRol', () => {
     ['ALMACENERO', ['Bandeja', 'Stock', 'Verificar PDF']],
     ['COMANDANTE_UNIDAD', ['Bandeja', 'Verificar PDF']],
     ['JEFE_LOGISTICA_GU', ['Bandeja', 'Verificar PDF']],
+    ['JEFE_LOGISTICA_COLOGE', ['Bandeja', 'Verificar PDF']],
     ['AUDITOR', ['Bandeja', 'Verificar PDF']],
   ])('%s → %j', (rol, esperado) => {
     expect(menuPorRol(rol).map((o) => o.etiqueta)).toEqual(esperado);

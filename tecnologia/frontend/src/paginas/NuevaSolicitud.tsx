@@ -1,7 +1,6 @@
 // Nueva solicitud (HU02, RF02; US1). Tres campos por pantalla (categoría, ítem y cantidad; FR-005
 // permite 5 como máximo) y la lista de ítems agregados. "Guardar" la deja en Registrada; "Enviar"
-// la guarda y la envía por el conducto regular. Si requiere al COLOGE, se muestra el aviso y la
-// solicitud queda Registrada (FR-012).
+// la guarda y la envía por el conducto regular.
 import { ArrowLeft, Package, Plus, Save, Send, Trash } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -28,7 +27,7 @@ const CATEGORIAS: { valor: Categoria; etiqueta: string }[] = [
   { valor: 'MATERIAL_GUERRA', etiqueta: 'Material de guerra' },
 ];
 
-type Resultado = { tipo: 'exito' | 'aviso'; texto: string } | null;
+type Resultado = { tipo: 'exito'; texto: string } | null;
 
 export function NuevaSolicitud() {
   const navegar = useNavigate();
@@ -100,9 +99,7 @@ export function NuevaSolicitud() {
     try {
       await accion();
     } catch (e) {
-      if (e instanceof ErrorApi && e.codigo === 'REQUIERE_COLOGE') {
-        setResultado({ tipo: 'aviso', texto: `${e.message} La solicitud quedó Registrada.` });
-      } else if (e instanceof ErrorApi) {
+      if (e instanceof ErrorApi) {
         setError(e.message);
         if (e.estado === 422) {
           setErrores(Object.fromEntries(e.detalles.map((d) => [d.campo, d.mensaje])));

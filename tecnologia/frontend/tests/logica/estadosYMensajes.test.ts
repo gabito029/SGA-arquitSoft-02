@@ -18,6 +18,10 @@ describe('estados', () => {
     expect(etiquetaEstado('BORRADOR')).toBe('Registrada');
     expect(etiquetaEstado('PENDIENTE_VB_UNIDAD')).toBe('En visto bueno de la unidad');
     expect(etiquetaEstado('PENDIENTE_CONFORMIDAD')).toBe('En conformidad de la División/Brigada');
+    expect(etiquetaEstado('PENDIENTE_AUTORIZACION_COLOGE')).toBe(
+      ETIQUETAS_ESTADO.PENDIENTE_AUTORIZACION_COLOGE,
+    );
+    expect(tonoEstado('PENDIENTE_AUTORIZACION_COLOGE')).toBe('pendiente');
     expect(etiquetaEstado('PENDIENTE_APROBACION')).toBe('En aprobación del almacén');
     expect(etiquetaEstado('EN_TRANSITO')).toBe('Despachada');
     expect(etiquetaEstado('CONFIRMADA')).toBe('Recibida');

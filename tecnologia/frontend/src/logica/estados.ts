@@ -80,6 +80,7 @@ export function esEstadoFinal(estado: EstadoRequerimiento): boolean {
 export const ETIQUETAS_NIVEL: Record<NivelFirma, string> = {
   VB_UNIDAD: 'Visto bueno de la unidad',
   CONFORMIDAD_GU: 'Conformidad de la División/Brigada',
+  AUTORIZACION_COLOGE: 'Autorización del COLOGE',
   APROBACION_ALMACEN: 'Aprobación del almacén',
   ACTA_RECEPCION: 'Acta de recepción',
 };
@@ -94,13 +95,11 @@ const ESTADOS_DE_ALMACEN: EstadoRequerimiento[] = [
 
 /**
  * Estados por los que cada rol puede filtrar su bandeja (data-model.md §7): solo los oficiales
- * ven los borradores y el almacén ve lo que llega a su nivel. No se ofrece el estado del COLOGE,
- * que no se alcanza en este incremento.
+ * ven los borradores, y el almacén y el COLOGE ven lo que llega a su nivel.
  */
 export function estadosFiltrables(rol: Rol | undefined): EstadoRequerimiento[] {
   if (rol === 'JEFE_ALMACEN' || rol === 'ALMACENERO') return ESTADOS_DE_ALMACEN;
-  const todos = (Object.keys(ETIQUETAS_ESTADO) as EstadoRequerimiento[]).filter(
-    (e) => e !== 'PENDIENTE_AUTORIZACION_COLOGE',
-  );
+  if (rol === 'JEFE_LOGISTICA_COLOGE') return ['PENDIENTE_AUTORIZACION_COLOGE', ...ESTADOS_DE_ALMACEN];
+  const todos = Object.keys(ETIQUETAS_ESTADO) as EstadoRequerimiento[];
   return rol === 'OFICIAL_LOGISTICA' ? todos : todos.filter((e) => e !== 'BORRADOR');
 }
