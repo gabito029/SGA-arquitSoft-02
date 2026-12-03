@@ -8,10 +8,11 @@ from pydantic import BaseModel
 from sqlalchemy import text
 
 from app.core.base_datos import obtener_motor
+from app.core.documentacion import SALUD, documentar
 
 registro = logging.getLogger(__name__)
 
-router = APIRouter(tags=["Salud"])
+router = APIRouter(tags=[SALUD])
 
 
 class EstadoSalud(BaseModel):
@@ -22,7 +23,16 @@ class EstadoSalud(BaseModel):
 @router.get(
     "/health",
     response_model=EstadoSalud,
-    summary="Estado de la API y de la conexión a la base de datos (ADR-013)",
+    **documentar(
+        resumen="Comprobar que el servicio funciona",
+        descripcion="Indica si la API responde y si llega a la base de datos. La usan Docker y el "
+        "monitoreo.",
+        roles=None,
+        cuando="siempre. Si la base de datos falla, responde 200 con `base_datos` en `ERROR`.",
+        errores={},
+        trazabilidad="EQ-06, ADR-013.",
+        salida=(200, {"estado": "OK", "base_datos": "OK"}),
+    ),
 )
 def salud() -> EstadoSalud:
     try:

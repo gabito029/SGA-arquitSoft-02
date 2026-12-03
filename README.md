@@ -161,7 +161,7 @@ El detalle, con el resultado y si cumple, está en [`evidencias/README.md`](evid
 
 | Escenario | Resultado | Estado |
 |---|---|---|
-| EQ-01 Seguridad | 590 de 590 casos de control de acceso correctos (005) | ✅ |
+| EQ-01 Seguridad | 851 de 851 casos de control de acceso correctos, con el COLOGE y la aprobación automática (005) | ✅ |
 | EQ-02 Integridad | 11 de 11 alteraciones detectadas; PDF auténtico → AUTENTICO, con un byte cambiado → ALTERADO | ✅ |
 | EQ-03 Consistencia del inventario | Despachos simultáneos sin diferencias de stock | ✅ |
 | EQ-04 Rendimiento (k6) | Producción, 20 usuarios: p95 de 369 ms y 0,02 % de errores. 003 en local: 40,4 ms con Redis, 33,0 ms con caché en memoria y 687 ms sin caché (objetivo < 2 s) | ✅ |

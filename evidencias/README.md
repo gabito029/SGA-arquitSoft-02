@@ -240,9 +240,9 @@ Los JSON de EQ-01, EQ-02, EQ-03 y EQ-08 y el JUnit de Jest (API) se regeneraron 
 | Prueba | Resultado | Evidencia |
 |---|---|---|
 | **EQ-08** Trazabilidad, ya sin adaptar: material de guerra con visto bueno, conformidad, autorización del COLOGE, aprobación, despacho y acta | Envío y 6 pasos más, 7 de 7 con usuario, rol, órgano y fecha (100 %); cadena de auditoría íntegra | [resumen-eq08.json](EQ-08/resumen-eq08.json) |
-| **EQ-01** Seguridad, con `jlog.cologe` en la matriz | 590 de 590 casos (100 %): 381 acciones denegadas y 9 permitidas, 126 consultas ajenas con 404 | [resumen-eq01.json](EQ-01/resumen-eq01.json) |
+| **EQ-01** Seguridad, con `jlog.cologe` y los dos caminos nuevos en la matriz: espera del COLOGE y aprobación automática (ampliada el 2026-12-03) | 851 de 851 casos (100 %): 508 acciones denegadas y 12 permitidas, 202 consultas ajenas con 404 | [resumen-eq01.json](EQ-01/resumen-eq01.json) |
 | **EQ-07** Cambio de regla: los dos umbrales se cambian en la configuración y cambia el camino, sin tocar el código | `test_aprobacion_automatica.py`, `test_cologe.py` y `test_regla_aprobacion.py` en verde | Pruebas de `tecnologia/backend/tests/` |
-| pytest (backend) | 1 059 pruebas pasan y 1 se omite en local (necesita un Redis real); cobertura del 98 % | CI, job `backend` |
+| pytest (backend), 2026-12-03 | 1 273 pruebas pasan y 1 se omite en local (necesita un Redis real); cobertura del 98 % | CI, job `backend` |
 | Jest (frontend) | 254 de 254 pruebas, 100 % de líneas | CI, job `frontend` |
 | Jest + Supertest (API) | 30 de 30 pruebas, con `reglas-aprobacion.test.ts` | [resultados JUnit](EQ-07/jest-api/resultados-junit.xml) |
 | E2E (Playwright, HTTP) | 10 de 10, con `reglas-aprobacion.spec.ts` | [salida](E2E/resultado-e2e-005.txt) |

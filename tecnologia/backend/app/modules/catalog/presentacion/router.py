@@ -5,13 +5,14 @@ import uuid
 from fastapi import APIRouter, Depends, Response
 from pydantic import BaseModel
 
+from app.core.documentacion import CATALOGO, E401, TODOS, documentar
 from app.core.seguridad import UsuarioActual, usuario_actual
 from app.core.unidad_trabajo import FabricaUnidadTrabajo, obtener_fabrica_uow
 from app.modules.catalog.aplicacion.consultar_catalogo import SEGUNDOS_CACHE
 from app.modules.catalog.dominio.tipos import Categoria
 from app.modules.catalog.infraestructura.dependencias import construir_consulta_catalogo
 
-router = APIRouter(prefix="/api/v1/catalogo", tags=["Catálogo"])
+router = APIRouter(prefix="/api/v1/catalogo", tags=[CATALOGO])
 
 
 class ItemSalida(BaseModel):
@@ -26,7 +27,15 @@ class ItemSalida(BaseModel):
 @router.get(
     "/items",
     response_model=list[ItemSalida],
-    summary="Ítems activos del catálogo (con caché de 300 s)",
+    **documentar(
+        resumen="Ver los materiales que se pueden pedir",
+        descripcion="Lista los materiales activos, con su unidad de medida y su valor. Se puede "
+        "filtrar por categoría. El `id` de cada uno se usa al registrar una solicitud.",
+        roles=TODOS,
+        cuando="en cualquier momento. La lista puede tardar hasta 5 minutos en mostrar un cambio.",
+        errores={401: E401, 422: "la categoría no es válida."},
+        trazabilidad="HU02, RF02.",
+    ),
 )
 def listar_items(
     response: Response,

@@ -142,8 +142,7 @@ class DecisionFirmaEntrada(BaseModel):
         description="Obligatorio cuando decision = RECHAZAR",
     )
     documento_revisado: bool = Field(
-        description="'He revisado el documento' (002, FR-007): debe ser true para firmar o "
-        "rechazar.",
+        description="«He revisado el documento»: debe ser true para firmar o rechazar.",
     )
 
     @field_validator("documento_revisado")
@@ -436,7 +435,7 @@ class DocumentoVerificadoSalida(BaseModel):
 
 
 class VerificacionPdfSalida(BaseModel):
-    resultado: str = Field(description="AUTENTICO o ALTERADO (EQ-02)")
+    resultado: str = Field(description="AUTENTICO o ALTERADO")
     motivo: str
     documento: DocumentoVerificadoSalida | None = Field(
         default=None, description="null si el archivo no corresponde a un documento emitido"
