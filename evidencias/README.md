@@ -1,4 +1,4 @@
-# Evidencias de los atributos de calidad — incrementos 001 a 004
+# Evidencias de los atributos de calidad — incrementos 001 a 005
 
 Resultados de los escenarios de calidad de
 [docs/01-analisis-de-sistema/08-escenarios-atributos-calidad.md](../docs/01-analisis-de-sistema/08-escenarios-atributos-calidad.md)
@@ -16,6 +16,10 @@ y conservan el estímulo y las medidas de `docs/`.
 > **Incremento 004 (2026-12-01), en producción** (https://sga.bluescreen404.me): EQ-06 con Uptime
 > Kuma, EQ-04, EQ-09 y el estrés completo de 2 000 VU contra el sistema desplegado. Ver
 > [Incremento 004](#incremento-004-producción).
+>
+> **Incremento 005 (2026-12-02), en local:** autorización del COLOGE y aprobación automática. EQ-08
+> se mide con el flujo de material de guerra que pide `docs/` y EQ-07 con el cambio de umbrales. Ver
+> [Incremento 005](#incremento-005-cologe-y-aprobación-automática).
 
 ## Resumen por escenario
 
@@ -227,3 +231,23 @@ desde el equipo de la autora contra https://sga.bluescreen404.me. Fecha: 2026-12
 | **EQ-09** Escalabilidad | 40 VU: p95 de 213 ms con 1 instancia y 194 ms con 2. Máximo de 1,77 s con 1 instancia y 0,77 s con 2. 0 % de errores | ✅ Sí | [EQ-09/produccion](EQ-09/produccion/README.md) |
 | **Estrés** hasta 2 000 VU | Corrida completa. p95 de 204 ms (50 VU), 962 ms (200), 4,03 s (500), 10,7 s (1 000) y 15,4 s (2 000). Punto de quiebre entre 200 y 500 VU (~150 peticiones/s, CPU del servidor). Errores solo con 2 000 VU (10,95 %, límite de 1 024 descriptores en Nginx y la API) | ✅ Registrado | [ESTRES/produccion](ESTRES/produccion/README.md) |
 | Despliegue | HTTPS con el certificado de origen (TLS 1.2 y 1.3), redirección 301 y el origen cerrado a quien no es Cloudflare. Prueba de `desplegar.sh` con vuelta atrás | ✅ | [DESPLIEGUE](DESPLIEGUE/) |
+
+## Incremento 005: COLOGE y aprobación automática
+
+Medido en local (Docker Compose, Windows 11), el 2026-12-02, en la rama `005-cologe-aprobacion`.
+Los JSON de EQ-01, EQ-02, EQ-03 y EQ-08 y el JUnit de Jest (API) se regeneraron en esta corrida.
+
+| Prueba | Resultado | Evidencia |
+|---|---|---|
+| **EQ-08** Trazabilidad, ya sin adaptar: material de guerra con visto bueno, conformidad, autorización del COLOGE, aprobación, despacho y acta | Envío y 6 pasos más, 7 de 7 con usuario, rol, órgano y fecha (100 %); cadena de auditoría íntegra | [resumen-eq08.json](EQ-08/resumen-eq08.json) |
+| **EQ-01** Seguridad, con `jlog.cologe` en la matriz | 590 de 590 casos (100 %): 381 acciones denegadas y 9 permitidas, 126 consultas ajenas con 404 | [resumen-eq01.json](EQ-01/resumen-eq01.json) |
+| **EQ-07** Cambio de regla: los dos umbrales se cambian en la configuración y cambia el camino, sin tocar el código | `test_aprobacion_automatica.py`, `test_cologe.py` y `test_regla_aprobacion.py` en verde | Pruebas de `tecnologia/backend/tests/` |
+| pytest (backend) | 1 059 pruebas pasan y 1 se omite en local (necesita un Redis real); cobertura del 98 % | CI, job `backend` |
+| Jest (frontend) | 254 de 254 pruebas, 100 % de líneas | CI, job `frontend` |
+| Jest + Supertest (API) | 30 de 30 pruebas, con `reglas-aprobacion.test.ts` | [resultados JUnit](EQ-07/jest-api/resultados-junit.xml) |
+| E2E (Playwright, HTTP) | 10 de 10, con `reglas-aprobacion.spec.ts` | [salida](E2E/resultado-e2e-005.txt) |
+| Postman (Newman) | 110 de 110 aserciones en 57 peticiones | [salida](NEWMAN/newman-005.txt) |
+
+La aprobación automática no crea una firma del almacén: el historial y la auditoría guardan la
+regla, el monto y el umbral, e indican que no hay firma de persona. El usuario de esa entrada es
+quien dio la conformidad que activó la regla.

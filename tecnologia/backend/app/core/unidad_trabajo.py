@@ -47,11 +47,6 @@ class UnidadTrabajo:
             sesion.close()
             self._sesion = None
 
-    def confirmar(self) -> None:
-        """Confirma lo hecho hasta ahora, por ejemplo antes de lanzar un error que no debe
-        deshacer un registro (el intento bloqueado de FR-012)."""
-        self.sesion.commit()
-
 
 FabricaUnidadTrabajo = Callable[[], UnidadTrabajo]
 

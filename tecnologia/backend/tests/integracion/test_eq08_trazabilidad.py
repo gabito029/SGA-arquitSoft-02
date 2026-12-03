@@ -1,7 +1,8 @@
-"""T081 — EQ-08 (adaptada a 001): trazabilidad completa (FR-026 a FR-028; ADR-005).
+"""T081 — EQ-08: trazabilidad completa (FR-026 a FR-028; ADR-005).
 
-- Recorre el flujo: envío, visto bueno, conformidad, aprobación, despacho y acta.
-- ``/historial`` muestra los 6 pasos en orden, y la consulta SQL confirma usuario, rol, órgano y
+- Recorre el flujo de material de guerra que pide ``docs/`` (desde 005): envío y los 6 pasos de
+  visto bueno, conformidad, autorización del COLOGE, aprobación, despacho y acta.
+- ``/historial`` los muestra en orden, y la consulta SQL confirma usuario, rol, órgano y
   fecha en el 100 % de ellos.
 - La cadena de ``registro_auditoria`` está íntegra: se recalcula cada huella.
 - No existe ningún endpoint para borrar o editar el historial.
@@ -21,31 +22,49 @@ from app.modules.audit.dominio.cadena import (
     calcular_huella,
     contenido_registro,
 )
-from tests.integracion.apoyo import URL, crear_en_transito, firmar_acta
+from tests.integracion.apoyo import (
+    FIRMANTES_MG,
+    MATERIAL_GUERRA,
+    URL,
+    crear_en_transito,
+    crear_enviada,
+    despachar,
+    firmar_acta,
+    firmar_hasta,
+)
 
 EVIDENCIA = Path(__file__).resolve().parents[4] / "evidencias" / "EQ-08" / "resumen-eq08.json"
 
+BIM11 = "BIM-11"
 PASOS_ESPERADOS = [
-    ("ENVIAR", "BORRADOR", "PENDIENTE_VB_UNIDAD", "oficial.bim11", "OFICIAL_LOGISTICA", "BIM-11"),
+    ("ENVIAR", "BORRADOR", "PENDIENTE_VB_UNIDAD", "oficial.bim11", "OFICIAL_LOGISTICA", BIM11),
     (
         "FIRMAR",
         "PENDIENTE_VB_UNIDAD",
         "PENDIENTE_CONFORMIDAD",
         "cmdte.bim11",
         "COMANDANTE_UNIDAD",
-        "BIM-11",
+        BIM11,
     ),
     (
         "FIRMAR",
         "PENDIENTE_CONFORMIDAD",
-        "PENDIENTE_APROBACION",
+        "PENDIENTE_AUTORIZACION_COLOGE",
         "jlog.1de",
         "JEFE_LOGISTICA_GU",
         "1DE",
     ),
-    ("FIRMAR", "PENDIENTE_APROBACION", "APROBADA", "jalm.sinte", "JEFE_ALMACEN", "SINTE"),
-    ("DESPACHAR", "APROBADA", "EN_TRANSITO", "almacenero.sinte", "ALMACENERO", "SINTE"),
-    ("FIRMAR_ACTA", "EN_TRANSITO", "CONFIRMADA", "oficial.bim11", "OFICIAL_LOGISTICA", "BIM-11"),
+    (
+        "FIRMAR",
+        "PENDIENTE_AUTORIZACION_COLOGE",
+        "PENDIENTE_APROBACION",
+        "jlog.cologe",
+        "JEFE_LOGISTICA_COLOGE",
+        "COLOGE",
+    ),
+    ("FIRMAR", "PENDIENTE_APROBACION", "APROBADA", "jalm.smge", "JEFE_ALMACEN", "SMGE"),
+    ("DESPACHAR", "APROBADA", "EN_TRANSITO", "almacenero.smge", "ALMACENERO", "SMGE"),
+    ("FIRMAR_ACTA", "EN_TRANSITO", "CONFIRMADA", "oficial.bim11", "OFICIAL_LOGISTICA", BIM11),
 ]
 
 
@@ -78,8 +97,11 @@ def _cadena_integra(motor) -> tuple[int, list[int]]:
 
 
 def test_trazabilidad_del_flujo_completo(cliente, login, motor):
-    rid = crear_en_transito(cliente, login)
-    assert firmar_acta(cliente, login, rid, {"INT-001": 10, "INT-002": 5}).status_code == 201
+    rid = crear_enviada(cliente, login, MATERIAL_GUERRA)
+    firmar_hasta(cliente, login, rid, FIRMANTES_MG)
+    despacho = despachar(cliente, login, rid, {"MG-001": 2}, "almacenero.smge")
+    assert despacho.status_code == 201, despacho.text
+    assert firmar_acta(cliente, login, rid, {"MG-001": 2}).status_code == 201
 
     # 1. La línea de tiempo por API, en orden.
     respuesta = cliente.get(f"{URL}/{rid}/historial", headers=login("oficial.bim11"))
@@ -114,7 +136,7 @@ def test_trazabilidad_del_flujo_completo(cliente, login, motor):
 
     # 3. La cadena de auditoría está íntegra.
     registros, rotos = _cadena_integra(motor)
-    assert registros >= 7  # CREAR + los 6 pasos
+    assert registros >= 8  # CREAR, ENVIAR y los 6 pasos
     assert rotos == []
 
     # 4. No hay endpoints para editar o borrar el historial.
@@ -135,7 +157,7 @@ def test_trazabilidad_del_flujo_completo(cliente, login, motor):
     EVIDENCIA.write_text(
         json.dumps(
             {
-                "escenario": "EQ-08 trazabilidad del flujo completo (incremento 001)",
+                "escenario": "EQ-08 trazabilidad del flujo de material de guerra (incremento 005)",
                 "generado_en": datetime.now(UTC).isoformat(timespec="seconds"),
                 "pasos": [
                     {

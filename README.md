@@ -138,7 +138,7 @@ su especificación aprobada. Se usa [Spec Kit](https://github.com/github/spec-ki
 y cada incremento sigue el flujo `/speckit-specify` → `/speckit-clarify` → `/speckit-plan` →
 `/speckit-tasks` → `/speckit-analyze` → `/speckit-implement`.
 
-- **Constitución:** [`.specify/memory/constitution.md`](.specify/memory/constitution.md) (v1.4.0).
+- **Constitución:** [`.specify/memory/constitution.md`](.specify/memory/constitution.md) (v1.6.0).
   Fija los principios no negociables (fidelidad a `docs/`, pruebas, seguridad) y registra cada
   desviación aprobada de `docs/` con su motivo.
 - Cada incremento tiene su `spec.md` (historias trazadas a HU y RF, criterios de aceptación),
@@ -151,6 +151,7 @@ y cada incremento sigue el flujo `/speckit-specify` → `/speckit-clarify` → `
 | **002** Documento firmado y PDF verificable | Documento oficial con sus sellos; revisión obligatoria antes de firmar; PDF firmado con código de verificación; PDF del acta; verificación de un PDF subido (AUTENTICO o ALTERADO) | [spec](specs/002-documento-firmado/spec.md) · [plan](specs/002-documento-firmado/plan.md) · [tareas](specs/002-documento-firmado/tasks.md) · [OpenAPI](specs/002-documento-firmado/contracts/openapi.yaml) |
 | **003** Calidad final para el despliegue | E2E con Playwright en el CI; caché compartida en Redis; índices de la bandeja y estrategia de crecimiento de la base; cabeceras para CDN; HTTPS (cierra DT-02); EQ-05 con Lighthouse; CD por SSH | [spec](specs/003-calidad-final/spec.md) · [plan](specs/003-calidad-final/plan.md) · [tareas](specs/003-calidad-final/tasks.md) · [contratos](specs/003-calidad-final/contracts/) · [estrategia de la BD](tecnologia/backend/estrategia-crecimiento-bd.md) |
 | **004** Despliegue en producción | EC2 con Docker Compose detrás de Cloudflare (Full strict); CD por SSH con vuelta atrás; Uptime Kuma y EQ-06; EQ-04, EQ-09 y estrés de 2 000 VU contra producción | [spec](specs/004-despliegue/spec.md) · [plan](specs/004-despliegue/plan.md) · [tareas](specs/004-despliegue/tasks.md) · [contratos](specs/004-despliegue/contracts/) |
+| **005** COLOGE y aprobación automática | Autorización del COLOGE para material de guerra o monto alto (HU04); aprobación automática de intendencia de bajo riesgo (HU06); reglas y umbrales en la configuración (ADR-008) | [spec](specs/005-cologe-aprobacion/spec.md) · [plan](specs/005-cologe-aprobacion/plan.md) · [tareas](specs/005-cologe-aprobacion/tasks.md) · [contrato](specs/005-cologe-aprobacion/contracts/api.md) |
 
 ## Evidencias de calidad
 
@@ -160,16 +161,16 @@ El detalle, con el resultado y si cumple, está en [`evidencias/README.md`](evid
 
 | Escenario | Resultado | Estado |
 |---|---|---|
-| EQ-01 Seguridad | 536 de 536 intentos no autorizados rechazados | ✅ |
+| EQ-01 Seguridad | 590 de 590 casos de control de acceso correctos (005) | ✅ |
 | EQ-02 Integridad | 11 de 11 alteraciones detectadas; PDF auténtico → AUTENTICO, con un byte cambiado → ALTERADO | ✅ |
 | EQ-03 Consistencia del inventario | Despachos simultáneos sin diferencias de stock | ✅ |
 | EQ-04 Rendimiento (k6) | Producción, 20 usuarios: p95 de 369 ms y 0,02 % de errores. 003 en local: 40,4 ms con Redis, 33,0 ms con caché en memoria y 687 ms sin caché (objetivo < 2 s) | ✅ |
 | EQ-05 Usabilidad (Lighthouse, modo celular) | Inicio de sesión, registro y bandeja: 100 en accesibilidad y 100 en buenas prácticas por HTTPS; formulario de 3 campos (máximo 5) | ✅ |
 | EQ-06 Disponibilidad (producción, Uptime Kuma) | 3 de 3 caídas de la API recuperadas solas en 3,4 a 4,6 s (objetivo < 1 min); el sitio público no dejó de responder | ✅ |
-| EQ-07 Mantenibilidad | pytest (97 % de cobertura), Jest 253 pruebas en el frontend (100 % de líneas), Jest + Supertest 27 pruebas de reglas de negocio por la API, Ruff y ESLint sin errores | ✅ |
-| EQ-08 Trazabilidad | 6 de 6 pasos con usuario, rol, órgano y fecha | ✅ |
+| EQ-07 Mantenibilidad | pytest (98 % de cobertura), Jest 254 pruebas en el frontend (100 % de líneas), Jest + Supertest 30 pruebas de reglas de negocio por la API, Ruff y ESLint sin errores | ✅ |
+| EQ-08 Trazabilidad | Flujo de material de guerra con el COLOGE (005): 100 % de los pasos con usuario, rol, órgano y fecha | ✅ |
 | EQ-09 Escalabilidad (k6, 2 instancias) | Producción, 40 usuarios: p95 de 194 ms con 2 instancias y 213 ms con 1, 0 % de errores. 003 en local: 55,9 ms con Redis compartido | ✅ |
-| E2E en el navegador (Playwright) | 9 de 9: flujo completo, aislamiento entre Divisiones, bloqueo del COLOGE y cabeceras de caché, por HTTP y por HTTPS | ✅ |
+| E2E en el navegador (Playwright) | 10 de 10 (005): flujo completo, autorización del COLOGE, aprobación automática, aislamiento entre Divisiones y cabeceras de caché | ✅ |
 | Estrés hasta 2 000 VU (k6, producción) | Corrida completa con 2 000 VU. p95 de 204 ms (50 VU), 962 ms (200), 4,0 s (500), 10,7 s (1 000) y 15,4 s (2 000). Punto de quiebre entre 200 y 500 VU (~150 peticiones/s, CPU). Errores solo con 2 000 VU (10,95 %, límite de descriptores de archivo) | ✅ [detalle](evidencias/ESTRES/produccion/README.md) |
 
 ### Cómo correr las pruebas
@@ -224,8 +225,10 @@ verde.
 
 Con la base limpia y desde http://localhost:8080:
 
-1. `oficial.bim11` registra una solicitud de intendencia y la envía.
-2. `oficial.bim11` registra una de material de guerra: queda bloqueada porque requiere al COLOGE (RN03).
+1. `oficial.bim11` registra una solicitud de intendencia de más de S/ 500 y la envía.
+2. `oficial.bim11` envía otra de material de guerra: tras la conformidad la firma `jlog.cologe` y
+   luego `jalm.smge` (RN03). Una de intendencia de hasta S/ 500 queda aprobada automáticamente con
+   la conformidad, y la línea de tiempo explica la regla (RN04).
 3. `cmdte.bim11` revisa el documento oficial y firma el visto bueno.
 4. `jlog.2de` intenta abrirla: no la ve (aislamiento por órgano).
 5. `jlog.1de` firma la conformidad y `jalm.sinte` la aprobación del almacén.
@@ -243,7 +246,8 @@ Con la base limpia y desde http://localhost:8080:
   cabeceras para CDN, HTTPS (cierra DT-02), EQ-05 con Lighthouse y CD por SSH.
 - [x] Incremento 004: despliegue en producción en https://sga.bluescreen404.me con CD por SSH,
   Uptime Kuma (EQ-06) y pruebas de carga contra producción.
-- [ ] Nivel del COLOGE y aprobación automática.
+- [x] Incremento 005: autorización del COLOGE y aprobación automática, con las reglas en la
+  configuración.
 
 ## Estructura del repositorio
 

@@ -20,6 +20,11 @@ def cuerpo(*lineas: tuple[str, int]) -> dict:
     return {"items": [{"item_id": item(c), "cantidad": n} for c, n in lineas]}
 
 
+# Material de guerra: además firma el COLOGE, y el almacén es el de Material de Guerra (RN03).
+FIRMANTES_MG = ("cmdte.bim11", "jlog.1de", "jlog.cologe", "jalm.smge")
+MATERIAL_GUERRA = cuerpo(("MG-001", 2))
+
+# S/ 1 255.00: caso normal, con la aprobación del jefe de almacén.
 INTENDENCIA = cuerpo(("INT-001", 10), ("INT-002", 5))
 
 
@@ -48,10 +53,21 @@ def avanzar(cliente, login, rid: str, niveles: int) -> None:
         assert respuesta.status_code == 201, respuesta.text
 
 
+def firmar_hasta(cliente, login, rid: str, usuarios: tuple[str, ...]) -> None:
+    for usuario in usuarios:
+        respuesta = firmar(cliente, login, rid, usuario)
+        assert respuesta.status_code == 201, (usuario, respuesta.text)
+
+
 def crear_aprobada(cliente, login, datos: dict = INTENDENCIA) -> str:
-    """Solicitud de BIM-11 con los tres niveles del conducto regular aprobados (APROBADA)."""
+    """Solicitud de BIM-11 de intendencia en APROBADA.
+
+    Con monto bajo queda APROBADA con la conformidad (RN04) y el jefe de almacén no firma.
+    """
     rid = crear_enviada(cliente, login, datos)
-    avanzar(cliente, login, rid, 3)
+    avanzar(cliente, login, rid, 2)
+    if cliente.get(f"{URL}/{rid}", headers=login("auditor")).json()["estado"] != "APROBADA":
+        firmar_hasta(cliente, login, rid, FIRMANTES_BIM11[2:])
     return rid
 
 

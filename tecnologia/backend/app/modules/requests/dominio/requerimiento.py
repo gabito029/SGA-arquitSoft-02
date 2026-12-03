@@ -19,11 +19,15 @@ from app.modules.requests.dominio.errores import (
     ItemsInvalidos,
     MotivoObligatorio,
     NivelYaFirmado,
-    RequiereCologe,
     TransicionNoPermitida,
 )
 from app.modules.requests.dominio.estado import ESTADOS_FINALES, EstadoRequerimiento
-from app.modules.requests.dominio.firma_nivel import CONDUCTO_REGULAR, nivel_de
+from app.modules.requests.dominio.firma_nivel import (
+    CONDUCTO_REGULAR,
+    TRAS_CONFORMIDAD,
+    nivel_de,
+)
+from app.modules.rules.dominio.regla_aprobacion import CaminoAprobacion
 from app.modules.signing.dominio.tipos import NivelFirma
 
 # --- Datos de entrada de las transiciones ---
@@ -106,13 +110,15 @@ class _Estado:
     def editar(self, req: "Requerimiento", lineas: list[LineaSolicitud]) -> None:
         raise self._no_permitida("editar")
 
-    def enviar(self, req: "Requerimiento", monto_total: Decimal, requiere_cologe: bool) -> None:
+    def enviar(self, req: "Requerimiento", monto_total: Decimal) -> None:
         raise self._no_permitida("enviar")
 
     def anular(self, req: "Requerimiento", motivo: str) -> None:
         raise self._no_permitida("anular")
 
-    def firmar(self, req: "Requerimiento", nivel: NivelFirma) -> None:
+    def firmar(
+        self, req: "Requerimiento", nivel: NivelFirma, camino: CaminoAprobacion | None
+    ) -> None:
         raise self._no_permitida("firmar")
 
     def rechazar(self, req: "Requerimiento", nivel: NivelFirma, motivo: str) -> None:
@@ -132,10 +138,7 @@ class _Borrador(_Estado):
         req.items = _validar_lineas(lineas, req.categoria)
         req._avanzar(EstadoRequerimiento.BORRADOR)
 
-    def enviar(self, req: "Requerimiento", monto_total: Decimal, requiere_cologe: bool) -> None:
-        if requiere_cologe:
-            # FR-012: el envío se bloquea y la solicitud sigue en BORRADOR, sin cambios.
-            raise RequiereCologe()
+    def enviar(self, req: "Requerimiento", monto_total: Decimal) -> None:
         req.monto_total = monto_total
         req._avanzar(EstadoRequerimiento.PENDIENTE_VB_UNIDAD)
 
@@ -158,10 +161,21 @@ class _PendienteFirma(_Estado):
                 f"no la de {nivel.value}."
             )
 
-    def firmar(self, req: "Requerimiento", nivel: NivelFirma) -> None:
+    def _destino(self, camino: CaminoAprobacion | None) -> EstadoRequerimiento:
+        if self.siguiente is not None:
+            return self.siguiente
+        if camino is None:
+            # Error de programación: sin la decisión de las reglas se omitiría un nivel (RN02).
+            raise ValueError("La conformidad necesita el camino que deciden las reglas.")
+        return TRAS_CONFORMIDAD[camino]
+
+    def firmar(
+        self, req: "Requerimiento", nivel: NivelFirma, camino: CaminoAprobacion | None
+    ) -> None:
         self._validar_nivel(nivel)
+        destino = self._destino(camino)
         req.niveles_firmados.add(nivel)
-        req._avanzar(self.siguiente)
+        req._avanzar(destino)
 
     def rechazar(self, req: "Requerimiento", nivel: NivelFirma, motivo: str) -> None:
         self._validar_nivel(nivel)
@@ -218,10 +232,6 @@ _ESTADOS: dict[EstadoRequerimiento, _Estado] = {
     EstadoRequerimiento.APROBADA: _Aprobada(),
     EstadoRequerimiento.EN_TRANSITO: _EnTransito(),
     **{estado: _Final(estado) for estado in ESTADOS_FINALES},
-    # No se alcanza en 001; cualquier acción sobre él se rechaza.
-    EstadoRequerimiento.PENDIENTE_AUTORIZACION_COLOGE: _Final(
-        EstadoRequerimiento.PENDIENTE_AUTORIZACION_COLOGE
-    ),
 }
 
 
@@ -294,15 +304,16 @@ class Requerimiento:
     def editar(self, lineas: list[LineaSolicitud]) -> None:
         self._estado_actual().editar(self, lineas)
 
-    def enviar(self, *, monto_total: Decimal, requiere_cologe: bool) -> None:
-        self._estado_actual().enviar(self, monto_total, requiere_cologe)
+    def enviar(self, *, monto_total: Decimal) -> None:
+        self._estado_actual().enviar(self, monto_total)
 
     def anular(self, motivo: str) -> None:
         self._estado_actual().anular(self, motivo)
 
-    def firmar(self, nivel: NivelFirma) -> None:
+    def firmar(self, nivel: NivelFirma, camino: CaminoAprobacion | None = None) -> None:
+        """Aprueba en ``nivel``. La conformidad exige el ``camino`` que decidieron las reglas."""
         self._verificar_no_firmado(nivel)
-        self._estado_actual().firmar(self, nivel)
+        self._estado_actual().firmar(self, nivel, camino)
 
     def rechazar(self, nivel: NivelFirma, motivo: str) -> None:
         self._verificar_no_firmado(nivel)

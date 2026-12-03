@@ -28,7 +28,10 @@ class Configuracion(BaseSettings):
     firma_clave_privada: str = ""
     firma_clave_id: str = ""
 
+    # Reglas de aprobación (ADR-008): desde este monto interviene el COLOGE (RN03)…
     umbral_monto_alto: Decimal = Field(default=Decimal("50000"), ge=0)
+    # …y hasta este, la intendencia se aprueba automáticamente en el almacén (RN04).
+    umbral_aprobacion_automatica: Decimal = Field(default=Decimal("500"), ge=0)
     catalogo_cache_activa: bool = True
     # Caché del catálogo (DV-11, incremento 003): "memoria" por instancia o "redis" compartida.
     cache_backend: Literal["memoria", "redis"] = "memoria"

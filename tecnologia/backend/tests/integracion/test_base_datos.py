@@ -52,7 +52,7 @@ def test_los_seeds_son_idempotentes(motor):
         resumen = cargar(sesion, CONTRASENA_PRUEBAS)
     assert resumen["usuarios_nuevos"] == 0
     assert contar() == antes
-    assert antes[:5] == (10, 2, 14, 15, 14)
+    assert antes[:5] == (10, 2, 14, 16, 14)
 
 
 def test_el_stock_inicial_cumple_la_invariante_eq03(motor):

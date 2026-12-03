@@ -11,7 +11,8 @@ async function estado(id: string): Promise<string> {
 
 describe('conducto regular', () => {
   test('el orden es comandante → División → almacén, y cada firma avanza un estado', async () => {
-    const id = await registrarYEnviar([['INT-003', 1]]);
+    // S/ 660.00: sobre el umbral de la aprobación automática (RN04), firma el jefe de almacén.
+    const id = await registrarYEnviar([['INT-003', 3]]);
     const pasos: [string, string][] = [
       ['cmdte.bim11', 'PENDIENTE_CONFORMIDAD'],
       ['jlog.1de', 'PENDIENTE_APROBACION'],

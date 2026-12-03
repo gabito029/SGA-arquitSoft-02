@@ -21,11 +21,6 @@ class EstadoCambiado(Conflicto):
     )
 
 
-class RequiereCologe(Conflicto):
-    codigo_por_defecto = "REQUIERE_COLOGE"
-    mensaje_por_defecto = "Requiere autorización del COLOGE (disponible en un próximo incremento)."
-
-
 class MotivoObligatorio(Validacion):
     codigo_por_defecto = "MOTIVO_OBLIGATORIO"
     mensaje_por_defecto = "Debe indicar el motivo."

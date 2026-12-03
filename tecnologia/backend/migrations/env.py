@@ -3,7 +3,7 @@
 from logging.config import fileConfig
 
 from alembic import context
-from sqlalchemy import engine_from_config, pool
+from sqlalchemy import engine_from_config, pool, text
 
 from app.core.config import obtener_configuracion
 from app.modelos import metadata
@@ -17,6 +17,10 @@ if not config.get_main_option("sqlalchemy.url"):
     config.set_main_option("sqlalchemy.url", obtener_configuracion().database_url)
 
 target_metadata = metadata
+
+# Clave fija del bloqueo consultivo: en producción arrancan 2 instancias de la API a la vez y las
+# dos migran; la segunda espera y ya no encuentra nada pendiente (research §3 de 005).
+CLAVE_BLOQUEO_MIGRACIONES = 488_000_003
 
 
 def run_migrations_offline() -> None:
@@ -39,6 +43,9 @@ def run_migrations_online() -> None:
     with conectable.connect() as conexion:
         context.configure(connection=conexion, target_metadata=target_metadata)
         with context.begin_transaction():
+            conexion.execute(
+                text("SELECT pg_advisory_xact_lock(:clave)"), {"clave": CLAVE_BLOQUEO_MIGRACIONES}
+            )
             context.run_migrations()
 
 

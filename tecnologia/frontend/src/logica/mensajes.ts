@@ -3,7 +3,6 @@
 export const MENSAJES_POR_CODIGO: Record<string, string> = {
   TRANSICION_NO_PERMITIDA: 'La solicitud ya no está en un estado que permita esta acción.',
   NIVEL_YA_FIRMADO: 'Este nivel ya firmó la solicitud.',
-  REQUIERE_COLOGE: 'Requiere autorización del COLOGE (disponible en un próximo incremento).',
   STOCK_INSUFICIENTE: 'No hay stock suficiente en el almacén para despachar estas cantidades.',
   ESTADO_CAMBIADO:
     'Otra persona actuó sobre esta solicitud al mismo tiempo. Recargue la página e intente de nuevo.',

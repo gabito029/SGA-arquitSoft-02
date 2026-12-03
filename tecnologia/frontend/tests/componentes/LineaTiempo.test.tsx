@@ -72,6 +72,31 @@ describe('LineaTiempo', () => {
     expect(screen.getByText('Motivo: No corresponde a la dotación')).toBeInTheDocument();
   });
 
+  it('explica la aprobación automática como una regla, sin firma de persona (005, HU06)', () => {
+    const motivo = 'Aprobación automática por la regla de bajo riesgo (RN04, ADR-008)';
+    render(
+      <LineaTiempo
+        entradas={[
+          {
+            accion: 'APROBACION_AUTOMATICA',
+            estado_anterior: 'APROBADA',
+            estado_nuevo: 'APROBADA',
+            usuario: 'Jefe de logística 1.ª DE',
+            rol: 'JEFE_LOGISTICA_GU',
+            organo: { id: 'g1', codigo: '1DE', nombre: '1.ª División de Ejército' },
+            motivo,
+            ocurrido_en: '2026-12-02T11:00:00Z',
+          },
+        ]}
+      />,
+    );
+    expect(screen.getByText('Aprobación automática por regla')).toBeInTheDocument();
+    expect(
+      screen.getByText(/Sin firma de persona\. La activó la conformidad de Jefe de logística 1\.ª DE/),
+    ).toBeInTheDocument();
+    expect(screen.getByText(`Motivo: ${motivo}`)).toBeInTheDocument();
+  });
+
   it('indica cuando no hay movimientos', () => {
     render(<LineaTiempo entradas={[]} />);
     expect(screen.getByText('La solicitud todavía no tiene movimientos.')).toBeInTheDocument();

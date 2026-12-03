@@ -37,7 +37,7 @@ export function fichaSolicitud(pagina: Page) {
 
 /**
  * Registra y envía una solicitud con un ítem desde "Nueva solicitud". Devuelve el id (de la
- * dirección del detalle) y el código. Si el envío queda bloqueado, devuelve id y código nulos.
+ * dirección del detalle) y el código.
  */
 export async function registrarYEnviar(
   pagina: Page,
@@ -60,4 +60,19 @@ export async function registrarYEnviar(
   const titulo = (await fichaSolicitud(pagina).textContent()) ?? '';
   const codigo = titulo.trim().split(/\s+/)[0];
   return { id, codigo };
+}
+
+/** Firma en el diálogo: confirmar está bloqueado hasta marcar "He revisado el documento". */
+export async function firmarConRevision(pagina: Page, estadoSiguiente: string): Promise<void> {
+  await pagina.getByRole('button', { name: 'Firmar', exact: true }).click();
+  const dialogo = pagina.getByRole('alertdialog', { name: /Firmar la solicitud/ });
+  await expect(dialogo).toBeVisible();
+  const confirmar = dialogo.getByRole('button', { name: 'Sí, firmar' });
+  await expect(confirmar).toBeDisabled();
+  // La casilla aparece cuando el documento a revisar ya cargó dentro del diálogo.
+  await expect(dialogo.getByLabel('Documento a revisar')).toBeVisible();
+  await dialogo.getByLabel('He revisado el documento').check();
+  await expect(confirmar).toBeEnabled();
+  await confirmar.click();
+  await expect(fichaSolicitud(pagina)).toContainText(estadoSiguiente);
 }

@@ -6,9 +6,9 @@ from enum import StrEnum
 class NivelFirma(StrEnum):
     VB_UNIDAD = "VB_UNIDAD"
     CONFORMIDAD_GU = "CONFORMIDAD_GU"
+    AUTORIZACION_COLOGE = "AUTORIZACION_COLOGE"
     APROBACION_ALMACEN = "APROBACION_ALMACEN"
     ACTA_RECEPCION = "ACTA_RECEPCION"
-    # AUTORIZACION_COLOGE llega en el incremento 002.
 
 
 class DecisionFirma(StrEnum):

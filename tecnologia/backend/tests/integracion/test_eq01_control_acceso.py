@@ -39,7 +39,15 @@ EVIDENCIA = RAIZ_REPO / "evidencias" / "EQ-01" / "resumen-eq01.json"
 
 # Usuarios de la jurisdicción de la solicitud y de fuera de ella.
 PROPIOS = ["oficial.bim11", "cmdte.bim11", "jlog.1de", "jalm.sinte", "almacenero.sinte", "auditor"]
-AJENOS = ["oficial.bim21", "cmdte.bim12", "cmdte.bim21", "jlog.2de", "jalm.smge", "almacenero.smge"]
+AJENOS = [
+    "oficial.bim21",
+    "cmdte.bim12",
+    "cmdte.bim21",
+    "jlog.2de",
+    "jlog.cologe",  # 005: esta solicitud es de caso normal y nunca llega a su nivel
+    "jalm.smge",
+    "almacenero.smge",
+]
 USUARIOS = PROPIOS + AJENOS
 
 # Estado inicial → cuántos niveles del conducto regular se aprueban para llegar a él

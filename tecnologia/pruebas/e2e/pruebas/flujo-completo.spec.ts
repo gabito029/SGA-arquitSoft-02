@@ -3,7 +3,13 @@
 // acta con diferencia → PDF auténtico y alterado. Usa solo las pantallas de la aplicación.
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
-import { cerrar, fichaSolicitud, iniciarSesion, registrarYEnviar } from '../apoyo/sesion';
+import {
+  cerrar,
+  fichaSolicitud,
+  firmarConRevision,
+  iniciarSesion,
+  registrarYEnviar,
+} from '../apoyo/sesion';
 
 test.describe.configure({ mode: 'serial' });
 
@@ -15,24 +21,10 @@ async function abrirSolicitud(pagina: Page) {
   await expect(fichaSolicitud(pagina)).toContainText(solicitud.codigo);
 }
 
-/** Firma en el diálogo: confirmar está bloqueado hasta marcar "He revisado el documento". */
-async function firmarConRevision(pagina: Page, estadoSiguiente: string) {
-  await pagina.getByRole('button', { name: 'Firmar', exact: true }).click();
-  const dialogo = pagina.getByRole('alertdialog', { name: /Firmar la solicitud/ });
-  await expect(dialogo).toBeVisible();
-  const confirmar = dialogo.getByRole('button', { name: 'Sí, firmar' });
-  await expect(confirmar).toBeDisabled();
-  // La casilla aparece cuando el documento a revisar ya cargó dentro del diálogo.
-  await expect(dialogo.getByLabel('Documento a revisar')).toBeVisible();
-  await dialogo.getByLabel('He revisado el documento').check();
-  await expect(confirmar).toBeEnabled();
-  await confirmar.click();
-  await expect(fichaSolicitud(pagina)).toContainText(estadoSiguiente);
-}
-
 test('el oficial de BIM-11 registra y envía una solicitud de intendencia', async ({ browser }) => {
   const oficial = await iniciarSesion(browser, 'oficial.bim11');
-  solicitud = await registrarYEnviar(oficial, 'Intendencia', 'INT-001', 2);
+  // S/ 532.50: sobre el umbral de la aprobación automática (RN04), firma el jefe de almacén.
+  solicitud = await registrarYEnviar(oficial, 'Intendencia', 'INT-001', 15);
   await expect(fichaSolicitud(oficial)).toContainText('En visto bueno de la unidad');
   await cerrar(oficial);
 });
@@ -61,7 +53,7 @@ test('comandante, División y jefe de almacén firman tras revisar el documento'
 test('el almacenero despacha lo aprobado', async ({ browser }) => {
   const almacenero = await iniciarSesion(browser, 'almacenero.sinte');
   await abrirSolicitud(almacenero);
-  await almacenero.getByLabel(/^INT-001 — .*solicitado/).fill('2');
+  await almacenero.getByLabel(/^INT-001 — .*solicitado/).fill('15');
   await almacenero.getByRole('button', { name: 'Confirmar despacho' }).click();
   await almacenero
     .getByRole('alertdialog', { name: /Despachar estas cantidades/ })
@@ -74,7 +66,7 @@ test('el almacenero despacha lo aprobado', async ({ browser }) => {
 test('el oficial firma el acta con una diferencia y descarga el PDF', async ({ browser }) => {
   const oficial = await iniciarSesion(browser, 'oficial.bim11');
   await abrirSolicitud(oficial);
-  await oficial.getByLabel(/^INT-001 — recibido/).fill('1');
+  await oficial.getByLabel(/^INT-001 — recibido/).fill('14');
   await oficial.getByLabel('INT-001 — observación').fill('Llegó una ración dañada (prueba E2E)');
   await expect(oficial.getByText('1 ítem(s) con diferencias.')).toBeVisible();
   await oficial.getByRole('button', { name: 'Firmar acta', exact: true }).click();
@@ -83,7 +75,7 @@ test('el oficial firma el acta con una diferencia y descarga el PDF', async ({ b
     .getByRole('button', { name: 'Sí, firmar el acta' })
     .click();
   await expect(fichaSolicitud(oficial)).toContainText('Recibida');
-  await expect(oficial.getByText(/Recibido: 1/)).toBeVisible();
+  await expect(oficial.getByText(/Recibido: 14/)).toBeVisible();
   await expect(oficial.getByText(/Observación: Llegó una ración dañada/)).toBeVisible();
 
   await oficial.getByRole('button', { name: 'Ver documento del acta' }).click();

@@ -15,7 +15,6 @@ from app.modules.requests.dominio.errores import (
     ItemsInvalidos,
     MotivoObligatorio,
     NivelYaFirmado,
-    RequiereCologe,
     TransicionNoPermitida,
 )
 from app.modules.requests.dominio.estado import ESTADOS_FINALES
@@ -25,6 +24,7 @@ from app.modules.requests.dominio.requerimiento import (
     Recepcion,
     Requerimiento,
 )
+from app.modules.rules.dominio.regla_aprobacion import CaminoAprobacion as C
 from app.modules.signing.dominio.tipos import NivelFirma as N
 
 ITEM_A = uuid.uuid4()
@@ -51,7 +51,7 @@ def nuevo(*pares: tuple[uuid.UUID, int]) -> Requerimiento:
 
 def enviado() -> Requerimiento:
     req = nuevo()
-    req.enviar(monto_total=Decimal("100.00"), requiere_cologe=False)
+    req.enviar(monto_total=Decimal("100.00"))
     return req
 
 
@@ -63,6 +63,7 @@ def en_estado(estado: E) -> Requerimiento:
         E.PENDIENTE_VB_UNIDAD: ["enviar"],
         E.PENDIENTE_CONFORMIDAD: ["enviar", N.VB_UNIDAD],
         E.PENDIENTE_APROBACION: ["enviar", N.VB_UNIDAD, N.CONFORMIDAD_GU],
+        E.PENDIENTE_AUTORIZACION_COLOGE: ["enviar", N.VB_UNIDAD, "al_cologe"],
         E.APROBADA: ["enviar", N.VB_UNIDAD, N.CONFORMIDAD_GU, N.APROBACION_ALMACEN],
         E.EN_TRANSITO: ["enviar", N.VB_UNIDAD, N.CONFORMIDAD_GU, N.APROBACION_ALMACEN, "despachar"],
         E.CONFIRMADA: [
@@ -78,7 +79,7 @@ def en_estado(estado: E) -> Requerimiento:
     }[estado]
     for paso in pasos:
         if paso == "enviar":
-            req.enviar(monto_total=Decimal("100.00"), requiere_cologe=False)
+            req.enviar(monto_total=Decimal("100.00"))
         elif paso == "despachar":
             req.despachar({ITEM_A: 5, ITEM_B: 3})
         elif paso == "acta":
@@ -87,8 +88,10 @@ def en_estado(estado: E) -> Requerimiento:
             req.rechazar(N.VB_UNIDAD, "No corresponde")
         elif paso == "anular":
             req.anular("Error de registro")
+        elif paso == "al_cologe":
+            req.firmar(N.CONFORMIDAD_GU, C.COLOGE)
         else:
-            req.firmar(paso)
+            req.firmar(paso, C.ALMACEN if paso == N.CONFORMIDAD_GU else None)
     assert req.estado == estado
     return req
 
@@ -154,22 +157,11 @@ def test_editar_valida_igual_que_crear():
 
 def test_enviar_pasa_a_pendiente_vb_y_fija_monto():
     req = nuevo()
-    req.enviar(monto_total=Decimal("250.50"), requiere_cologe=False)
+    req.enviar(monto_total=Decimal("250.50"))
     assert req.estado == E.PENDIENTE_VB_UNIDAD
     assert req.monto_total == Decimal("250.50")
     assert req.version == 2
     assert req.nivel_pendiente == N.VB_UNIDAD
-
-
-def test_enviar_que_requiere_cologe_queda_bloqueado_sin_cambios():
-    req = nuevo()
-    with pytest.raises(RequiereCologe) as error:
-        req.enviar(monto_total=Decimal("90000"), requiere_cologe=True)
-    assert error.value.codigo == "REQUIERE_COLOGE"
-    assert "COLOGE" in error.value.mensaje
-    assert req.estado == E.BORRADOR
-    assert req.version == 1
-    assert req.monto_total is None
 
 
 # --- Conducto regular ---
@@ -179,7 +171,7 @@ def test_flujo_completo_por_el_conducto_regular():
     req = enviado()
     req.firmar(N.VB_UNIDAD)
     assert req.estado == E.PENDIENTE_CONFORMIDAD
-    req.firmar(N.CONFORMIDAD_GU)
+    req.firmar(N.CONFORMIDAD_GU, C.ALMACEN)
     assert req.estado == E.PENDIENTE_APROBACION
     req.firmar(N.APROBACION_ALMACEN)
     assert req.estado == E.APROBADA
@@ -212,6 +204,7 @@ def test_acta_sin_diferencias():
     [
         (E.PENDIENTE_VB_UNIDAD, N.VB_UNIDAD),
         (E.PENDIENTE_CONFORMIDAD, N.CONFORMIDAD_GU),
+        (E.PENDIENTE_AUTORIZACION_COLOGE, N.AUTORIZACION_COLOGE),
         (E.PENDIENTE_APROBACION, N.APROBACION_ALMACEN),
     ],
 )
@@ -274,11 +267,7 @@ def test_anular_sin_motivo_falla():
 
 @pytest.mark.parametrize("estado", [e for e in E if e not in (E.BORRADOR,)])
 def test_solo_se_anula_desde_borrador(estado):
-    if estado == E.PENDIENTE_AUTORIZACION_COLOGE:
-        req = nuevo()
-        req.estado = estado
-    else:
-        req = en_estado(estado)
+    req = en_estado(estado)
     with pytest.raises(TransicionNoPermitida):
         req.anular("Motivo válido")
 
@@ -330,10 +319,11 @@ def test_acta_con_datos_invalidos(recepcion, error):
 
 ACCIONES = {
     "editar": lambda r: r.editar(lineas((ITEM_A, 1))),
-    "enviar": lambda r: r.enviar(monto_total=Decimal("1"), requiere_cologe=False),
+    "enviar": lambda r: r.enviar(monto_total=Decimal("1")),
     "anular": lambda r: r.anular("Motivo"),
     "firmar_vb": lambda r: r.firmar(N.VB_UNIDAD),
-    "firmar_conformidad": lambda r: r.firmar(N.CONFORMIDAD_GU),
+    "firmar_conformidad": lambda r: r.firmar(N.CONFORMIDAD_GU, C.ALMACEN),
+    "firmar_cologe": lambda r: r.firmar(N.AUTORIZACION_COLOGE),
     "firmar_aprobacion": lambda r: r.firmar(N.APROBACION_ALMACEN),
     "rechazar_vb": lambda r: r.rechazar(N.VB_UNIDAD, "Motivo"),
     "despachar": lambda r: r.despachar({ITEM_A: 5, ITEM_B: 3}),
@@ -345,6 +335,7 @@ PERMITIDAS = {
     E.BORRADOR: {"editar", "enviar", "anular"},
     E.PENDIENTE_VB_UNIDAD: {"firmar_vb", "rechazar_vb"},
     E.PENDIENTE_CONFORMIDAD: {"firmar_conformidad"},
+    E.PENDIENTE_AUTORIZACION_COLOGE: {"firmar_cologe"},
     E.PENDIENTE_APROBACION: {"firmar_aprobacion"},
     E.APROBADA: {"despachar"},
     E.EN_TRANSITO: {"firmar_acta"},
@@ -352,7 +343,7 @@ PERMITIDAS = {
 
 CASOS_NO_PERMITIDOS = [
     (estado, accion)
-    for estado in [e for e in E if e != E.PENDIENTE_AUTORIZACION_COLOGE]
+    for estado in E
     for accion in ACCIONES
     if accion not in PERMITIDAS.get(estado, set())
 ]
@@ -373,9 +364,40 @@ def test_los_estados_finales_no_admiten_ninguna_accion():
         assert PERMITIDAS.get(estado) is None
 
 
-def test_pendiente_cologe_no_admite_acciones_en_001():
-    req = nuevo()
-    req.estado = E.PENDIENTE_AUTORIZACION_COLOGE
-    for accion in ACCIONES.values():
-        with pytest.raises(TransicionNoPermitida):
-            accion(req)
+def test_la_conformidad_exige_el_camino_de_las_reglas():
+    req = en_estado(E.PENDIENTE_CONFORMIDAD)
+    with pytest.raises(ValueError):
+        req.firmar(N.CONFORMIDAD_GU)
+    assert req.estado == E.PENDIENTE_CONFORMIDAD
+    assert N.CONFORMIDAD_GU not in req.niveles_firmados
+
+
+@pytest.mark.parametrize(
+    ("camino", "destino"),
+    [
+        (C.COLOGE, E.PENDIENTE_AUTORIZACION_COLOGE),
+        (C.ALMACEN, E.PENDIENTE_APROBACION),
+        (C.AUTOMATICA, E.APROBADA),
+    ],
+)
+def test_cada_camino_lleva_a_su_estado(camino, destino):
+    req = en_estado(E.PENDIENTE_CONFORMIDAD)
+    req.firmar(N.CONFORMIDAD_GU, camino)
+    assert req.estado == destino
+
+
+def test_el_cologe_autoriza_y_sigue_el_almacen():
+    req = en_estado(E.PENDIENTE_AUTORIZACION_COLOGE)
+    assert req.nivel_pendiente == N.AUTORIZACION_COLOGE
+    with pytest.raises(TransicionNoPermitida):
+        req.firmar(N.APROBACION_ALMACEN)
+    req.firmar(N.AUTORIZACION_COLOGE)
+    assert req.estado == E.PENDIENTE_APROBACION
+    with pytest.raises(NivelYaFirmado):
+        req.firmar(N.AUTORIZACION_COLOGE)
+
+
+def test_la_aprobacion_automatica_no_agrega_la_firma_del_almacen():
+    req = en_estado(E.PENDIENTE_CONFORMIDAD)
+    req.firmar(N.CONFORMIDAD_GU, C.AUTOMATICA)
+    assert req.niveles_firmados == {N.VB_UNIDAD, N.CONFORMIDAD_GU}

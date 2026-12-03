@@ -44,6 +44,7 @@ def actor(rol: Rol, organo: uuid.UUID, almacen: uuid.UUID | None = None) -> Acto
 OFICIAL = actor(Rol.OFICIAL_LOGISTICA, UNIDAD)
 CMDTE = actor(Rol.COMANDANTE_UNIDAD, UNIDAD)
 JLOG = actor(Rol.JEFE_LOGISTICA_GU, GRAN_UNIDAD)
+COLOGE = actor(Rol.JEFE_LOGISTICA_COLOGE, uuid.uuid4())
 JALM = actor(Rol.JEFE_ALMACEN, uuid.uuid4(), ALMACEN)
 ALMACENERO = actor(Rol.ALMACENERO, uuid.uuid4(), ALMACEN)
 AUDITOR = actor(Rol.AUDITOR, uuid.uuid4())
@@ -78,6 +79,12 @@ def test_el_almacen_ve_solo_los_rechazados_en_su_nivel():
     assert not puede_ver(JALM, rechazado, rechazado_desde=E.PENDIENTE_VB_UNIDAD)
 
 
+def test_el_cologe_ve_solo_lo_que_llego_a_su_nivel():
+    for estado in (E.PENDIENTE_AUTORIZACION_COLOGE, E.PENDIENTE_APROBACION, E.RECHAZADA):
+        assert puede_ver(COLOGE, req(estado), paso_por=True)
+        assert not puede_ver(COLOGE, req(estado), paso_por=False)
+
+
 def test_filtro_de_almacen_sin_almacen_no_ve_nada():
     assert filtro_visibilidad(actor(Rol.JEFE_ALMACEN, uuid.uuid4(), None)).ninguno
 
@@ -98,6 +105,9 @@ def test_exigir_visible_lanza_404():
         (CMDTE, E.PENDIENTE_VB_UNIDAD, [Accion.FIRMAR, Accion.RECHAZAR]),
         (CMDTE, E.PENDIENTE_CONFORMIDAD, []),
         (JLOG, E.PENDIENTE_CONFORMIDAD, [Accion.FIRMAR, Accion.RECHAZAR]),
+        (COLOGE, E.PENDIENTE_AUTORIZACION_COLOGE, [Accion.FIRMAR, Accion.RECHAZAR]),
+        (COLOGE, E.PENDIENTE_APROBACION, []),
+        (JALM, E.PENDIENTE_AUTORIZACION_COLOGE, []),
         (JALM, E.PENDIENTE_APROBACION, [Accion.FIRMAR, Accion.RECHAZAR]),
         (ALMACENERO, E.APROBADA, [Accion.DESPACHAR]),
         (JALM, E.APROBADA, []),

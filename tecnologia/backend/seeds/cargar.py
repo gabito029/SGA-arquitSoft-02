@@ -105,6 +105,9 @@ USUARIOS: list[UsuarioSemilla] = [
     UsuarioSemilla("jlog.1de", "Jefe de logística 1.ª DE", Rol.JEFE_LOGISTICA_GU, "1DE"),
     UsuarioSemilla("jlog.2de", "Jefe de logística 2.ª DE", Rol.JEFE_LOGISTICA_GU, "2DE"),
     UsuarioSemilla(
+        "jlog.cologe", "Jefe de logística del COLOGE", Rol.JEFE_LOGISTICA_COLOGE, "COLOGE"
+    ),
+    UsuarioSemilla(
         "jalm.sinte", "Jefe del almacén de Intendencia", Rol.JEFE_ALMACEN, "SINTE", "SINTE"
     ),
     UsuarioSemilla(

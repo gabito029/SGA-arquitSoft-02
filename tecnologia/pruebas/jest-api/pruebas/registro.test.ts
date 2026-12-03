@@ -1,5 +1,5 @@
-// Registro y envío de una solicitud (HU02, RF02) y la regla RN03 del COLOGE.
-import { API, cabeceras, cuerpo, enviar, http, itemId, registrar } from '../apoyo/api';
+// Registro y envío de una solicitud (HU02, RF02).
+import { API, cabeceras, cuerpo, enviar, http, itemId } from '../apoyo/api';
 
 const URL = `${API}/requerimientos`;
 
@@ -46,17 +46,5 @@ describe('registro y envío', () => {
   test('403: un rol que no es el oficial de logística no registra', async () => {
     const respuesta = await http().post(URL).set(await cabeceras('cmdte.bim11')).send(await cuerpo(['INT-001', 1]));
     expect(respuesta.status).toBe(403);
-  });
-});
-
-describe('regla RN03: autorización del COLOGE', () => {
-  test('409 REQUIERE_COLOGE al enviar material de guerra; la solicitud sigue en BORRADOR', async () => {
-    const id = await registrar([['MG-001', 1]]);
-    const respuesta = await enviar(id);
-    expect(respuesta.status).toBe(409);
-    expect(respuesta.body.codigo).toBe('REQUIERE_COLOGE');
-
-    const detalle = await http().get(`${URL}/${id}`).set(await cabeceras('oficial.bim11'));
-    expect(detalle.body.estado).toBe('BORRADOR');
   });
 });
