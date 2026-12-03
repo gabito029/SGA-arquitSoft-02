@@ -45,10 +45,11 @@ estrés, y `abortOnFail` está desactivado para medir todos los escalones.
   usuarios se convierte en cola: el p95 pasa de 4 s a 15 s.
 
 **Causa del límite de latencia: la CPU del servidor.** Los datos salen de `docker stats` cada 10 s.
-- La carga media pasa de 0,5 (50 VU) a 6 u 8 desde 500 VU, y llega a 10,6 con 2 000. El servidor
+- La carga media pasa de 0,5 (50 VU) a 6 u 8 desde 500 VU, y llega a 10,8 con 2 000. El servidor
   tiene 2 vCPU.
 - Cada instancia de la API (1 proceso uvicorn) está entre el 60 % y el 100 % de un núcleo.
-- PostgreSQL se queda entre el 20 % y el 35 %, y la memoria total nunca pasa de 1,3 GB de 3,8 GB.
+- PostgreSQL no pasa del 42 % de un núcleo. La memoria de los 6 contenedores suma como máximo 642 MiB
+  (98 muestras), y el kernel no registró ningún proceso terminado por falta de memoria.
 
 **Errores: solo con 2 000 VU** (10,95 % en ese escalón; 0 % en todos los anteriores). Los registros
 de Nginx muestran 3 861 respuestas 500 y 402 respuestas 502:
@@ -59,6 +60,9 @@ de Nginx muestran 3 861 respuestas 500 y 402 respuestas 502:
   con `ulimit -n` 1024 y registró `Too many open files` al conectar con la base.
 - Ninguna instancia se reinició durante la prueba. Al bajar la carga, `/health` respondió de
   inmediato y los 6 contenedores siguieron en `healthy`. El sistema se degrada, pero no se cae.
+- Entre las 20:29 y las 20:33 UTC, Nginx registró 6 avisos `unknown process ... exited on signal 13`
+  (SIGPIPE). Nginx los llama "unknown" porque no son sus workers. Lo más probable es que sean
+  procesos del healthcheck (`wget`) cortados por la saturación; no se confirmó.
 
 ## Comparación con el entorno local (003)
 

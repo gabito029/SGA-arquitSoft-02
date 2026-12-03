@@ -20,5 +20,8 @@ apta para el plan FREE (research §2).
 
 ## Cierre
 
+**Decisión de la autora (T040, 2026-12-02):** la instancia se mantiene encendida hasta la evaluación
+final (≈ 68 USD/mes, con cargo a los créditos).
+
 Tras la evaluación final, la instancia se detendrá o se eliminará. Para eliminarla, primero hay que
 quitar la protección contra terminación y después liberar la IP elástica.
