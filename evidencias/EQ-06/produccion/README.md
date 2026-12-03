@@ -25,7 +25,7 @@ Datos: [`eq06-proceso.csv`](eq06-proceso.csv). Script:
 
 `docs/` indica forzar la caída con `docker kill`. Se hizo así en el **primer intento** y Docker **no
 reinició** el contenedor: 0 reinicios en 121 s
-([`eq06-intento1-docker-kill.csv`](eq06-intento1-docker-kill.csv)). Desde Docker 20.10, `docker kill`
+([`eq06-intento1-docker-kill.csv`](eq06-intento1-docker-kill.csv)). En la versión probada (29.10.1), `docker kill`
 marca el contenedor como detenido a mano y la política de reinicio no se aplica (igual que
 `docker stop`). Eso no es una caída inesperada, que es el estímulo de EQ-06 ("el contenedor de la
 aplicación se detiene inesperadamente").

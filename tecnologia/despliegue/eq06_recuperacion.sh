@@ -7,7 +7,7 @@
 # Cómo se provoca la caída (EQ06_MODO):
 # - proceso (por defecto): SIGKILL al proceso principal del contenedor desde el host (requiere sudo).
 #   Es una caída inesperada: Docker la ve como un fallo y aplica "restart: always" (ADR-013).
-# - docker-kill: "docker kill", literal a docs/. Desde Docker 20.10, docker kill marca el contenedor
+# - docker-kill: "docker kill", literal a docs/. Docker kill marca el contenedor
 #   como detenido a mano y la política de reinicio NO se aplica (comprobado en producción con Docker
 #   29.10.1: 0 reinicios en 121 s; evidencias/EQ-06/produccion/README.md).
 #
