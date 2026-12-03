@@ -5,6 +5,7 @@ import uuid
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel
 
+from app.core.documentacion import DESPACHO, E401, E403, documentar
 from app.core.seguridad import UsuarioActual, requiere_rol
 from app.core.unidad_trabajo import FabricaUnidadTrabajo, obtener_fabrica_uow
 from app.modules.catalog.dominio.tipos import Categoria
@@ -12,7 +13,7 @@ from app.modules.catalog.infraestructura.dependencias import construir_consulta_
 from app.modules.identity.dominio.rol import Rol
 from app.modules.inventory.infraestructura.dependencias import construir_servicio_despacho
 
-router = APIRouter(prefix="/api/v1/inventario", tags=["Inventario"])
+router = APIRouter(prefix="/api/v1/inventario", tags=[DESPACHO])
 
 TAMANO_MAXIMO_PAGINA = 50
 roles_de_almacen = requiere_rol(Rol.JEFE_ALMACEN, Rol.ALMACENERO)
@@ -42,11 +43,15 @@ class PaginaStockSalida(BaseModel):
 @router.get(
     "/stock",
     response_model=PaginaStockSalida,
-    summary="Stock del almacén del usuario (JEFE_ALMACEN, ALMACENERO)",
-    responses={
-        401: {"description": "Sin sesión o token inválido/expirado"},
-        403: {"description": "El rol del usuario no puede realizar esta acción"},
-    },
+    **documentar(
+        resumen="Ver el stock de mi almacén",
+        descripcion="Lista los materiales del almacén del usuario con la cantidad disponible.",
+        roles=(Rol.JEFE_ALMACEN, Rol.ALMACENERO),
+        alcance="Cada uno ve solo el stock de su almacén.",
+        cuando="en cualquier momento.",
+        errores={401: E401, 403: E403, 422: "la página o el tamaño no son válidos."},
+        trazabilidad="HU05, HU07, RF06.",
+    ),
 )
 def listar_stock(
     page: int = Query(1, ge=1),

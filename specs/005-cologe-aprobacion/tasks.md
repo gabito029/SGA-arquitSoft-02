@@ -51,6 +51,18 @@
 - [X] T022 Actualizar `evidencias/README.md` y guardar los resultados
 - [ ] T023 Merge, despliegue y verificación en producción, solo si todo está en verde antes de las 03:00 de Lima; si no, dejar la rama subida y avisar
 
+### Polish: documentación de la API [DOC]
+
+Observación de la docente: la documentación "debe ser más entendible y cuidado con el acceso de los
+roles". Solo cambia la documentación y las pruebas; la lógica queda igual.
+
+- [X] T024 [DOC] Prueba `tecnologia/backend/tests/unitarias/test_documentacion_api.py`: falla si un endpoint no tiene "Roles permitidos" o si sus roles no son los que exige el código
+- [X] T025 [DOC] Título, versión 1.0.0, portada con la tabla de roles por endpoint y secciones en el orden del flujo, en `tecnologia/backend/app/core/documentacion.py` y `app/main.py`
+- [X] T026 [DOC] Resumen sin códigos internos, roles, estado requerido, errores y trazabilidad en cada endpoint (`app/core/salud.py` y los routers de `app/modules/*/presentacion/`)
+- [X] T027 [DOC] Ejemplos de login, registrar, firmar, despachar, acta y verificación, en `app/modules/requests/presentacion/ejemplos.py` y `app/modules/identity/presentacion/router.py`
+- [X] T028 [DOC] EQ-01 con la autorización del COLOGE y la aprobación automática en `tests/integracion/test_eq01_control_acceso.py`; actualizar `evidencias/`
+- [ ] T029 [DOC] Merge a `main`, despliegue y verificación de `/docs` en producción, solo con el CI en verde antes de las 06:15 de Lima del 2026-12-03
+
 ## Dependencies
 
 Fase 2 → US1 y US2 → US3 → Polish. US1 y US2 comparten `firmar_requerimiento.py` y los caminos de la

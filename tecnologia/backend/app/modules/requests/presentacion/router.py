@@ -8,6 +8,20 @@ import uuid
 
 from fastapi import APIRouter, Depends, Query, Response, status
 
+from app.core.documentacion import (
+    ACTA,
+    DESPACHO,
+    DOCUMENTOS,
+    E401,
+    E403,
+    E404,
+    E422,
+    E422_ID,
+    FIRMAS,
+    SOLICITUDES,
+    TODOS,
+    documentar,
+)
 from app.core.seguridad import UsuarioActual, requiere_rol, usuario_actual
 from app.core.unidad_trabajo import FabricaUnidadTrabajo, obtener_fabrica_uow
 from app.modules.identity.dominio.rol import Rol
@@ -29,6 +43,7 @@ from app.modules.requests.infraestructura.dependencias import (
     construir_registrar,
     construir_verificar,
 )
+from app.modules.requests.presentacion import ejemplos
 from app.modules.requests.presentacion.esquemas import (
     ActaEntrada,
     ActaSalida,
@@ -45,7 +60,7 @@ from app.modules.requests.presentacion.esquemas import (
 )
 from app.modules.signing.dominio.documento import TipoDocumento
 
-router = APIRouter(prefix="/api/v1/requerimientos", tags=["Requerimientos"])
+router = APIRouter(prefix="/api/v1/requerimientos")
 
 solo_oficial = requiere_rol(Rol.OFICIAL_LOGISTICA)
 solo_firmantes = requiere_rol(
@@ -56,16 +71,11 @@ solo_firmantes = requiere_rol(
 )
 solo_almacenero = requiere_rol(Rol.ALMACENERO)
 
-_R401 = {401: {"description": "Sin sesión o token inválido/expirado"}}
-_R403 = {403: {"description": "El rol del usuario no puede realizar esta acción"}}
-_R404 = {404: {"description": "No existe o no pertenece a la jurisdicción del usuario"}}
-_R409 = {
-    409: {
-        "description": "Regla de negocio: TRANSICION_NO_PERMITIDA, NIVEL_YA_FIRMADO o "
-        "ESTADO_CAMBIADO (acción concurrente)"
-    }
-}
-_R422 = {422: {"description": "Datos de entrada inválidos (indica el campo y el motivo)"}}
+# Textos comunes de la documentación.
+_VISIBLES = "Cada usuario ve solo las solicitudes que le corresponden."
+_SU_UNIDAD = "Solo con las solicitudes de su unidad."
+_CONCURRENTE = "si otra persona la cambió en ese momento (`ESTADO_CAMBIADO`)."
+_LECTURA = {401: E401, 404: E404, 422: E422_ID}
 
 
 def _actor(usuario: UsuarioActual) -> Actor:
@@ -80,11 +90,18 @@ def _actor(usuario: UsuarioActual) -> Actor:
 @router.get(
     "",
     response_model=PaginaRequerimientosSalida,
-    summary="Bandeja de requerimientos visibles para el usuario según su rol y órgano "
-    "(FR-002, FR-029)",
-    description="Aplica la visibilidad por rol de data-model.md §7. Los requerimientos en "
-    "BORRADOR solo los ven los oficiales de logística de su unidad.",
-    responses={**_R401, **_R422},
+    tags=[SOLICITUDES],
+    **documentar(
+        resumen="Ver mi bandeja de solicitudes",
+        descripcion="Lista las solicitudes que le corresponden al usuario, con el total por "
+        "estado. Se puede filtrar por estado.",
+        roles=TODOS,
+        alcance="Cada rol ve las suyas (ver la tabla de la portada). Un borrador solo lo ven los "
+        "oficiales de logística de su unidad.",
+        cuando="en cualquier momento.",
+        errores={401: E401, 422: "el estado, la página o el tamaño no son válidos."},
+        trazabilidad="HU01, HU02, RF01, RF08.",
+    ),
 )
 def listar(
     estado: EstadoRequerimiento | None = None,
@@ -104,10 +121,24 @@ def listar(
     "",
     response_model=RequerimientoSalida,
     status_code=status.HTTP_201_CREATED,
-    summary="Registrar un requerimiento en BORRADOR (HU02, RF02)",
-    description="Solo OFICIAL_LOGISTICA. La unidad y el almacén se deducen del usuario y de la "
-    "categoría de los ítems.",
-    responses={**_R401, **_R403, **_R422},
+    tags=[SOLICITUDES],
+    **documentar(
+        resumen="Registrar una solicitud",
+        descripcion="Crea la solicitud en `BORRADOR` con los materiales y sus cantidades. La "
+        "unidad sale del usuario y el almacén, de la categoría de los materiales.",
+        roles=(Rol.OFICIAL_LOGISTICA,),
+        alcance="La solicitud queda a nombre de su unidad.",
+        cuando="en cualquier momento. Todos los materiales deben ser de la misma categoría.",
+        errores={
+            401: E401,
+            403: "su rol no puede registrar, o su usuario no pertenece a una unidad.",
+            422: "no hay materiales, se repiten, no existen, son de categorías distintas o la "
+            "cantidad no es un entero mayor que 0.",
+        },
+        trazabilidad="HU02, RF02.",
+        entradas=ejemplos.REGISTRAR_ENTRADA,
+        salida=(201, ejemplos.REGISTRAR_SALIDA),
+    ),
 )
 def registrar(
     entrada: RequerimientoEntrada,
@@ -124,8 +155,17 @@ def registrar(
 @router.get(
     "/{id}",
     response_model=RequerimientoSalida,
-    summary="Detalle del requerimiento con ítems y acciones disponibles para el usuario",
-    responses={**_R401, **_R404},
+    tags=[SOLICITUDES],
+    **documentar(
+        resumen="Ver una solicitud",
+        descripcion="Muestra los materiales, el estado y, en `acciones_disponibles`, lo que el "
+        "usuario puede hacer ahora con ella.",
+        roles=TODOS,
+        alcance=_VISIBLES,
+        cuando="en cualquier estado que el usuario pueda ver.",
+        errores=_LECTURA,
+        trazabilidad="HU02, RF01, RF08.",
+    ),
 )
 def detalle(
     id: uuid.UUID,
@@ -140,8 +180,24 @@ def detalle(
 @router.put(
     "/{id}",
     response_model=RequerimientoSalida,
-    summary="Editar los ítems de un requerimiento en BORRADOR (FR-008)",
-    responses={**_R401, **_R403, **_R404, **_R409, **_R422},
+    tags=[SOLICITUDES],
+    **documentar(
+        resumen="Cambiar los materiales de un borrador",
+        descripcion="Reemplaza la lista de materiales y cantidades. La categoría no se puede "
+        "cambiar.",
+        roles=(Rol.OFICIAL_LOGISTICA,),
+        alcance=_SU_UNIDAD,
+        cuando="solo si la solicitud está en `BORRADOR`.",
+        errores={
+            401: E401,
+            403: E403,
+            404: E404,
+            409: "la solicitud ya fue enviada o anulada.",
+            422: E422,
+        },
+        trazabilidad="HU02, RF02.",
+        entradas=ejemplos.REGISTRAR_ENTRADA,
+    ),
 )
 def editar(
     id: uuid.UUID,
@@ -159,10 +215,23 @@ def editar(
 @router.post(
     "/{id}/enviar",
     response_model=RequerimientoSalida,
-    summary="Enviar por el conducto regular (BORRADOR → PENDIENTE_VB_UNIDAD)",
-    description="Fija el monto total. Las reglas que deciden si interviene el COLOGE (RN03) o si "
-    "se aprueba automáticamente (RN04) se aplican al dar la conformidad (RF04, ADR-008).",
-    responses={**_R401, **_R403, **_R404, **_R409},
+    tags=[SOLICITUDES],
+    **documentar(
+        resumen="Enviar la solicitud a firma",
+        descripcion="Fija el monto total y la envía al comandante de la unidad. Si interviene el "
+        "COLOGE o si la aprobación es automática se decide después, al dar la conformidad.",
+        roles=(Rol.OFICIAL_LOGISTICA,),
+        alcance=_SU_UNIDAD,
+        cuando="solo si la solicitud está en `BORRADOR`. Pasa a `PENDIENTE_VB_UNIDAD`.",
+        errores={
+            401: E401,
+            403: E403,
+            404: E404,
+            409: "la solicitud ya fue enviada o anulada.",
+            422: E422_ID,
+        },
+        trazabilidad="HU02, RF03.",
+    ),
 )
 def enviar(
     id: uuid.UUID,
@@ -182,9 +251,17 @@ def enviar(
 @router.get(
     "/{id}/firmas",
     response_model=list[FirmaSalida],
-    tags=["Firmas"],
-    summary="Firmas registradas del requerimiento",
-    responses={**_R401, **_R404},
+    tags=[FIRMAS],
+    **documentar(
+        resumen="Ver las firmas de una solicitud",
+        descripcion="Lista quién firmó o rechazó en cada nivel, con su órgano, la fecha y la "
+        "huella digital.",
+        roles=TODOS,
+        alcance=_VISIBLES,
+        cuando="en cualquier estado que el usuario pueda ver. Sin firmas, la lista está vacía.",
+        errores=_LECTURA,
+        trazabilidad="HU02, HU03, RF05, RF08.",
+    ),
 )
 def listar_firmas(
     id: uuid.UUID,
@@ -200,15 +277,37 @@ def listar_firmas(
     "/{id}/firmas",
     response_model=RequerimientoSalida,
     status_code=status.HTTP_201_CREATED,
-    tags=["Firmas"],
-    summary="Firmar (aprobar) o rechazar en el nivel actual del conducto regular "
-    "(HU03, HU04, HU05, HU06, RF03, RF04, RF05)",
-    description="El nivel se deduce del estado actual; el rol y el órgano del usuario deben "
-    "corresponder a ese nivel. Tras la conformidad, las reglas de la configuración llevan al "
-    "COLOGE, al almacén o a la aprobación automática. Rechazar exige motivo. Un nivel que ya firmó "
-    "responde 409 NIVEL_YA_FIRMADO; un estado que no corresponde, 409 TRANSICION_NO_PERMITIDA; y "
-    "una acción concurrente que llegó tarde, 409 ESTADO_CAMBIADO.",
-    responses={**_R401, **_R403, **_R404, **_R409, **_R422},
+    tags=[FIRMAS],
+    **documentar(
+        resumen="Firmar o rechazar en mi nivel",
+        descripcion="Registra la decisión del nivel que tiene la solicitud, con firma digital. "
+        "Después de la conformidad, las reglas de la configuración la llevan al COLOGE, al almacén "
+        "o a la aprobación automática. Rechazar exige un motivo. Siempre hay que confirmar que se "
+        "revisó el documento (`documento_revisado`).",
+        roles=(
+            Rol.COMANDANTE_UNIDAD,
+            Rol.JEFE_LOGISTICA_GU,
+            Rol.JEFE_LOGISTICA_COLOGE,
+            Rol.JEFE_ALMACEN,
+        ),
+        alcance="Cada uno firma solo su nivel y solo las solicitudes que le corresponden.",
+        cuando="según el rol: el comandante, en `PENDIENTE_VB_UNIDAD`; la División/Brigada, en "
+        "`PENDIENTE_CONFORMIDAD`; el COLOGE, en `PENDIENTE_AUTORIZACION_COLOGE`; el jefe de "
+        "almacén, en `PENDIENTE_APROBACION`.",
+        errores={
+            401: E401,
+            403: E403,
+            404: "la solicitud no existe, es de otro órgano o aún no llega a su nivel (se responde "
+            "igual, para no revelar que existe).",
+            409: "el estado no corresponde a su nivel (`TRANSICION_NO_PERMITIDA`), su nivel ya "
+            f"firmó (`NIVEL_YA_FIRMADO`) o {_CONCURRENTE}",
+            422: "falta el motivo del rechazo, no confirmó que revisó el documento u otro dato es "
+            "inválido.",
+        },
+        trazabilidad="HU03, HU04, HU05, HU06, RF03, RF04, RF05.",
+        entradas=ejemplos.FIRMAR_ENTRADA,
+        salida=(201, ejemplos.FIRMAR_SALIDA),
+    ),
 )
 def firmar(
     id: uuid.UUID,
@@ -230,11 +329,28 @@ def firmar(
     "/{id}/despacho",
     response_model=RequerimientoSalida,
     status_code=status.HTTP_201_CREATED,
-    tags=["Inventario"],
-    summary="Despachar un requerimiento APROBADO y descontar el stock (HU07, RF06)",
-    description="Solo ALMACENERO del almacén destino. Cantidad ≤ solicitada y ≤ stock. Una sola "
-    "transacción con bloqueo del stock (ADR-003). Stock insuficiente → 409 STOCK_INSUFICIENTE.",
-    responses={**_R401, **_R403, **_R404, **_R409, **_R422},
+    tags=[DESPACHO],
+    **documentar(
+        resumen="Despachar una solicitud aprobada",
+        descripcion="Registra la cantidad enviada de cada material y la descuenta del stock. Se "
+        "puede enviar menos de lo solicitado, pero no más. O se registra todo o no se registra "
+        "nada.",
+        roles=(Rol.ALMACENERO,),
+        alcance="Solo con las solicitudes de su almacén.",
+        cuando="solo si la solicitud está en `APROBADA`. Pasa a `EN_TRANSITO`.",
+        errores={
+            401: E401,
+            403: E403,
+            404: "la solicitud no existe, es de otro almacén o aún no llega al suyo (se responde "
+            "igual, para no revelar que existe).",
+            409: "la solicitud no está aprobada, el stock no alcanza (`STOCK_INSUFICIENTE`) o "
+            f"{_CONCURRENTE}",
+            422: "faltan materiales, se repiten, se supera lo solicitado o todo va en 0.",
+        },
+        trazabilidad="HU07, RF06.",
+        entradas=ejemplos.DESPACHAR_ENTRADA,
+        salida=(201, ejemplos.DESPACHAR_SALIDA),
+    ),
 )
 def despachar(
     id: uuid.UUID,
@@ -256,12 +372,25 @@ def despachar(
     "/{id}/acta",
     response_model=ActaSalida,
     status_code=status.HTTP_201_CREATED,
-    tags=["Firmas"],
-    summary="Firmar el acta de recepción (HU08, RF07)",
-    description="Solo OFICIAL_LOGISTICA de la unidad solicitante, con el requerimiento "
-    "EN_TRANSITO. Registra lo recibido y las diferencias, firma con Ed25519 y deja el acta "
-    "inmutable; el requerimiento pasa a CONFIRMADA.",
-    responses={**_R401, **_R403, **_R404, **_R409, **_R422},
+    tags=[ACTA],
+    **documentar(
+        resumen="Firmar el acta de recepción",
+        descripcion="Registra lo que llegó de cada material, con sus observaciones, y lo firma "
+        "digitalmente. El acta no se puede modificar después.",
+        roles=(Rol.OFICIAL_LOGISTICA,),
+        alcance=_SU_UNIDAD,
+        cuando="solo si la solicitud está en `EN_TRANSITO`. Pasa a `CONFIRMADA`.",
+        errores={
+            401: E401,
+            403: E403,
+            404: E404,
+            409: f"la solicitud no está en tránsito, el acta ya se firmó o {_CONCURRENTE}",
+            422: "faltan materiales, se repiten o alguna cantidad no es válida.",
+        },
+        trazabilidad="HU08, RF05, RF07.",
+        entradas=ejemplos.ACTA_ENTRADA,
+        salida=(201, ejemplos.ACTA_SALIDA),
+    ),
 )
 def firmar_acta(
     id: uuid.UUID,
@@ -279,9 +408,22 @@ def firmar_acta(
 @router.get(
     "/{id}/acta",
     response_model=ActaSalida,
-    tags=["Firmas"],
-    summary="Consultar el acta de recepción",
-    responses={**_R401, **_R404},
+    tags=[ACTA],
+    **documentar(
+        resumen="Ver el acta de recepción",
+        descripcion="Muestra lo despachado, lo recibido, las diferencias y la firma del acta.",
+        roles=TODOS,
+        alcance=_VISIBLES,
+        cuando="cuando la solicitud está en `CONFIRMADA`, es decir, con el acta firmada.",
+        errores={
+            401: E401,
+            404: "la solicitud no existe, es de otro órgano (se responde igual, para no revelar "
+            "que existe) o todavía no tiene acta.",
+            422: E422_ID,
+        },
+        trazabilidad="HU08, RF07, RF08.",
+        salida=(200, ejemplos.ACTA_SALIDA),
+    ),
 )
 def consultar_acta(
     id: uuid.UUID,
@@ -296,13 +438,19 @@ def consultar_acta(
 @router.get(
     "/{id}/verificacion",
     response_model=VerificacionSalida,
-    tags=["Firmas"],
-    summary="Verificar la integridad de cada firma y del acta (FR-024, FR-025, EQ-02)",
-    description="Reconstruye el contenido canónico de cada firma con los datos actuales y los "
-    "campos fijos de su nivel (research §3; nunca estado ni version) y responde INTEGRA o "
-    "ALTERADA. Desde el incremento 002 el PDF emitido también se verifica con "
-    "POST /api/v1/documentos/verificacion (AUTENTICO o ALTERADO; DT-01 cerrada en v1.3.0).",
-    responses={**_R401, **_R404},
+    tags=[DOCUMENTOS],
+    **documentar(
+        resumen="Comprobar que las firmas siguen íntegras",
+        descripcion="Compara cada firma con los datos actuales de la solicitud. Responde `INTEGRA` "
+        "si nada cambió, o `ALTERADA` si algún dato firmado fue modificado. Para comprobar un "
+        "archivo PDF, use «Comprobar si un PDF es auténtico».",
+        roles=TODOS,
+        alcance=_VISIBLES,
+        cuando="en cualquier estado que el usuario pueda ver.",
+        errores=_LECTURA,
+        trazabilidad="HU12, RF05, EQ-02.",
+        salida=(200, ejemplos.VERIFICACION_SALIDA),
+    ),
 )
 def verificar(
     id: uuid.UUID,
@@ -320,11 +468,17 @@ def verificar(
 @router.get(
     "/{id}/documento",
     response_model=DocumentoSalida,
-    tags=["Documentos"],
-    summary="Documento oficial del requerimiento: encabezado, ítems y sellos (FR-001 a FR-004)",
-    description="Los mismos datos que imprime el PDF. Lleva los sellos del conducto regular; el "
-    "del acta va en /{id}/acta/documento. Lo ajeno responde 404.",
-    responses={**_R401, **_R404},
+    tags=[DOCUMENTOS],
+    **documentar(
+        resumen="Ver el documento oficial de la solicitud",
+        descripcion="Entrega el encabezado, los materiales y los sellos de las firmas: los mismos "
+        "datos que imprime el PDF. Es lo que cada firmante revisa antes de decidir.",
+        roles=TODOS,
+        alcance=_VISIBLES,
+        cuando="en cualquier estado que el usuario pueda ver.",
+        errores=_LECTURA,
+        trazabilidad="HU03, HU04, HU05, RF05.",
+    ),
 )
 def documento(
     id: uuid.UUID,
@@ -336,12 +490,10 @@ def documento(
     return DocumentoSalida.desde_vista(vista)
 
 
-_R409_PDF = {
-    409: {
-        "description": "SIN_FIRMAS (todavía no hay un documento firmado) o "
-        "DOCUMENTO_INCONSISTENTE (el archivo guardado no coincide con su huella; no se entrega)"
-    }
-}
+_E409_PDF = (
+    "la solicitud todavía no tiene firmas (`SIN_FIRMAS`), o el archivo guardado no coincide con su "
+    "huella y no se entrega (`DOCUMENTO_INCONSISTENTE`)."
+)
 _RESPUESTA_PDF = {
     200: {
         "content": {"application/pdf": {}},
@@ -365,12 +517,18 @@ def _respuesta_pdf(pdf) -> Response:
 @router.get(
     "/{id}/documento.pdf",
     response_class=Response,
-    tags=["Documentos"],
-    summary="Descargar el PDF firmado del requerimiento (002, FR-008 a FR-013)",
-    description="Se emite en la primera descarga después de una firma nueva: huella SHA-256 de "
-    "los bytes firmada con Ed25519 y archivo guardado sin cambios (ADR-004, ADR-010). Mientras "
-    "no haya firmas nuevas devuelve el mismo PDF.",
-    responses={**_RESPUESTA_PDF, **_R401, **_R404, **_R409_PDF},
+    tags=[DOCUMENTOS],
+    **documentar(
+        resumen="Descargar el PDF firmado de la solicitud",
+        descripcion="Entrega el PDF con los sellos y su código de verificación. Mientras no haya "
+        "una firma nueva, siempre es el mismo archivo.",
+        roles=TODOS,
+        alcance=_VISIBLES,
+        cuando="cuando la solicitud ya tiene al menos una firma.",
+        errores={**_LECTURA, 409: _E409_PDF},
+        trazabilidad="RF05, EQ-02, ADR-004, ADR-010.",
+        respuestas=_RESPUESTA_PDF,
+    ),
 )
 def documento_pdf(
     id: uuid.UUID,
@@ -385,12 +543,22 @@ def documento_pdf(
 @router.get(
     "/{id}/acta/documento",
     response_model=DocumentoSalida,
-    tags=["Documentos"],
-    summary="Documento del acta de recepción: despachado, recibido y observaciones (002, US4)",
-    description="Mismo contrato Documento con tipo ACTA: cada línea trae lo despachado, lo "
-    "recibido y la observación, más tiene_diferencias y el sello ACTA_RECEPCION. Sin acta o "
-    "ajena responde 404.",
-    responses={**_R401, **_R404},
+    tags=[DOCUMENTOS],
+    **documentar(
+        resumen="Ver el documento del acta",
+        descripcion="Entrega, por cada material, lo despachado, lo recibido y la observación, con "
+        "el sello de quien firmó el acta.",
+        roles=TODOS,
+        alcance=_VISIBLES,
+        cuando="cuando la solicitud está en `CONFIRMADA`, es decir, con el acta firmada.",
+        errores={
+            401: E401,
+            404: "la solicitud no existe, es de otro órgano (se responde igual, para no revelar "
+            "que existe) o todavía no tiene acta.",
+            422: E422_ID,
+        },
+        trazabilidad="HU08, RF05, RF07.",
+    ),
 )
 def documento_acta(
     id: uuid.UUID,
@@ -407,11 +575,25 @@ def documento_acta(
 @router.get(
     "/{id}/acta/documento.pdf",
     response_class=Response,
-    tags=["Documentos"],
-    summary="Descargar el PDF firmado del acta de recepción (002, US4)",
-    description="PDF propio del acta, con su código de verificación distinto del PDF del "
-    "requerimiento. Firmar el acta no cambia el PDF del requerimiento.",
-    responses={**_RESPUESTA_PDF, **_R401, **_R404, **_R409_PDF},
+    tags=[DOCUMENTOS],
+    **documentar(
+        resumen="Descargar el PDF firmado del acta",
+        descripcion="Entrega el PDF del acta, con un código de verificación propio, distinto del "
+        "de la solicitud.",
+        roles=TODOS,
+        alcance=_VISIBLES,
+        cuando="cuando la solicitud está en `CONFIRMADA`, es decir, con el acta firmada.",
+        errores={
+            401: E401,
+            404: "la solicitud no existe, es de otro órgano (se responde igual, para no revelar "
+            "que existe) o todavía no tiene acta.",
+            409: "el archivo guardado no coincide con su huella y no se entrega "
+            "(`DOCUMENTO_INCONSISTENTE`).",
+            422: E422_ID,
+        },
+        trazabilidad="HU08, RF05, RF07.",
+        respuestas=_RESPUESTA_PDF,
+    ),
 )
 def documento_acta_pdf(
     id: uuid.UUID,
@@ -429,11 +611,18 @@ def documento_acta_pdf(
 @router.get(
     "/{id}/historial",
     response_model=list[EntradaHistorialSalida],
-    summary="Línea de tiempo del requerimiento (RF08, FR-028)",
-    description="Entradas en orden cronológico con acción, usuario, rol, órgano, fecha y hora, "
-    "estado anterior y motivo. El historial es de solo lectura: no hay endpoints para editarlo "
-    "o borrarlo, y la base de datos rechaza UPDATE y DELETE (EQ-08).",
-    responses={**_R401, **_R404},
+    tags=[SOLICITUDES],
+    **documentar(
+        resumen="Ver la línea de tiempo de una solicitud",
+        descripcion="Muestra en orden cada acción, con la persona, su rol, su órgano, la fecha y "
+        "el motivo. Una aprobación automática indica la regla que se aplicó. El historial no se "
+        "puede modificar ni borrar.",
+        roles=TODOS,
+        alcance=_VISIBLES,
+        cuando="en cualquier estado que el usuario pueda ver.",
+        errores=_LECTURA,
+        trazabilidad="HU02, RF08, EQ-08.",
+    ),
 )
 def historial(
     id: uuid.UUID,
@@ -451,10 +640,24 @@ def historial(
 @router.post(
     "/{id}/anular",
     response_model=RequerimientoSalida,
-    summary="Anular con motivo, solo desde BORRADOR (FR-022)",
-    description="Solo OFICIAL_LOGISTICA de la unidad. La solicitud no se borra: queda ANULADA con "
-    "el motivo en el historial. Desde cualquier otro estado responde 409.",
-    responses={**_R401, **_R403, **_R404, **_R409, **_R422},
+    tags=[SOLICITUDES],
+    **documentar(
+        resumen="Anular un borrador",
+        descripcion="Cancela la solicitud con un motivo. No se borra: queda en `ANULADA`, con el "
+        "motivo en el historial.",
+        roles=(Rol.OFICIAL_LOGISTICA,),
+        alcance=_SU_UNIDAD,
+        cuando="solo si la solicitud está en `BORRADOR`.",
+        errores={
+            401: E401,
+            403: E403,
+            404: E404,
+            409: f"la solicitud ya fue enviada o anulada, o {_CONCURRENTE}",
+            422: "falta el motivo, o tiene menos de 5 caracteres.",
+        },
+        trazabilidad="HU02, RF02, RN06.",
+        entradas={"Con motivo": {"motivo": "La unidad ya no necesita el material"}},
+    ),
 )
 def anular(
     id: uuid.UUID,

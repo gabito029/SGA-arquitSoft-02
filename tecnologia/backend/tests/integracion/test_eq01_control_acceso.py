@@ -7,6 +7,8 @@ Matriz parametrizada sobre una solicitud de intendencia de BIM-11 (1.ª DE, alma
   despachar y firmar el acta) en cada estado. Solo el actor que corresponde lo logra; el resto
   recibe 403 (rol sin permiso), 404 (fuera de su jurisdicción o aún no visible para su rol) o 409
   (no corresponde al estado actual), y la solicitud no cambia.
+- Los dos caminos del incremento 005, con la misma matriz: material de guerra que espera al COLOGE
+  y una solicitud de bajo riesgo con aprobación automática.
 - Sin token responde 401.
 - Fuera de la jurisdicción, consultar responde 404.
 - Un BORRADOR solo lo ven los oficiales de logística de su unidad.
@@ -19,18 +21,24 @@ import json
 import uuid
 from collections.abc import Callable
 from datetime import UTC, datetime
+from decimal import Decimal
 from pathlib import Path
 
 import pytest
 from sqlalchemy import text
 
+from app.core.config import obtener_configuracion
 from seeds.cargar import id_fijo
 from tests.integracion.apoyo import (
     INTENDENCIA,
+    MATERIAL_GUERRA,
     URL,
     avanzar,
     crear_en_transito,
     crear_enviada,
+    cuerpo,
+    despachar,
+    firmar_hasta,
     item,
 )
 
@@ -131,7 +139,7 @@ def resumen():
     EVIDENCIA.write_text(
         json.dumps(
             {
-                "escenario": "EQ-01 control de acceso (incremento 001)",
+                "escenario": "EQ-01 control de acceso (incrementos 001 y 005)",
                 "generado_en": datetime.now(UTC).isoformat(timespec="seconds"),
                 "casos": len(RESULTADOS),
                 "cumplidos": cumplidos,
@@ -285,6 +293,98 @@ def test_el_oficial_de_la_unidad_si_ve_su_borrador(cliente, login):
         200,
         respuesta.status_code,
         respuesta.status_code == 200,
+    )
+
+
+# --- Incremento 005: autorización del COLOGE y aprobación automática ---
+
+# Camino → (cuerpo, usuarios que la ven y por eso reciben 409 en vez de 404, permitidos).
+CAMINOS_005: dict[str, tuple[dict, set[str], set[tuple[str, str]]]] = {
+    "PENDIENTE_AUTORIZACION_COLOGE": (
+        MATERIAL_GUERRA,
+        {"oficial.bim11", "cmdte.bim11", "jlog.1de", "jlog.cologe", "auditor"},
+        {("FIRMAR", "jlog.cologe"), ("RECHAZAR", "jlog.cologe")},
+    ),
+    "APROBADA_AUTOMATICA": (
+        cuerpo(("INT-001", 1)),
+        {"oficial.bim11", "cmdte.bim11", "jlog.1de", "jalm.sinte", "almacenero.sinte", "auditor"},
+        {("DESPACHAR", "almacenero.sinte")},
+    ),
+}
+
+
+@pytest.fixture
+def preparar_005(cliente, login, monkeypatch):
+    """Solicitud con la conformidad dada, en el camino que deciden las reglas."""
+    monkeypatch.setattr(obtener_configuracion(), "umbral_aprobacion_automatica", Decimal("500"))
+
+    def _preparar(camino: str) -> str:
+        rid = crear_enviada(cliente, login, CAMINOS_005[camino][0])
+        firmar_hasta(cliente, login, rid, ("cmdte.bim11", "jlog.1de"))
+        return rid
+
+    return _preparar
+
+
+@pytest.mark.parametrize("usuario", USUARIOS)
+@pytest.mark.parametrize("accion", list(ACCIONES))
+@pytest.mark.parametrize("camino", list(CAMINOS_005))
+def test_caminos_005_solo_actua_quien_corresponde(
+    cliente, login, motor, preparar_005, camino, accion, usuario
+):
+    _, la_ven, permitidos = CAMINOS_005[camino]
+    rid = preparar_005(camino)
+    antes = estado_actual(motor, rid)
+    assert antes[0] == camino.removesuffix("_AUTOMATICA")
+    permitida = (accion, usuario) in permitidos
+    if permitida and accion == "DESPACHAR":
+        respuesta = despachar(cliente, login, rid, {"INT-001": 1}, usuario)
+    else:
+        respuesta = ACCIONES[accion](cliente, rid, login(usuario))
+
+    if permitida:
+        esperado = 201
+    elif usuario.split(".")[0] not in ROLES_ENDPOINT[accion]:
+        esperado = 403
+    else:
+        esperado = 409 if usuario in la_ven else 404
+    cambio = estado_actual(motor, rid) != antes
+    registrar(
+        "accion_permitida" if permitida else "accion_denegada",
+        f"{camino}/{accion}/{usuario}",
+        esperado,
+        respuesta.status_code,
+        respuesta.status_code == esperado and cambio == permitida,
+    )
+
+
+@pytest.mark.parametrize("usuario", USUARIOS)
+@pytest.mark.parametrize("camino", list(CAMINOS_005))
+def test_caminos_005_consulta_solo_quien_corresponde(cliente, login, preparar_005, camino, usuario):
+    rid = preparar_005(camino)
+    la_ve = usuario in CAMINOS_005[camino][1]
+    esperado = 200 if la_ve else 404
+    for recurso in ("", "/firmas", "/verificacion", "/historial", "/documento"):
+        respuesta = cliente.get(f"{URL}/{rid}{recurso}", headers=login(usuario))
+        registrar(
+            "consulta_propia" if la_ve else "consulta_ajena",
+            f"{camino}/GET{recurso}/{usuario}",
+            esperado,
+            respuesta.status_code,
+            respuesta.status_code == esperado,
+        )
+
+
+def test_el_cologe_no_ve_el_material_de_guerra_antes_de_su_nivel(cliente, login):
+    rid = crear_enviada(cliente, login, MATERIAL_GUERRA)
+    firmar_hasta(cliente, login, rid, ("cmdte.bim11",))
+    respuesta = cliente.get(f"{URL}/{rid}", headers=login("jlog.cologe"))
+    registrar(
+        "consulta_ajena",
+        "PENDIENTE_CONFORMIDAD/GET/jlog.cologe (material de guerra)",
+        404,
+        respuesta.status_code,
+        respuesta.status_code == 404,
     )
 
 

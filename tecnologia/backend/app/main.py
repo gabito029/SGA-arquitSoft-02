@@ -7,6 +7,7 @@ La documentación OpenAPI queda en /docs (Swagger UI) y /openapi.json (constituc
 from fastapi import FastAPI
 
 from app.core.cabeceras import CacheControlPorDefecto
+from app.core.documentacion import ETIQUETAS, TITULO, VERSION, portada
 from app.core.manejadores_errores import registrar_manejadores
 from app.core.salud import router as router_salud
 from app.modules.catalog.presentacion.router import router as router_catalogo
@@ -15,29 +16,28 @@ from app.modules.inventory.presentacion.router import router as router_inventari
 from app.modules.requests.presentacion.router import router as router_requerimientos
 from app.modules.requests.presentacion.router_documentos import router as router_documentos
 
-DESCRIPCION = (
-    "API REST del flujo principal de abastecimiento (incremento 001). Todos los endpoints, "
-    "salvo /health y /api/v1/auth/login, requieren un token JWT: inicie sesión y use "
-    "**Authorize** con el `access_token`. Desde el incremento 003 Nginx la sirve por HTTPS "
-    "(DT-02 cerrada); HTTP solo se admite en el entorno local."
+ROUTERS = (
+    router_salud,
+    router_identidad,
+    router_catalogo,
+    router_requerimientos,
+    router_documentos,
+    router_inventario,
 )
 
 
 def crear_app() -> FastAPI:
     app = FastAPI(
-        title="SGA — API del flujo principal de abastecimiento (incremento 001)",
-        version="0.1.0",
-        description=DESCRIPCION,
+        title=TITULO,
+        version=VERSION,
+        description=portada(ROUTERS),
+        openapi_tags=ETIQUETAS,
     )
     registrar_manejadores(app)
     # Sin Cache-Control propio, la respuesta es no-store: ninguna CDN guarda datos por usuario.
     app.add_middleware(CacheControlPorDefecto)
-    app.include_router(router_salud)
-    app.include_router(router_identidad)
-    app.include_router(router_catalogo)
-    app.include_router(router_requerimientos)
-    app.include_router(router_documentos)
-    app.include_router(router_inventario)
+    for router in ROUTERS:
+        app.include_router(router)
     return app
 
 
