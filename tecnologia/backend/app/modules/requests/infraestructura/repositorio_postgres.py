@@ -154,7 +154,7 @@ class RepositorioRequerimientosPostgres:
                 visibles = or_(visibles, rechazado_aqui)
             condiciones.append(visibles)
 
-        # Un solo conteo agrupado da el resumen completo y el total de la paginación (FR-020 de 004).
+        # Un solo conteo agrupado da el resumen y el total de la paginación (FR-020 de 004).
         totales = {
             e: cantidad
             for e, cantidad in self._sesion.execute(
