@@ -49,7 +49,7 @@
 - [X] T020 [P] E2E de los dos casos en `tecnologia/pruebas/e2e/pruebas/`; subir a más de S/ 500 el monto del flujo completo (SC-001, SC-002)
 - [X] T021 [P] Actualizar la colección de `tecnologia/pruebas/postman/` (casos nuevos y monto del flujo manual) y ejecutarla con Newman
 - [X] T022 Actualizar `evidencias/README.md` y guardar los resultados
-- [ ] T023 Merge, despliegue y verificación en producción, solo si todo está en verde antes de las 03:00 de Lima; si no, dejar la rama subida y avisar
+- [X] T023 Merge, despliegue y verificación en producción, solo si todo está en verde antes de las 03:00 de Lima; si no, dejar la rama subida y avisar
 
 ## Dependencies
 

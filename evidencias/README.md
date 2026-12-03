@@ -251,3 +251,7 @@ Los JSON de EQ-01, EQ-02, EQ-03 y EQ-08 y el JUnit de Jest (API) se regeneraron 
 La aprobación automática no crea una firma del almacén: el historial y la auditoría guardan la
 regla, el monto y el umbral, e indican que no hay firma de persona. El usuario de esa entrada es
 quien dio la conformidad que activó la regla.
+
+**Producción (2026-12-03, 00:06 a 00:13 hora de Perú).** El merge `8cadb44` pasó el CI y el CD. Después
+se reiniciaron la base y los documentos: [detalle](DESPLIEGUE/reinicio-datos-005.md). Desde Internet,
+`/health` respondió 200 y `reglas-aprobacion.spec.ts` pasó 2 de 2 contra https://sga.bluescreen404.me.
