@@ -1,8 +1,8 @@
 // Bandeja de solicitudes (T063): lista paginada de lo que el usuario ve según su rol y órgano
 // (la API aplica data-model.md §7), con filtro por estado, etiquetas de estado y los estados de
 // carga y de lista vacía. Es una tabla con encabezados (T101) que en celular se muestra como
-// tarjetas, con la etiqueta de cada dato. Arriba, un resumen de cuántas solicitudes hay por estado
-// en la página cargada (T110); no hace llamadas nuevas a la API.
+// tarjetas, con la etiqueta de cada dato. Arriba, un resumen con los totales por estado de todas las
+// solicitudes visibles para el usuario (T110; FR-020 de 004), que llegan en la misma respuesta.
 import {
   ChevronLeft,
   ChevronRight,
@@ -59,7 +59,7 @@ export function Bandeja() {
   }, [pagina, estado]);
 
   const totalPaginas = datos ? Math.max(1, Math.ceil(datos.total / datos.size)) : 1;
-  const resumen = datos ? resumenPorTono(datos.items) : [];
+  const resumen = datos ? resumenPorTono(datos.totales_por_estado) : [];
 
   return (
     <main className="contenedor">
@@ -91,11 +91,7 @@ export function Bandeja() {
               </li>
             ))}
           </ul>
-          {datos && totalPaginas > 1 ? (
-            <p className="resumen__nota">
-              Resumen de esta página · {datos.total} solicitudes en total
-            </p>
-          ) : null}
+          <p className="resumen__nota">Totales de todas las solicitudes que puede ver</p>
         </section>
       ) : null}
       <div className="campo filtros">

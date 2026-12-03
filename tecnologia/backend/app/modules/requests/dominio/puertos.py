@@ -99,6 +99,8 @@ class Pagina:
     total: int
     page: int
     size: int
+    # Todas las visibles para el usuario, sin el filtro de estado ni la paginación (FR-020 de 004).
+    totales_por_estado: dict[EstadoRequerimiento, int]
 
 
 @dataclass(frozen=True)

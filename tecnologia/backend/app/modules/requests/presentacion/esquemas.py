@@ -314,6 +314,7 @@ class PaginaRequerimientosSalida(BaseModel):
     total: int
     page: int
     size: int
+    totales_por_estado: dict[EstadoRequerimiento, int]
 
     @classmethod
     def desde_pagina(cls, p: PaginaVistas) -> "PaginaRequerimientosSalida":
@@ -322,6 +323,7 @@ class PaginaRequerimientosSalida(BaseModel):
             total=p.total,
             page=p.page,
             size=p.size,
+            totales_por_estado=p.totales_por_estado,
         )
 
 

@@ -564,7 +564,7 @@ components:
 
     PaginaRequerimientos:
       type: object
-      required: [items, total, page, size]
+      required: [items, total, page, size, totales_por_estado]
       properties:
         items:
           type: array
@@ -572,6 +572,12 @@ components:
         total: { type: integer }
         page: { type: integer }
         size: { type: integer }
+        totales_por_estado:
+          type: object
+          description: >-
+            Cantidad por estado de todas las solicitudes visibles para el usuario, sin el filtro de
+            estado ni la paginación; solo los estados con al menos una (FR-020 de 004).
+          additionalProperties: { type: integer }
 
     Motivo:
       type: object

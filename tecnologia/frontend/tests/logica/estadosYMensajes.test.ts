@@ -44,20 +44,21 @@ describe('estados', () => {
     expect(tonoEstado('ANULADA')).toBe('rechazada');
   });
 
-  it('resume una página de solicitudes por tono, en orden y sin grupos vacíos (T110)', () => {
-    const resumen = resumenPorTono([
-      { estado: 'RECHAZADA' },
-      { estado: 'PENDIENTE_VB_UNIDAD' },
-      { estado: 'ANULADA' },
-      { estado: 'PENDIENTE_CONFORMIDAD' },
-      { estado: 'CONFIRMADA' },
-    ]);
+  it('suma los totales por estado en cada tono, en orden y sin grupos vacíos (T110)', () => {
+    const resumen = resumenPorTono({
+      RECHAZADA: 1,
+      PENDIENTE_VB_UNIDAD: 1,
+      ANULADA: 1,
+      PENDIENTE_CONFORMIDAD: 1,
+      CONFIRMADA: 1,
+      BORRADOR: 0,
+    });
     expect(resumen).toEqual([
       { tono: 'pendiente', etiqueta: 'En trámite', cantidad: 2 },
       { tono: 'recibida', etiqueta: 'Recibidas', cantidad: 1 },
       { tono: 'rechazada', etiqueta: 'Rechazadas o anuladas', cantidad: 2 },
     ]);
-    expect(resumenPorTono([])).toEqual([]);
+    expect(resumenPorTono({})).toEqual([]);
   });
 
   it('devuelve el valor original si llega un estado desconocido', () => {

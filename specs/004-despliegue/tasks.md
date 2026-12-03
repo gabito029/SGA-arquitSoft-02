@@ -95,6 +95,12 @@ servidor; tienen paradas obligatorias con la autora (costo y Cloudflare).
 - [x] T039 [US2] Verificar el CD real disparado por el push de T038: CI verde → CD verde y `git -C /opt/sga rev-parse HEAD` igual al commit de `main`; añadirlo a `evidencias/DESPLIEGUE/us2-cd.md` (acceptance US2-1)
 - [x] T040 Preguntar a la autora si conserva los recursos de AWS o los detiene/elimina para reducir el costo
 
+## Phase 8: Ajustes tras las pruebas en producción (2026-12-02)
+
+- [x] T041 Limpiar los datos de prueba de producción (base de datos y PDF) con respaldo previo, conservando Uptime Kuma, `.env` y certificados; registrar en `evidencias/DESPLIEGUE/limpieza-datos.md`
+- [x] T042 [P] Backend: `totales_por_estado` en la bandeja con un solo `COUNT ... GROUP BY estado` en `tecnologia/backend/app/modules/requests/` y su prueba en `tests/integracion/test_registro_envio.py` (FR-020)
+- [x] T043 [P] Frontend: resumen con los totales de todas las solicitudes visibles en `tecnologia/frontend/src/paginas/Bandeja.tsx` y `src/logica/estados.ts`, con sus pruebas de Jest (FR-020)
+
 ## Dependencies & Execution Order
 
 - Fase 1 → Fase 2 (los scripts se ejecutan en el servidor) → **parada T018** → Fase 3 (US1).

@@ -113,6 +113,8 @@ export interface PaginaRequerimientos {
   total: number;
   page: number;
   size: number;
+  /** Todas las visibles para el usuario, sin filtro ni paginación; solo estados con alguna. */
+  totales_por_estado: Partial<Record<EstadoRequerimiento, number>>;
 }
 
 export interface DecisionFirma {
