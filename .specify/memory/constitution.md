@@ -1,17 +1,14 @@
 <!--
 Informe de impacto de sincronización (Sync Impact Report)
-- Cambio de versión: 1.4.0 → 1.5.0 (MINOR).
-  Motivo: se aprueba una suite Jest + Supertest que prueba las reglas de negocio por HTTP (Sprint 2,
-  actividad 7) y se precisa el alcance de la prohibición de Jest en el backend. Amplía
-  materialmente la guía del principio VI; ningún principio se elimina ni se redefine.
-- Enmienda por pedido de la autora (2026-11-29, refuerzo del Sprint 2). `docs/` no se modifica.
-- Principios modificados:
-  VI. Pruebas: "Jest NO PUEDE usarse en el backend" significa que el código Python no se prueba
-      internamente con Jest; se añade la suite Jest + Supertest de la API como ampliación.
-- Secciones modificadas: "Conflictos con docs/ y su resolución" (fila nueva de Jest + Supertest).
+- Cambio de versión: 1.5.0 → 1.6.0 (MINOR).
+  Motivo: se cierran las dos desviaciones temporales del MVP: la autorización del COLOGE (RN03) y la
+  aprobación automática (RN04). Se amplía la guía del principio IX; ningún principio se elimina.
+- Enmienda por pedido de la autora (2026-12-02, incremento 005). `docs/` no se modifica.
+- Principios modificados: VI (E2E de los dos caminos) y IX (reglas de los caminos condicionales).
+- Secciones modificadas: "Conflictos con docs/ y su resolución" y "Alcance del MVP".
 - Secciones añadidas: ninguna. Secciones eliminadas: ninguna.
 - Plantillas dependientes: no se modifican; leen la constitución en tiempo de ejecución.
-- Artefactos afectados: specs/003-calidad-final/tasks.md (fase 9, refuerzo del Sprint 2).
+- Artefactos afectados: specs/005-cologe-aprobacion/.
 - Pendientes: ninguno con marcador TODO.
 -->
 
@@ -116,8 +113,8 @@ servicio la mantiene al día.
 - La cobertura de los módulos críticos (Requerimientos, Reglas, Firma digital e Inventario) DEBE
   ser de **60 % o más**, con 0 errores de Ruff (EQ-07).
 - **Pruebas del navegador (ampliación aprobada, v1.4.0)**: una suite **Playwright** recorre el
-  flujo principal en el navegador, el aislamiento entre órganos y el bloqueo de los niveles aún no
-  implementados. Complementa a pytest, que sigue siendo la fuente de verdad de la lógica y de EQ-08
+  flujo principal en el navegador, el aislamiento entre órganos, la autorización del COLOGE y la
+  aprobación automática (v1.6.0). Complementa a pytest, que sigue siendo la fuente de verdad de la lógica y de EQ-08
   (E2E por la API).
 - Un pipeline de **GitHub Actions** DEBE ejecutar, en cada push y cada pull request, Ruff y pytest
   con cobertura en el backend, el lint y Jest con cobertura en el frontend y, desde 003, la suite
@@ -181,7 +178,9 @@ diseño de los datos, no solo del código.
   sigue la máquina de estados de `docs/` (ADR-007): visto bueno del comandante → conformidad de la
   Gran Unidad → autorización del COLOGE (material de guerra o monto alto) → aprobación del jefe de
   almacén → despacho → acta de recepción. Ningún nivel PUEDE omitirse ni firmar dos veces (RN01,
-  RN02); cualquier firmante PUEDE rechazar indicando el motivo (RN05); toda transición no listada
+  RN02). Las reglas se leen de la configuración al dar la conformidad (RF04, ADR-008): primero la del
+  COLOGE y después la de bajo riesgo, que lleva a APROBADA sin firma de persona en el almacén y DEBE
+  quedar explicada en el historial y la auditoría (v1.6.0). Cualquier firmante PUEDE rechazar indicando el motivo (RN05); toda transición no listada
   es rechazada por el dominio.
 - **Trazabilidad:** cada cambio de estado, firma, rechazo y movimiento DEBE registrarse con
   usuario, órgano, fecha y hora (AC08) en la auditoría encadenada (ADR-005), dentro de la misma
@@ -253,16 +252,16 @@ indicadas, se resuelven a favor de `docs/` según el principio I (decisiones de 
 | Resultado de la verificación: ALTERADO (EQ-02) frente a ALTERADA (specs de 001) | EQ-02: "el sistema indica que fue alterado" (ALTERADO) | **Resuelto (v1.3.0)**: un PDF se verifica como AUTENTICO/ALTERADO; las firmas de un requerimiento, como INTEGRA/ALTERADA. Ambas detectan el 100 % de las alteraciones (IX) |
 | Ubicación de `almacen_documentos_disco.py` | El diseño interno lo pone en `requests/infraestructura/`; el C4 nivel 3 asigna "generación del PDF y verificación" a Firma digital (`modules/signing/`) | **Conflicto entre documentos de `docs/` resuelto a favor del C4 (DV-10, v1.3.0)**: el puerto y el adaptador viven en `signing`; el archivo conserva su nombre y la generación con ReportLab va en un adaptador propio (V) |
 | MVP: solicitud → División/Brigada → despacho → acta | Ningún nivel puede omitirse (RN02): incluye comandante y jefe de almacén | El MVP incluye esos niveles (ver abajo) |
+| Estado `PENDIENTE_COLOGE` y monto "mayor" al umbral (pedido de 005) | `PENDIENTE_AUTORIZACION_COLOGE` (diseño interno, §5) y monto "a partir del cual" (EQ-07) | Se usan el nombre de `docs/` y "mayor o igual" (v1.6.0, IX) |
 | Estrategia de caché obligatoria | Sin caché en la arquitectura | El plan la propone y reporta cualquier componente nuevo (VIII); Redis quedó aprobado como DV-11 |
 | Código en `tecnologia/` (README) | Estructura `backend/app/modules/...` (diseño interno) | Se respeta la estructura interna de `docs/`; su ubicación en el repositorio se fija en el plan |
 
 **Alcance del MVP compatible con RN02:** visto bueno del comandante → conformidad de la
 División/Brigada → aprobación del jefe de almacén → despacho del almacenero → acta firmada por el
 oficial de logística. La autorización del COLOGE y la aprobación automática (RN03, RN04) son
-caminos condicionales y llegan en un incremento posterior. Mientras tanto, el MVP DEBE rechazar
-las solicitudes que requieran autorización del COLOGE en lugar de omitir ese nivel, y las de bajo
-riesgo pasan por la aprobación manual del jefe de almacén. Ambas son desviaciones temporales que el
-plan del MVP DEBE declarar.
+caminos condicionales. Hasta el incremento 005 el sistema rechazaba el envío de lo que requería al
+COLOGE y lo de bajo riesgo pasaba por el jefe de almacén. **Ambas desviaciones temporales quedan
+cerradas con el incremento 005 (v1.6.0)**: ningún envío se bloquea por RN03.
 
 **Desviaciones temporales (DT-01 y DT-02):** se aprobaron para el incremento 001 (v1.2.0).
 **DT-01 quedó cerrada en el incremento 002 (v1.3.0).** **DT-02 se prorrogó** en v1.3.0 y **se
@@ -313,4 +312,4 @@ cierra con el incremento 003 (v1.4.0)**, que configura el despliegue con HTTPS. 
 - **Revisión de cumplimiento:** cada plan y cada cierre de incremento verifican el cumplimiento de
   los principios; los incumplimientos se corrigen o se justifican explícitamente.
 
-**Version**: 1.5.0 | **Ratified**: 2026-11-22 | **Last Amended**: 2026-11-29
+**Version**: 1.6.0 | **Ratified**: 2026-11-22 | **Last Amended**: 2026-12-02
