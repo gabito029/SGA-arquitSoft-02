@@ -1,16 +1,17 @@
 <!--
 Informe de impacto de sincronización (Sync Impact Report)
-- Cambio de versión: 1.6.1 → 1.7.0 (MINOR).
-  Motivo: se aprueba la desviación DV-12 (autoescalado de la API entre 2 y 4 réplicas con un
-  contenedor "autoescalador"), que amplía materialmente la guía del principio VIII.
-- Enmienda por pedido de la autora (2026-12-15, incremento 006). `docs/` no se modifica.
-- Principios modificados: VIII (nueva viñeta DV-12).
-- Secciones modificadas: "Conflictos con docs/ y su resolución" (fila DV-12).
+- Cambio de versión: 1.7.0 → 1.8.0 (MINOR).
+  Motivo: DV-11 se amplía, de forma limitada, a los contadores agregados del resumen de HU15; DV-12
+  fija cómo accede el autoescalador a Docker (proxy del socket con permisos mínimos).
+- Enmienda por pedido de la autora (2026-12-15, incremento 006, aclaraciones P6 y P7). `docs/` no
+  se modifica.
+- Principios modificados: VIII (viñetas DV-11 y DV-12).
+- Secciones modificadas: "Conflictos con docs/ y su resolución" (filas DV-11 y DV-12).
 - Secciones añadidas: ninguna. Secciones eliminadas: ninguna.
-- DV-11 no cambia: la caché de los paneles de 006 queda pendiente de aclaración (spec 006, C9).
 - Plantillas dependientes: no se modifican; leen la constitución en tiempo de ejecución.
-- Artefactos afectados: specs/006-paneles-administrador/ (conflicto C7).
-- Pendientes: ninguno con marcador TODO.
+- Artefactos afectados: specs/006-paneles-administrador/ (conflictos C8 y C9).
+- Pendientes: si `docker compose up --scale` no funciona a través del proxy, se registra aquí el
+  paso al socket montado con `network_mode: none` (DV-12), con su motivo y su riesgo.
 -->
 
 # Constitución del SGA — Sistema de Gestión de Almacén con Firma Digital
@@ -167,13 +168,24 @@ evidencia no está validado.
   DEBE responder leyendo de PostgreSQL. Su efecto DEBE medirse en EQ-04 (con y sin Redis).
   Justificación: con varias instancias de la API (EQ-09) cada proceso tenía su propia copia del
   catálogo, y una invalidación debe verse en todas.
+  **Ampliación limitada (v1.8.0, incremento 006)**: Redis también PUEDE guardar **solo los
+  contadores agregados del resumen de HU15** (por usuario y por estado), sin datos de solicitudes ni
+  de firmas, con TTL de 30 s, invalidados al enviar, firmar, rechazar, despachar o anular, y con
+  caída a PostgreSQL si Redis falla. El panel del almacenero (HU14) NO se cachea: el stock siempre
+  se lee de PostgreSQL. Justificación: el resumen se consulta en cada ingreso de cada firmante y,
+  con 2 a 4 réplicas, una caché por proceso mostraría números distintos según la réplica.
 - **Autoescalado de la API (desviación aprobada DV-12, v1.7.0)**: en el despliegue, el número fijo
   de réplicas (`replicas: 2`) se reemplaza por un **mínimo de 2 y un máximo de 4** que ajusta un
   contenedor "autoescalador" según el CPU de las réplicas. El mínimo conserva las 2 instancias de
   `docs/` (ADR-012, EQ-09). Sus umbrales, límites e intervalos DEBEN leerse de variables de entorno
   y cada decisión DEBE registrarse (fecha, CPU, réplicas antes y después). Si el autoescalador
   falla, la API DEBE seguir atendiendo con sus réplicas (ADR-013). Su acceso al motor de Docker
-  DEBE limitarse a lo necesario para medir y escalar (principio X). La medida de EQ-09 de `docs/`
+  DEBE limitarse a lo necesario para medir y escalar (principio X): un **proxy del socket** que
+  permite contenedores (listar, estadísticas, crear, iniciar, detener, borrar) y redes, imágenes y
+  volúmenes solo en lectura, y bloquea exec, build, secrets, swarm, plugins y system. Ni el proxy ni
+  el autoescalador publican puertos ni están en la red de la API. Si `docker compose` no funciona a
+  través del proxy, se admite montar el socket en el autoescalador con `network_mode: none` y sin
+  puertos, y el motivo y el riesgo DEBEN registrarse en esta constitución y en el plan (v1.8.0). La medida de EQ-09 de `docs/`
   se sigue ejecutando igual; el autoescalado se evidencia aparte. Solo aplica al despliegue.
   Justificación: demostrar con datos que el sistema crece agregando instancias según la demanda
   (DA09).
@@ -256,8 +268,8 @@ indicadas, se resuelven a favor de `docs/` según el principio I (decisiones de 
 | Firma del MVP como hash SHA-256 solo | SHA-256 + Ed25519 con PDF verificable (ADR-004) | Ed25519 desde el MVP (IX) |
 | Firma del incremento 001 verificada sin PDF | SHA-256 + Ed25519 con PDF verificable (ADR-004, RF05, ADR-010) | **DT-01 cerrada (v1.3.0)**: el incremento 002 emite el PDF verificable de cada estado firmado y del acta (IX) |
 | Entorno local por HTTP | Comunicación por HTTPS (AC01) | **DT-02 cerrada (v1.4.0)**: el incremento 003 configura HTTPS en Nginx con el despliegue; HTTP solo se admite en el entorno local y en el despliegue redirige a HTTPS (X) |
-| Caché compartida con Redis (incremento 003) | El C4 nivel 2 no tiene contenedor de caché | **Desviación aprobada DV-11 (v1.4.0)**: Redis opcional y desactivable, solo para el catálogo; sin él el sistema funciona como en `docs/` (VIII) |
-| Autoescalado de la API de 2 a 4 réplicas según el CPU (incremento 006) | C4 nivel 2 y ADR-012: varias instancias detrás de Nginx; EQ-09 escala a mano (`--scale api=2`); sin contenedor de autoescalado | **Desviación aprobada DV-12 (v1.7.0)**: contenedor "autoescalador" solo en el despliegue, mínimo 2 y máximo 4 réplicas; EQ-09 de `docs/` se mide igual (VIII) |
+| Caché compartida con Redis (incremento 003) | El C4 nivel 2 no tiene contenedor de caché | **Desviación aprobada DV-11 (v1.4.0, ampliada en v1.8.0)**: Redis opcional y desactivable, para el catálogo y, desde 006, solo para los contadores agregados del resumen de HU15; sin él el sistema funciona como en `docs/` (VIII) |
+| Autoescalado de la API de 2 a 4 réplicas según el CPU (incremento 006) | C4 nivel 2 y ADR-012: varias instancias detrás de Nginx; EQ-09 escala a mano (`--scale api=2`); sin contenedor de autoescalado | **Desviación aprobada DV-12 (v1.7.0)**: contenedor "autoescalador" solo en el despliegue, mínimo 2 y máximo 4 réplicas, con acceso a Docker por un proxy del socket de permisos mínimos (v1.8.0); EQ-09 de `docs/` se mide igual (VIII) |
 | Reglas de negocio con Jest + Supertest por la API (Sprint 2, actividad 7) | Backend con pytest (ADR-011); `docs/` no define Jest | **Ampliación aprobada (v1.5.0)**: Jest + Supertest prueba la API por HTTP desde fuera del proceso; el backend no se prueba internamente con Jest y pytest sigue siendo el criterio (VI) |
 | Pruebas E2E del navegador con Playwright | `docs/` no define pruebas del navegador; EQ-08 es E2E por la API con pytest | **Ampliación aprobada (v1.4.0)**: Playwright como complemento integrado al CI; pytest sigue siendo el criterio (VI) |
 | EQ-05 con Lighthouse "CLI" | EQ-05: Lighthouse en Chrome DevTools, modo celular | **Aclaración (v1.4.0)**: el paquete `lighthouse` por su API de Node, con las mismas auditorías y la misma emulación (VII) |
@@ -327,4 +339,4 @@ cierra con el incremento 003 (v1.4.0)**, que configura el despliegue con HTTPS. 
 - **Revisión de cumplimiento:** cada plan y cada cierre de incremento verifican el cumplimiento de
   los principios; los incumplimientos se corrigen o se justifican explícitamente.
 
-**Version**: 1.7.0 | **Ratified**: 2026-11-22 | **Last Amended**: 2026-12-15
+**Version**: 1.8.0 | **Ratified**: 2026-11-22 | **Last Amended**: 2026-12-15
