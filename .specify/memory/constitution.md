@@ -1,14 +1,15 @@
 <!--
 Informe de impacto de sincronización (Sync Impact Report)
-- Cambio de versión: 1.5.0 → 1.6.0 (MINOR).
-  Motivo: se cierran las dos desviaciones temporales del MVP: la autorización del COLOGE (RN03) y la
-  aprobación automática (RN04). Se amplía la guía del principio IX; ningún principio se elimina.
-- Enmienda por pedido de la autora (2026-12-02, incremento 005). `docs/` no se modifica.
-- Principios modificados: VI (E2E de los dos caminos) y IX (reglas de los caminos condicionales).
-- Secciones modificadas: "Conflictos con docs/ y su resolución" y "Alcance del MVP".
+- Cambio de versión: 1.6.0 → 1.6.1 (PATCH).
+  Motivo: `docs/` agregó HU14, HU15, RF13 y RF14 (commit 3d1bc77, 2026-12-15); el principio II
+  amplía su trazabilidad a HU01–HU15 y RF01–RF14. Se aclara el cierre del Sprint 2: 006 es el
+  último incremento. Ningún principio cambia de sentido.
+- Enmienda por pedido de la autora (2026-12-15, incremento 006). `docs/` no se modifica.
+- Principios modificados: II (rango de trazabilidad).
+- Secciones modificadas: "Flujo de desarrollo y puertas de calidad" (cierre del Sprint 2).
 - Secciones añadidas: ninguna. Secciones eliminadas: ninguna.
 - Plantillas dependientes: no se modifican; leen la constitución en tiempo de ejecución.
-- Artefactos afectados: specs/005-cologe-aprobacion/.
+- Artefactos afectados: specs/006-paneles-administrador/ (conflicto C1 resuelto).
 - Pendientes: ninguno con marcador TODO.
 -->
 
@@ -46,7 +47,7 @@ Sprint 1; si el código se aparta de ella, la validación pierde sentido.
 ### II. Especificaciones SDD
 
 - Cada funcionalidad implementada DEBE tener su especificación en `specs/` con historias de
-  usuario (trazadas a HU01–HU13 y RF01–RF12 de `docs/`), criterios de aceptación verificables y
+  usuario (trazadas a HU01–HU15 y RF01–RF14 de `docs/`), criterios de aceptación verificables y
   tareas técnicas.
 - NO PUEDE escribirse código de una funcionalidad sin su especificación aprobada.
 
@@ -293,6 +294,9 @@ cierra con el incremento 003 (v1.4.0)**, que configura el despliegue con HTTPS. 
 - El incremento 002 no está terminado mientras siga abierta la desviación temporal DT-01 (PDF
   verificable). El incremento 003, y con él el Sprint 2, no está terminado mientras el despliegue
   no sirva HTTPS (cierre de DT-02).
+- **El incremento 006 es el último del Sprint 2** (v1.6.1). Lo que su especificación deja fuera no
+  se registra como pospuesto sino como **no implementado**, con su HU/RF de origen, en el cierre
+  del Sprint 2.
 
 ## Governance
 
@@ -312,4 +316,4 @@ cierra con el incremento 003 (v1.4.0)**, que configura el despliegue con HTTPS. 
 - **Revisión de cumplimiento:** cada plan y cada cierre de incremento verifican el cumplimiento de
   los principios; los incumplimientos se corrigen o se justifican explícitamente.
 
-**Version**: 1.6.0 | **Ratified**: 2026-11-22 | **Last Amended**: 2026-12-02
+**Version**: 1.6.1 | **Ratified**: 2026-11-22 | **Last Amended**: 2026-12-15
