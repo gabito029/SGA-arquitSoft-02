@@ -1,0 +1,9 @@
+segundo,tramo,accion,replicas_antes,replicas_despues,cpu_promedio,motivo
+229,subida,LATIDO,2,2,13.7,latido
+229,subida,MANTENER_EN_MINIMO,2,2,13.7,CPU < 30 % durante 300 s
+529,bajada,LATIDO,2,2,0.9,latido
+529,bajada,MANTENER_EN_MINIMO,2,2,0.9,CPU < 30 % durante 300 s
+829,bajada,MANTENER_EN_MINIMO,2,2,0.8,CPU < 30 % durante 300 s
+844,bajada,LATIDO,2,2,0.7,latido
+1129,bajada,MANTENER_EN_MINIMO,2,2,0.7,CPU < 30 % durante 300 s
+1144,bajada,LATIDO,2,2,0.8,latido

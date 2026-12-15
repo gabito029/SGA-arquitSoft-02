@@ -1,0 +1,28 @@
+    checks_failed......: 0.00%   0 out of 14065
+
+    ✓ detalle 200
+    ✓ bandeja 200
+    ✓ panel 200
+
+    HTTP
+    http_req_duration..............: avg=254.66ms min=135.24ms med=307.94ms max=837.13ms p(90)=323.91ms p(95)=333.09ms
+      { expected_response:true }...: avg=254.66ms min=135.24ms med=307.94ms max=837.13ms p(90)=323.91ms p(95)=333.09ms
+      { tramo:bajada }.............: avg=188.1ms  min=136.77ms med=151.05ms max=647.15ms p(90)=315.76ms p(95)=320.03ms
+      { tramo:calentamiento }......: avg=249.79ms min=135.63ms med=302.23ms max=837.13ms p(90)=324.21ms p(95)=335ms   
+      { tramo:constante }..........: avg=0s       min=0s       med=0s       max=0s       p(90)=0s       p(95)=0s      
+      { tramo:subida }.............: avg=269.65ms min=135.24ms med=312.33ms max=773.44ms p(90)=325.19ms p(95)=335.08ms
+    http_req_failed................: 0.00%  0 out of 14066
+    http_reqs......................: 14066  10.637332/s
+
+    EXECUTION
+    iteration_duration.............: avg=1.25s    min=1.13s    med=1.3s     max=2.11s    p(90)=1.32s    p(95)=1.33s   
+    iterations.....................: 14063  10.635063/s
+    vus............................: 2      min=0          max=60
+    vus_max........................: 60     min=60         max=60
+
+    NETWORK
+    data_received..................: 60 MB  46 kB/s
+    data_sent......................: 1.1 MB 795 B/s
+
+running (22m02.3s), 00/60 VUs, 14063 complete and 0 interrupted iterations
+eq09 ✓ [ 100% ] 00/60 VUs  22m0s

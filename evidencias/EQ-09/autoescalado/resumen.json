@@ -1,0 +1,14 @@
+{
+  "inicio": "2026-12-15T20:03:53Z",
+  "fin": "2026-12-15T20:25:56Z",
+  "p95_ms_por_tramo": {
+    "calentamiento": 335.0,
+    "subida": 335.1,
+    "bajada": 320.0
+  },
+  "tasa_errores": 0,
+  "replicas_maximas": 2,
+  "primera_subida_s_desde_inicio_de_la_subida": null,
+  "primera_bajada_s_desde_inicio_de_la_bajada": null,
+  "cambios": []
+}

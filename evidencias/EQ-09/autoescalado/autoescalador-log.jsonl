@@ -1,0 +1,12 @@
+{"fecha": "2026-12-15T14:57:41-05:00", "accion": "LATIDO", "cpu_promedio": 62.7, "cpu_por_replica": {"sga-api-1": 62.7}, "replicas_antes": 1, "replicas_despues": 1, "motivo": "latido"}
+{"fecha": "2026-12-15T14:57:42-05:00", "accion": "SUBIR", "cpu_promedio": 62.7, "cpu_por_replica": {"sga-api-1": 62.7}, "replicas_antes": 1, "replicas_despues": 2, "motivo": "hay 1 réplicas y el mínimo es 2"}
+{"fecha": "2026-12-15T15:02:42-05:00", "accion": "LATIDO", "cpu_promedio": 0.1, "cpu_por_replica": {"sga-api-1": 0.1, "sga-api-2": 0.1}, "replicas_antes": 2, "replicas_despues": 2, "motivo": "latido"}
+{"fecha": "2026-12-15T15:02:42-05:00", "accion": "MANTENER_EN_MINIMO", "cpu_promedio": 0.1, "cpu_por_replica": {"sga-api-1": 0.1, "sga-api-2": 0.1}, "replicas_antes": 2, "replicas_despues": 2, "motivo": "CPU < 30 % durante 300 s"}
+{"fecha": "2026-12-15T15:07:42-05:00", "accion": "LATIDO", "cpu_promedio": 13.7, "cpu_por_replica": {"sga-api-1": 11.5, "sga-api-2": 15.8}, "replicas_antes": 2, "replicas_despues": 2, "motivo": "latido"}
+{"fecha": "2026-12-15T15:07:42-05:00", "accion": "MANTENER_EN_MINIMO", "cpu_promedio": 13.7, "cpu_por_replica": {"sga-api-1": 11.5, "sga-api-2": 15.8}, "replicas_antes": 2, "replicas_despues": 2, "motivo": "CPU < 30 % durante 300 s"}
+{"fecha": "2026-12-15T15:12:42-05:00", "accion": "LATIDO", "cpu_promedio": 0.9, "cpu_por_replica": {"sga-api-1": 0.9, "sga-api-2": 0.9}, "replicas_antes": 2, "replicas_despues": 2, "motivo": "latido"}
+{"fecha": "2026-12-15T15:12:42-05:00", "accion": "MANTENER_EN_MINIMO", "cpu_promedio": 0.9, "cpu_por_replica": {"sga-api-1": 0.9, "sga-api-2": 0.9}, "replicas_antes": 2, "replicas_despues": 2, "motivo": "CPU < 30 % durante 300 s"}
+{"fecha": "2026-12-15T15:17:42-05:00", "accion": "MANTENER_EN_MINIMO", "cpu_promedio": 0.8, "cpu_por_replica": {"sga-api-1": 0.9, "sga-api-2": 0.7}, "replicas_antes": 2, "replicas_despues": 2, "motivo": "CPU < 30 % durante 300 s"}
+{"fecha": "2026-12-15T15:17:57-05:00", "accion": "LATIDO", "cpu_promedio": 0.7, "cpu_por_replica": {"sga-api-1": 0.7, "sga-api-2": 0.7}, "replicas_antes": 2, "replicas_despues": 2, "motivo": "latido"}
+{"fecha": "2026-12-15T15:22:42-05:00", "accion": "MANTENER_EN_MINIMO", "cpu_promedio": 0.7, "cpu_por_replica": {"sga-api-1": 0.7, "sga-api-2": 0.7}, "replicas_antes": 2, "replicas_despues": 2, "motivo": "CPU < 30 % durante 300 s"}
+{"fecha": "2026-12-15T15:22:57-05:00", "accion": "LATIDO", "cpu_promedio": 0.8, "cpu_por_replica": {"sga-api-1": 0.9, "sga-api-2": 0.6}, "replicas_antes": 2, "replicas_despues": 2, "motivo": "latido"}
