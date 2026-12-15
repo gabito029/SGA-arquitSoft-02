@@ -29,14 +29,28 @@ Según la constitución (principio I), `docs/` prevalece; los conflictos se repo
 |---|---|---|---|
 | C1 | Trazar a HU14, HU15, RF13 y RF14 | La constitución v1.6.0 (principio II) solo nombra HU01–HU13 y RF01–RF12; `docs/` agregó HU14, HU15, RF13 y RF14 el 2026-12-15 (commit 3d1bc77) | Prevalece `docs/`. La constitución DEBE enmendarse (PATCH) con `/speckit-constitution` antes de implementar; se registra como pendiente del plan |
 | C2 | Rol "administrador" | ADR-006: **ocho** roles; actor "Administrador general" de la Dirección de Telemática y Estadística. El código tiene siete roles y no tiene ese órgano | Se agrega el rol `ADMINISTRADOR` y el órgano de la Dirección de Telemática y Estadística (código propuesto `DITELE`) a los datos de prueba |
-| C3 | "Ítems por debajo de su umbral" | RF09 pide alertas por umbral y el actor "Jefe de almacén" configura los umbrales, pero `docs/` no fija dónde vive el umbral ni su valor; hoy no existe en los datos | Ver la sección Clarifications (pendiente) |
+| C3 | "Ítems por debajo de su umbral" | RF09 pide alertas por umbral y el actor "Jefe de almacén" configura los umbrales, pero `docs/` no fija dónde vive el umbral ni su valor; hoy no existe en los datos | Umbral por producto y almacén, guardado en Inventario y cargado en los datos de prueba (aclaración P1). Su edición por el jefe de almacén (HU10) no se implementa |
 | C4 | Módulo Reportes con los paneles | ADR-001 y C4 nivel 3 (`backend/app/modules/reports/`): "panel de control" (RF12). El C4 no menciona aún RF13 ni RF14 | RF13 y RF14 se ubican en Reportes, coherente con su responsabilidad ("consulta de información"). El panel del jefe de logística y del jefe de almacén (HU13, RF12) queda fuera de este incremento |
 | C5 | Reportes lee de otros módulos | Principio V: un módulo nunca usa las tablas ni el repositorio de otro | Reportes solo llama casos de uso de Requerimientos, Inventario y Catálogo; no tiene tablas propias |
 | C6 | Rendimiento del panel (EQ-04) | EQ-04 fija la mezcla 60 % lista, 30 % detalle, 10 % registro con 20 usuarios y p95 < 2 s | La mezcla de `docs/` no cambia. El panel y el resumen se miden en un escenario k6 adicional con la misma medida (p95 < 2 s, 20 usuarios) y se reportan aparte |
 
 ## Clarifications
 
-*(Se completa con `/speckit-clarify`.)*
+### Session 2026-12-15
+
+Contexto dado por la autora: 006 es el **último incremento** y hay **dos días** para implementarlo; lo
+que no entre se declara como no implementado en el cierre del Sprint 2.
+
+- Q: ¿De dónde sale el umbral de stock que decide una alerta? → A: Umbral por producto y almacén,
+  guardado en Inventario y cargado en los datos de prueba; sin pantalla para editarlo.
+- Q: ¿Qué puede hacer el administrador general en este incremento? → A: Rol, órgano y usuario semilla,
+  más registrar, editar y desactivar ítems del catálogo. Usuarios, órganos y almacenes no se gestionan.
+- Q: ¿Qué roles ven el resumen de solicitudes? → A: Los cinco que firman: oficial de logística (acta),
+  comandante, jefe de logística de la Gran Unidad, jefe de logística del COLOGE y jefe de almacén.
+- Q: ¿Qué cuenta como "despachos recientes"? → A: Los últimos 10 despachos del almacén, sin límite de
+  fecha.
+- Q: ¿Dónde aparece el resumen al ingresar? → A: Como tarjetas arriba de la bandeja; tocar una tarjeta
+  filtra la bandeja por ese estado o grupo.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -118,15 +132,15 @@ conteo manual de las solicitudes visibles para cada uno.
 ### User Story 3 - Administrador general en los datos de prueba (HU11) (Priority: P3)
 
 Los datos de prueba incluyen al administrador general, de la Dirección de Telemática y Estadística,
-con el rol administrador. Puede iniciar sesión y queda identificado como el actor que gestiona los
-usuarios y el catálogo de ítems.
+con el rol administrador. Puede iniciar sesión y gestionar el catálogo de ítems: registrar ítems
+nuevos, editarlos y desactivarlos (RF10, solo la parte de ítems).
 
-**Why this priority**: completa los ocho roles de ADR-006 y habilita las funciones de
-administración, pero no aporta por sí solo una pantalla de trabajo nueva.
+**Why this priority**: completa los ocho roles de ADR-006 y da al administrador la parte de RF10 que
+cabe en el plazo (ítems); depende menos del resto que las dos primeras historias.
 
 **Independent Test**: cargar los datos de prueba dos veces seguidas, iniciar sesión como el
-administrador y comprobar su rol y su órgano en "mi perfil"; comprobar que no ve solicitudes ni
-paneles de otros roles.
+administrador, comprobar su rol y su órgano, registrar un ítem, editarlo y desactivarlo, y comprobar
+que no ve solicitudes ni paneles de otros roles.
 
 **Acceptance Scenarios**:
 
@@ -138,9 +152,19 @@ paneles de otros roles.
 3. **Given** el administrador con sesión iniciada, **When** pide la bandeja de solicitudes, **Then**
    no ve ninguna; **When** intenta firmar, aprobar, despachar o abrir el panel del almacenero,
    **Then** recibe 403 (o 404 si el recurso no es visible para él).
-4. **Given** el administrador, **When** usa las funciones de gestión de usuarios y del catálogo de
-   ítems que entren en el alcance de este incremento, **Then** solo él puede usarlas y cualquier
-   otro rol recibe 403.
+4. **Given** el administrador, **When** registra un ítem con código, nombre, categoría, unidad de
+   medida y valor unitario, **Then** el ítem queda activo y aparece en el catálogo que usa el
+   formulario de solicitudes.
+5. **Given** un ítem existente, **When** el administrador lo edita, **Then** cambian su nombre, unidad
+   de medida o valor unitario; su código y su categoría no cambian, y las solicitudes ya registradas
+   conservan sus datos.
+6. **Given** un ítem activo, **When** el administrador lo desactiva, **Then** deja de ofrecerse en el
+   formulario de solicitudes nuevas, pero sigue visible en las solicitudes, el stock y el historial
+   que ya lo usan; no se borra (principio IX).
+7. **Given** un código de ítem que ya existe, **When** el administrador intenta registrarlo, **Then**
+   recibe 409; datos inválidos (valor negativo, categoría desconocida), 422.
+8. **Given** cualquier otro rol, **When** intenta registrar, editar o desactivar un ítem, **Then**
+   recibe 403; sin sesión, 401.
 
 ---
 
@@ -175,8 +199,8 @@ paneles de otros roles.
   que su umbral (RF09), mostrando el stock y el umbral.
 - **FR-004**: La sección "Por despachar" DEBE listar todas las solicitudes del almacén en estado
   APROBADA, de la más antigua a la más nueva según su aprobación, con acceso al detalle.
-- **FR-005**: La sección "Despachos recientes" DEBE listar los despachos del almacén del más nuevo al
-  más antiguo, con el código de la solicitud, la unidad, la fecha y el usuario que despachó.
+- **FR-005**: La sección "Despachos recientes" DEBE listar los últimos 10 despachos del almacén,
+  sin límite de fecha, del más nuevo al más antiguo, con el código de la solicitud, la unidad, la fecha y el usuario que despachó.
 - **FR-006**: Solo el rol ALMACENERO PUEDE consultar el panel del almacenero; cualquier otro rol
   recibe 403 y una petición sin sesión, 401.
 
@@ -204,6 +228,14 @@ paneles de otros roles.
   usuario administrador de ese órgano, cargados sin duplicarse al repetir la carga.
 - **FR-014**: El administrador NO DEBE ver solicitudes ni poder firmar, aprobar, despachar o
   consultar paneles de otros roles (mínimo privilegio, EQ-01).
+- **FR-014a**: Solo el rol ADMINISTRADOR PUEDE registrar, editar y desactivar ítems del catálogo. El
+  código es único (409 si se repite) y, junto con la categoría, no cambia después del registro.
+- **FR-014b**: Un ítem desactivado NO DEBE ofrecerse para solicitudes nuevas y DEBE seguir visible en
+  los registros que ya lo usan; ningún ítem se borra físicamente. Cada alta, edición y desactivación
+  DEBE registrarse en la auditoría encadenada con usuario, órgano, fecha y hora (AC08).
+- **FR-014c**: El umbral de stock DEBE guardarse por producto y almacén en Inventario y cargarse en
+  los datos de prueba, con al menos un producto bajo su umbral en cada almacén. Este incremento no
+  ofrece una acción para editarlo.
 
 **Módulo Reportes y calidad**
 
@@ -212,12 +244,14 @@ paneles de otros roles.
   repositorios.
 - **FR-016**: Los endpoints nuevos DEBEN estar documentados en Swagger con roles, alcance, errores
   (401, 403, 422) y trazabilidad, como los existentes.
-- **FR-017**: La interfaz DEBE mostrar el panel al almacenero y el resumen a los roles del conducto
-  regular como primera pantalla después de iniciar sesión, con estados de carga, vacío y error.
+- **FR-017**: Después de iniciar sesión, la interfaz DEBE mostrar al almacenero su panel y a los
+  roles del conducto regular el resumen como tarjetas arriba de la bandeja; tocar una tarjeta filtra
+  la bandeja por ese estado o grupo. Ambos con estados de carga, vacío y error. El administrador
+  llega a la gestión de ítems.
 - **FR-018**: Las pruebas DEBEN cubrir: reglas del panel y del resumen (pytest unitario),
-  endpoints y control de acceso (pytest + httpx, EQ-01), lógica y componentes de la interfaz
-  (Jest), el recorrido del almacenero y el resumen en el navegador (Playwright) y el acceso por
-  HTTP (Jest + Supertest y Postman).
+  endpoints y control de acceso (pytest + httpx, EQ-01), lógica y componentes nuevos de la
+  interfaz (Jest), un recorrido del almacenero en el navegador (Playwright) y un caso de acceso
+  por HTTP en Jest + Supertest y en Postman. Por el plazo, no se amplían más las suites externas.
 - **FR-019**: EQ-01 DEBE ampliarse con los endpoints nuevos: cada rol no autorizado recibe 403, sin
   sesión 401, y ningún usuario ve datos de otro almacén u órgano.
 - **FR-020**: EQ-04 DEBE medir el panel y el resumen con 20 usuarios simultáneos, sin cambiar la
@@ -226,7 +260,9 @@ paneles de otros roles.
 ### Key Entities
 
 - **Umbral de stock**: cantidad mínima de un producto en un almacén por debajo de la cual se genera
-  una alerta (RF09). Nuevo dato; su ubicación y quién lo fija quedan por aclarar.
+  una alerta (RF09). Nuevo dato de Inventario, por producto y almacén, cargado en los datos de prueba.
+- **Ítem**: ya tiene el indicador activo/inactivo; ahora el administrador lo registra, edita y
+  desactiva.
 - **Panel del almacén**: vista de solo lectura con el stock, las alertas, las solicitudes por
   despachar y los despachos recientes de un almacén.
 - **Resumen de solicitudes**: conteos de un usuario: esperan su firma, respondidas y total por
@@ -249,16 +285,19 @@ paneles de otros roles.
 - **SC-005**: El 95 % de las consultas al panel y al resumen responde en menos de 2 segundos con 20
   usuarios simultáneos (EQ-04).
 - **SC-006**: Los datos de prueba permiten iniciar sesión con los ocho roles de `docs/`.
+- **SC-007**: El administrador registra, edita y desactiva un ítem en menos de 1 minuto cada uno, y un
+  ítem desactivado no aparece en el formulario de una solicitud nueva.
 
 ## Assumptions
 
 - El panel y el resumen son de solo lectura; no agregan acciones nuevas (el despacho sigue en el
   detalle de la solicitud).
-- "Despachos recientes" son los últimos 10 despachos del almacén, sin límite de fecha.
 - El panel se actualiza al abrirlo o con un botón "Actualizar"; no se actualiza solo.
 - El código del órgano de la Dirección de Telemática y Estadística es `DITELE` y el usuario semilla
   es `admin` (nombre "Administrador general"); su contraseña es la de demo, por variable de entorno.
 - La base de producción se reinicia con los datos de prueba si el incremento se publica.
-- Fuera de alcance: el panel de control de HU13/RF12 (jefe de logística y jefe de almacén), las
-  notificaciones de alertas por correo u otros medios, y la gestión de órganos, unidades, almacenes
-  y reglas de aprobación de RF10.
+- 006 es el último incremento y tiene un plazo de dos días. Lo que queda fuera se declara como **no
+  implementado** en el cierre del Sprint 2, no como pospuesto: el panel de control de HU13/RF12
+  (jefe de logística y jefe de almacén), la edición de umbrales por el jefe de almacén (HU10), las
+  notificaciones de alertas y, de RF10, la gestión de usuarios, órganos, unidades, almacenes y
+  reglas de aprobación.
