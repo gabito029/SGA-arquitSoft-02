@@ -14,6 +14,12 @@ describe('ruta de retorno', () => {
     expect(destinoTrasIngreso('u1')).toBe(RUTA_BANDEJA);
   });
 
+  it('sin ruta guardada va a la pantalla inicial de su rol (006)', () => {
+    expect(destinoTrasIngreso('u1', '/items')).toBe('/items');
+    guardarRetorno('/stock', 'u1');
+    expect(destinoTrasIngreso('u1', '/panel-almacen')).toBe('/stock');
+  });
+
   it('el mismo usuario retoma su ruta, una sola vez', () => {
     guardarRetorno('/solicitudes/abc?x=1', 'u1');
     expect(destinoTrasIngreso('u1')).toBe('/solicitudes/abc?x=1');

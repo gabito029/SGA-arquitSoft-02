@@ -47,7 +47,7 @@ contra producción ni fusiona a `main` sin su confirmación. Cada fase termina c
 - [X] T012 [US1] Caso de uso tecnologia/backend/app/modules/reports/aplicacion/consultar_panel_almacen.py
 - [X] T013 [US1] Adaptadores sobre los casos de uso de requests, inventory, catalog e identity, y su armado, en tecnologia/backend/app/modules/reports/infraestructura/adaptadores.py y dependencias.py
 - [X] T014 [US1] Endpoint `GET /api/v1/reportes/panel-almacen` (solo ALMACENERO, sin caché) con `documentar(...)` y registro en `ROUTERS`, en tecnologia/backend/app/modules/reports/presentacion/router.py (contracts/api.md)
-- [ ] T015 [US1] `pytest` en local; commit `feat(reportes): panel del almacenero con stock, alertas y despachos`
+- [X] T015 [US1] `pytest` en local; commit `feat(reportes): panel del almacenero con stock, alertas y despachos`
 
 ---
 
@@ -57,12 +57,12 @@ contra producción ni fusiona a `main` sin su confirmación. Cada fase termina c
 
 **Independent Test**: quickstart §3.
 
-- [ ] T016 [P] [US2] Pruebas unitarias del mapa rol → estado de su nivel y del armado del resumen en tecnologia/backend/tests/unitarias/test_reportes_resumen.py
-- [ ] T017 [P] [US2] Pruebas de integración: 25 solicitudes (más de una página), firmadas y rechazadas por el comandante, aislamiento 1.ª/2.ª DE, aprobación automática que no cuenta para `jalm.sinte`, oficial con actas pendientes, 403 para almacenero, auditor y administrador, en tecnologia/backend/tests/integracion/test_reportes_resumen.py
-- [ ] T018 [US2] Caso de uso `resumen_por_usuario(actor)` en requests (totales por estado sobre todas las visibles y `COUNT(DISTINCT)` de FIRMAR/FIRMAR_ACTA y RECHAZAR del usuario con el mismo filtro de visibilidad) en tecnologia/backend/app/modules/requests/aplicacion/consultar_requerimientos.py y repositorio_postgres.py (research R3)
-- [ ] T019 [US2] Vista `ResumenSolicitudes` y mapa `estado_de_mi_nivel` en tecnologia/backend/app/modules/reports/dominio/vistas.py y caso de uso en tecnologia/backend/app/modules/reports/aplicacion/consultar_resumen.py (data-model.md §3 ResumenSolicitudes)
-- [ ] T020 [US2] Endpoint `GET /api/v1/reportes/resumen` (cinco roles firmantes) en tecnologia/backend/app/modules/reports/presentacion/router.py (contracts/api.md)
-- [ ] T021 [US2] `pytest` en local; commit `feat(reportes): resumen de solicitudes por usuario`
+- [X] T016 [P] [US2] Pruebas unitarias del mapa rol → estado de su nivel y del armado del resumen en tecnologia/backend/tests/unitarias/test_reportes_resumen.py
+- [X] T017 [P] [US2] Pruebas de integración: 25 solicitudes (más de una página), firmadas y rechazadas por el comandante, aislamiento 1.ª/2.ª DE, aprobación automática que no cuenta para `jalm.sinte`, oficial con actas pendientes, 403 para almacenero, auditor y administrador, en tecnologia/backend/tests/integracion/test_reportes_resumen.py
+- [X] T018 [US2] Caso de uso `resumen_por_usuario(actor)` en requests (totales por estado sobre todas las visibles y `COUNT(DISTINCT)` de FIRMAR/FIRMAR_ACTA y RECHAZAR del usuario con el mismo filtro de visibilidad) en tecnologia/backend/app/modules/requests/aplicacion/consultar_requerimientos.py y repositorio_postgres.py (research R3)
+- [X] T019 [US2] Vista `ResumenSolicitudes` y mapa `estado_de_mi_nivel` en tecnologia/backend/app/modules/reports/dominio/vistas.py y caso de uso en tecnologia/backend/app/modules/reports/aplicacion/consultar_resumen.py (data-model.md §3 ResumenSolicitudes)
+- [X] T020 [US2] Endpoint `GET /api/v1/reportes/resumen` (cinco roles firmantes) en tecnologia/backend/app/modules/reports/presentacion/router.py (contracts/api.md)
+- [X] T021 [US2] `pytest` en local; commit `feat(reportes): resumen de solicitudes por usuario`
 
 ---
 
@@ -73,11 +73,11 @@ contra producción ni fusiona a `main` sin su confirmación. Cada fase termina c
 **Independent Test**: quickstart §1. **Recorte P8 (tercero)**: si falta tiempo, se quita solo la
 edición (T025 parcial) y se declara no implementada.
 
-- [ ] T022 [P] [US3] Pruebas unitarias de validación en tecnologia/backend/tests/unitarias/test_gestionar_items.py (data-model.md §4 Ítem.codigo, Ítem.nombre, Ítem.categoria, Ítem.unidad_medida, Ítem.valor_unitario, Ítem.activo)
-- [ ] T023 [P] [US3] Pruebas de integración: 201, 409 `CODIGO_DUPLICADO`, 422 `CAMPO_NO_EDITABLE`, desactivación (deja de listarse, sigue en solicitudes pasadas, 409 `ITEM_INACTIVO`), auditoría en la misma transacción y caché del catálogo invalidada, en tecnologia/backend/tests/integracion/test_items_admin.py
-- [ ] T024 [US3] Caso de uso `GestionarItems` (registrar, editar, desactivar) con `RegistroAuditoria` en tecnologia/backend/app/modules/catalog/aplicacion/gestionar_items.py (data-model.md §4 Ítem.codigo, Ítem.nombre, Ítem.categoria, Ítem.unidad_medida, Ítem.valor_unitario, Ítem.activo)
-- [ ] T025 [US3] Escritura en tecnologia/backend/app/modules/catalog/infraestructura/repositorio_postgres.py, invalidación de la caché tras el commit con invalidar_cache.py y endpoints `POST /catalogo/items`, `PATCH /catalogo/items/{id}`, `POST /catalogo/items/{id}/desactivar` y `?incluir_inactivos=true` en tecnologia/backend/app/modules/catalog/presentacion/router.py (contracts/api.md)
-- [ ] T026 [US3] `pytest` en local; commit `feat(catalogo): alta, edición y desactivación de ítems por el administrador`
+- [X] T022 [P] [US3] Pruebas unitarias de validación en tecnologia/backend/tests/unitarias/test_gestionar_items.py (data-model.md §4 Ítem.codigo, Ítem.nombre, Ítem.categoria, Ítem.unidad_medida, Ítem.valor_unitario, Ítem.activo)
+- [X] T023 [P] [US3] Pruebas de integración: 201, 409 `CODIGO_DUPLICADO`, 422 `CAMPO_NO_EDITABLE`, desactivación (deja de listarse, sigue en solicitudes pasadas, 409 `ITEM_INACTIVO`), auditoría en la misma transacción y caché del catálogo invalidada, en tecnologia/backend/tests/integracion/test_items_admin.py
+- [X] T024 [US3] Caso de uso `GestionarItems` (registrar, editar, desactivar) con `RegistroAuditoria` en tecnologia/backend/app/modules/catalog/aplicacion/gestionar_items.py (data-model.md §4 Ítem.codigo, Ítem.nombre, Ítem.categoria, Ítem.unidad_medida, Ítem.valor_unitario, Ítem.activo)
+- [X] T025 [US3] Escritura en tecnologia/backend/app/modules/catalog/infraestructura/repositorio_postgres.py, invalidación de la caché tras el commit con invalidar_cache.py y endpoints `POST /catalogo/items`, `PATCH /catalogo/items/{id}`, `POST /catalogo/items/{id}/desactivar` y `?incluir_inactivos=true` en tecnologia/backend/app/modules/catalog/presentacion/router.py (contracts/api.md)
+- [X] T026 [US3] `pytest` en local; commit `feat(catalogo): alta, edición y desactivación de ítems por el administrador`
 
 ---
 
@@ -115,7 +115,7 @@ decisiones (DV-12). **Nunca se recorta** (P8).
 - [X] T040 [US4] Actualizar tecnologia/despliegue/desplegar.sh (`up -d --scale api=${REPLICAS_MIN:-2}`) y las variables nuevas en tecnologia/despliegue/generar-env-produccion.sh (sin ejecutar en producción)
 - [X] T041 [US4] Verificar en local que `docker compose up --scale` funciona a través del proxy y que el proxy rechaza `exec` (quickstart §6.1). Si no funciona, aplicar la opción B (socket con `network_mode: none`) y registrar motivo y riesgo en .specify/memory/constitution.md (PATCH) y en plan.md (Complexity Tracking)
 - [X] T042 [US4] Agregar Ruff y pytest de tecnologia/autoescalador/ al pipeline en .github/workflows/ci.yml
-- [ ] T043 [US4] Commit `feat(despliegue): autoescalador de la API con proxy del socket`
+- [X] T043 [US4] Commit `feat(despliegue): autoescalador de la API con proxy del socket`
 
 ---
 
@@ -127,23 +127,23 @@ declara no implementada.
 
 **Independent Test**: quickstart §7.
 
-- [ ] T044 [US6] Mover `crear_cliente` a tecnologia/backend/app/core/redis_cliente.py y re-exportarlo desde tecnologia/backend/app/modules/catalog/infraestructura/cache_redis.py (research R16)
-- [ ] T045 [P] [US6] Pruebas unitarias del decorador `ResumenConCache` (acierto, fallo, generación nueva, Redis caído → PostgreSQL, valor con solo enteros) en tecnologia/backend/tests/unitarias/test_cache_resumen.py (data-model.md §5)
-- [ ] T046 [US6] Puerto `CacheContadores`, `CacheContadoresRedis`, `SinCache` y decorador `ResumenConCache` en tecnologia/backend/app/modules/reports/dominio/puertos.py, tecnologia/backend/app/modules/reports/infraestructura/cache_resumen.py y tecnologia/backend/app/modules/reports/aplicacion/consultar_resumen.py; variables `RESUMEN_CACHE_ACTIVA` y `RESUMEN_CACHE_SEGUNDOS` en tecnologia/backend/app/core/config.py (data-model.md §5 ContadoresResumen.clave, ContadoresResumen.valor, ContadoresResumen.vencimiento, ContadoresResumen.generacion)
-- [ ] T047 [US6] Puerto `AvisoCambios` en tecnologia/backend/app/modules/requests/dominio/puertos.py (`requerimientos_cambiaron()`), con un adaptador nulo por defecto; los casos de uso de enviar, firmar/rechazar (incluida la aprobación automática), despachar, firmar el acta y anular lo llaman **después del commit**. Reportes lo implementa con `InvalidarResumen` en tecnologia/backend/app/modules/reports/infraestructura/aviso_cambios.py y se conecta en tecnologia/backend/app/main.py, sin que Requerimientos importe Reportes (contracts/operacion.md §5; research R16)
-- [ ] T048 [US6] Pruebas de integración con Redis real (como test_cache_redis_real.py): firma → siguiente resumen actualizado; panel sin claves en Redis; Redis detenido → 200, en tecnologia/backend/tests/integracion/test_cache_resumen_redis.py
-- [ ] T049 [US6] `pytest` en local; commit `feat(reportes): caché de los contadores del resumen en Redis`
+- [X] T044 [US6] Mover `crear_cliente` a tecnologia/backend/app/core/redis_cliente.py y re-exportarlo desde tecnologia/backend/app/modules/catalog/infraestructura/cache_redis.py (research R16)
+- [X] T045 [P] [US6] Pruebas unitarias del decorador `ResumenConCache` (acierto, fallo, generación nueva, Redis caído → PostgreSQL, valor con solo enteros) en tecnologia/backend/tests/unitarias/test_cache_resumen.py (data-model.md §5)
+- [X] T046 [US6] Puerto `CacheContadores`, `CacheContadoresRedis`, `SinCache` y decorador `ResumenConCache` en tecnologia/backend/app/modules/reports/dominio/puertos.py, tecnologia/backend/app/modules/reports/infraestructura/cache_resumen.py y tecnologia/backend/app/modules/reports/aplicacion/consultar_resumen.py; variables `RESUMEN_CACHE_ACTIVA` y `RESUMEN_CACHE_SEGUNDOS` en tecnologia/backend/app/core/config.py (data-model.md §5 ContadoresResumen.clave, ContadoresResumen.valor, ContadoresResumen.vencimiento, ContadoresResumen.generacion)
+- [X] T047 [US6] Puerto `AvisoCambios` en tecnologia/backend/app/modules/requests/dominio/puertos.py (`requerimientos_cambiaron()`), con un adaptador nulo por defecto; los casos de uso de enviar, firmar/rechazar (incluida la aprobación automática), despachar, firmar el acta y anular lo llaman **después del commit**. Reportes lo implementa con `InvalidarResumen` en tecnologia/backend/app/modules/reports/infraestructura/aviso_cambios.py y se conecta en tecnologia/backend/app/main.py, sin que Requerimientos importe Reportes (contracts/operacion.md §5; research R16)
+- [X] T048 [US6] Pruebas de integración con Redis real (como test_cache_redis_real.py): firma → siguiente resumen actualizado; panel sin claves en Redis; Redis detenido → 200, en tecnologia/backend/tests/integracion/test_cache_resumen_redis.py
+- [X] T049 [US6] `pytest` en local; commit `feat(reportes): caché de los contadores del resumen en Redis`
 
 ---
 
 ## Phase 8: EQ-01 y frontend (fase 8 del plan)
 
-- [ ] T050 Ampliar tecnologia/backend/tests/integracion/test_eq01_control_acceso.py con la matriz de contracts/api.md; `ruff check .` y `pytest --cov` (≥ 60 % en módulos críticos); commit `test(eq01): control de acceso de reportes y gestión de ítems`
-- [ ] T051 [P] [US1] Cliente `obtenerPanelAlmacen` y tipos en tecnologia/frontend/src/api/reportes.ts y src/api/tipos.ts; lógica en src/logica/panel.ts; página src/paginas/PanelAlmacen.tsx (4 secciones, carga, vacío, error, Actualizar) y ruta `/panel` en src/App.tsx
-- [ ] T052 [P] [US2] Cliente `obtenerResumen`, lógica de tarjetas → filtro en tecnologia/frontend/src/logica/resumen.ts y componente src/componentes/ResumenTarjetas.tsx arriba de src/paginas/Bandeja.tsx
-- [ ] T053 [P] [US3] Cliente tecnologia/frontend/src/api/items.ts, validación src/logica/validacionItem.ts y página src/paginas/GestionItems.tsx con ruta `/items` (data-model.md §4 Ítem.codigo, Ítem.nombre, Ítem.unidad_medida, Ítem.valor_unitario)
-- [ ] T054 Pantalla inicial por rol y etiqueta del rol ADMINISTRADOR en tecnologia/frontend/src/logica/navegacion.ts y src/logica/formato.ts (research R8)
-- [ ] T055 Pruebas Jest de T051–T054 en tecnologia/frontend/tests/{logica,api,paginas,componentes}/; `npm run lint` y `npm test -- --coverage` (≥ 60 % en la lógica); commit `feat(frontend): panel del almacenero, resumen de solicitudes y gestión de ítems`
+- [X] T050 Ampliar tecnologia/backend/tests/integracion/test_eq01_control_acceso.py con la matriz de contracts/api.md; `ruff check .` y `pytest --cov` (≥ 60 % en módulos críticos); commit `test(eq01): control de acceso de reportes y gestión de ítems`
+- [X] T051 [P] [US1] Cliente `obtenerPanelAlmacen` y tipos en tecnologia/frontend/src/api/reportes.ts y src/api/tipos.ts; lógica en src/logica/panel.ts; página src/paginas/PanelAlmacen.tsx (4 secciones, carga, vacío, error, Actualizar) y ruta `/panel` en src/App.tsx
+- [X] T052 [P] [US2] Cliente `obtenerResumen`, lógica de tarjetas → filtro en tecnologia/frontend/src/logica/resumen.ts y componente src/componentes/ResumenTarjetas.tsx arriba de src/paginas/Bandeja.tsx
+- [X] T053 [P] [US3] Cliente tecnologia/frontend/src/api/items.ts, validación src/logica/validacionItem.ts y página src/paginas/GestionItems.tsx con ruta `/items` (data-model.md §4 Ítem.codigo, Ítem.nombre, Ítem.unidad_medida, Ítem.valor_unitario)
+- [X] T054 Pantalla inicial por rol y etiqueta del rol ADMINISTRADOR en tecnologia/frontend/src/logica/navegacion.ts y src/logica/formato.ts (research R8)
+- [X] T055 Pruebas Jest de T051–T054 en tecnologia/frontend/tests/{logica,api,paginas,componentes}/; `npm run lint` y `npm test -- --coverage` (≥ 60 % en la lógica); commit `feat(frontend): panel del almacenero, resumen de solicitudes y gestión de ítems`
 
 ---
 
@@ -228,3 +228,24 @@ Hallazgos de la implementación:
   `proxy_connect_timeout 2s` y quedó 40 × 200. Un POST cuya conexión falla **no llegó** a la réplica,
   así que Nginx lo manda a otra (12 × 401 de un login inválido, sin pérdidas); un POST que ya llegó
   nunca se reintenta (sin `non_idempotent`), así que una firma no se aplica dos veces (FR-030).
+- **T017–T021, resumen**: la consulta de conteos une el historial con alias; sin alias, los `EXISTS`
+  del filtro de visibilidad (jefe COLOGE con `paso_por` y rechazos visibles con
+  `rechazados_desde`) se autocorrelacionaban con las filas del propio usuario y la consulta fallaba.
+  Se agregó una prueba del jefe COLOGE. La prueba de la aprobación automática usa ahora un pedido
+  de bajo riesgo (S/ 35.50) con el umbral fijado en 500.
+- **T023, datos de prueba**: el seed no pisa ítems que ya existen (`on_conflict_do_nothing`), así que
+  los ítems creados o editados por una prueba quedaban para las siguientes. `conftest.py` vacía
+  también `item` y el seed lo repone con los mismos UUID fijos.
+- **T046, carrera en la caché**: la generación se lee **una vez** por consulta y lo calculado se
+  guarda bajo esa misma clave; si una invalidación llega mientras se calcula, el valor queda en la
+  generación vieja, que nadie lee. Si Redis falla al invalidar, la caché de esa instancia se pausa
+  60 s (más que el vencimiento de 30 s), así no sirve contadores viejos.
+- **T047, eventos**: además de los de FR-033, el registro de un borrador también avisa (cambia el
+  total del oficial). El aviso se llama en el router, después de cerrar la unidad de trabajo
+  (commit); un fallo del aviso se registra y no convierte en error la escritura confirmada.
+- **T051–T054, frontend**: la ruta del panel quedó en `/panel-almacen` (commit de US1) y el resumen
+  es `componentes/MiResumen.tsx` (no `ResumenTarjetas.tsx`). Tocar "Esperan mi firma" lleva a
+  `/bandeja?estado=<estado de su nivel>` y "Total que veo" a la bandeja sin filtro; la bandeja lee
+  el filtro de la URL. No hay etiquetas de rol en la interfaz (la cabecera muestra el nombre), así
+  que `formato.ts` no cambió; el menú del administrador muestra Ítems y Verificar PDF.
+

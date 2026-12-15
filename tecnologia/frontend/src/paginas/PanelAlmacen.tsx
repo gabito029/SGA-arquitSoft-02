@@ -1,6 +1,6 @@
 // Panel del almacenero (incremento 006, HU14/RF13/RF09): stock con umbral, alertas, aprobadas
 // por despachar y últimos despachos de su almacén, en una sola vista.
-import { AlertTriangle, LayoutDashboard } from 'lucide-react';
+import { AlertTriangle, LayoutDashboard, RefreshCw } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ErrorApi } from '../api/cliente';
@@ -19,9 +19,11 @@ function momento(iso: string | null): string {
 export function PanelAlmacen() {
   const [datos, setDatos] = useState<PanelAlmacenDatos | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [recarga, setRecarga] = useState(0);
 
   useEffect(() => {
     let vigente = true;
+    setError(null);
     panelAlmacen()
       .then((r) => {
         if (vigente) setDatos(r);
@@ -32,7 +34,7 @@ export function PanelAlmacen() {
     return () => {
       vigente = false;
     };
-  }, []);
+  }, [recarga]);
 
   return (
     <main className="contenedor">
@@ -44,6 +46,18 @@ export function PanelAlmacen() {
             <h2>Panel del almacén</h2>
           </div>
         </div>
+        {/* El panel no usa caché (DV-11): Actualizar vuelve a leer el estado actual. */}
+        <button
+          type="button"
+          className="boton--secundario"
+          onClick={() => {
+            setDatos(null);
+            setRecarga((n) => n + 1);
+          }}
+        >
+          <RefreshCw size={18} />
+          Actualizar
+        </button>
       </div>
       {error ? <Mensaje tipo="error">{error}</Mensaje> : null}
       {!datos && !error ? <Cargando /> : null}

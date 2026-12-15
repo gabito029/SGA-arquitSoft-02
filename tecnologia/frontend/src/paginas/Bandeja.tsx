@@ -12,7 +12,7 @@ import {
   ListFilter,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { api, ErrorApi } from '../api/cliente';
 import type { EstadoRequerimiento, PaginaRequerimientos } from '../api/tipos';
 import { useSesion } from '../auth/SesionContexto';
@@ -23,16 +23,24 @@ import { accionPendiente } from '../logica/acciones';
 import { estadosFiltrables, etiquetaEstado, resumenPorTono } from '../logica/estados';
 import { fechaCorta } from '../logica/formato';
 import { MENSAJE_GENERICO } from '../logica/mensajes';
+import { estadoDeLaUrl, PARAMETRO_ESTADO } from '../logica/resumen';
 
 export const TAMANO_PAGINA = 20;
 
 export function Bandeja() {
   const { usuario } = useSesion();
   const [pagina, setPagina] = useState(1);
-  const [estado, setEstado] = useState<EstadoRequerimiento | ''>('');
+  // El filtro vive en la URL (?estado=...): así las tarjetas de "Mi resumen" lo aplican (006).
+  const [parametros, setParametros] = useSearchParams();
+  const filtrables = estadosFiltrables(usuario?.rol);
+  const estado = estadoDeLaUrl(parametros.get(PARAMETRO_ESTADO), filtrables);
   const [datos, setDatos] = useState<PaginaRequerimientos | null>(null);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setPagina(1);
+  }, [estado]);
 
   useEffect(() => {
     let vigente = true;
@@ -103,12 +111,13 @@ export function Bandeja() {
           id="filtro-estado"
           value={estado}
           onChange={(e) => {
-            setEstado(e.target.value as EstadoRequerimiento | '');
+            const valor = e.target.value as EstadoRequerimiento | '';
+            setParametros(valor ? { [PARAMETRO_ESTADO]: valor } : {});
             setPagina(1);
           }}
         >
           <option value="">Todos</option>
-          {estadosFiltrables(usuario?.rol).map((e) => (
+          {filtrables.map((e) => (
             <option key={e} value={e}>
               {etiquetaEstado(e)}
             </option>

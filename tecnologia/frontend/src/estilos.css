@@ -1291,3 +1291,23 @@ button:disabled,
   background: #fdecec;
   font-weight: 600;
 }
+
+/* Resumen personal arriba de la bandeja (006, HU15). */
+.mi-resumen {
+  padding-bottom: 0;
+}
+
+/* Tarjetas del resumen que filtran la bandeja (006, research R8). */
+.resumen__enlace {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.resumen__enlace:hover .resumen__etiqueta,
+.resumen__enlace:focus-visible .resumen__etiqueta {
+  text-decoration: underline;
+}

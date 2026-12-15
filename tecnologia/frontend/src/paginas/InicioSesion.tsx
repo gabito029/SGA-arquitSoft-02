@@ -9,6 +9,7 @@ import type { Token } from '../api/tipos';
 import { useSesion } from '../auth/SesionContexto';
 import { Campo, Formulario } from '../componentes/Formulario';
 import { MENSAJE_GENERICO } from '../logica/mensajes';
+import { inicioPorRol } from '../logica/navegacion';
 import { destinoTrasIngreso, RUTA_BANDEJA } from '../logica/retorno';
 
 export { RUTA_BANDEJA };
@@ -47,7 +48,7 @@ export function InicioSesion() {
         usuario: usuario.trim(),
         contrasena,
       });
-      setDestino(destinoTrasIngreso(respuesta.usuario.id));
+      setDestino(destinoTrasIngreso(respuesta.usuario.id, inicioPorRol(respuesta.usuario.rol)));
       guardarSesion(respuesta);
     } catch (e) {
       setError(e instanceof ErrorApi ? e.message : MENSAJE_GENERICO);

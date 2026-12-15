@@ -4,11 +4,13 @@ import { LucideProvider } from 'lucide-react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import type { ReactNode } from 'react';
 import { RUTA_INGRESO, RutaProtegida } from './auth/RutaProtegida';
-import { SesionProveedor } from './auth/SesionContexto';
+import { SesionProveedor, useSesion } from './auth/SesionContexto';
 import { Encabezado } from './componentes/Encabezado';
-import { ROLES_ALMACEN } from './logica/navegacion';
+import { MiResumen } from './componentes/MiResumen';
+import { inicioPorRol, ROLES_ALMACEN, RUTA_ITEMS, RUTA_PANEL } from './logica/navegacion';
 import { Bandeja } from './paginas/Bandeja';
 import { DetalleSolicitud } from './paginas/DetalleSolicitud';
+import { GestionItems } from './paginas/GestionItems';
 import { InicioSesion, RUTA_BANDEJA } from './paginas/InicioSesion';
 import { NuevaSolicitud } from './paginas/NuevaSolicitud';
 import { PanelAlmacen } from './paginas/PanelAlmacen';
@@ -21,6 +23,12 @@ function Protegida({ children, soloOficial = false }: { children: ReactNode; sol
   );
 }
 
+/** Rutas desconocidas: a la pantalla inicial del rol (006, research R8). */
+function Inicio() {
+  const { usuario } = useSesion();
+  return <Navigate to={usuario ? inicioPorRol(usuario.rol) : RUTA_BANDEJA} replace />;
+}
+
 export function Rutas() {
   return (
     <>
@@ -31,6 +39,7 @@ export function Rutas() {
           path={RUTA_BANDEJA}
           element={
             <Protegida>
+              <MiResumen />
               <Bandeja />
             </Protegida>
           }
@@ -60,10 +69,18 @@ export function Rutas() {
           }
         />
         <Route
-          path="/panel-almacen"
+          path={RUTA_PANEL}
           element={
             <RutaProtegida roles={['ALMACENERO']}>
               <PanelAlmacen />
+            </RutaProtegida>
+          }
+        />
+        <Route
+          path={RUTA_ITEMS}
+          element={
+            <RutaProtegida roles={['ADMINISTRADOR']}>
+              <GestionItems />
             </RutaProtegida>
           }
         />
@@ -75,7 +92,7 @@ export function Rutas() {
             </Protegida>
           }
         />
-        <Route path="*" element={<Navigate to={RUTA_BANDEJA} replace />} />
+        <Route path="*" element={<Inicio />} />
       </Routes>
     </>
   );

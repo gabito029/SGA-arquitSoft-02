@@ -33,7 +33,7 @@ export function fijarToken(token: string | null): void {
   tokenActual = token;
 }
 
-export type Metodo = 'GET' | 'POST' | 'PUT';
+export type Metodo = 'GET' | 'POST' | 'PUT' | 'PATCH';
 
 export interface OpcionesSolicitud {
   metodo?: Metodo;
@@ -156,4 +156,5 @@ export const api = {
     solicitar<T>(ruta, { parametros }),
   post: <T>(ruta: string, cuerpo?: unknown) => solicitar<T>(ruta, { metodo: 'POST', cuerpo }),
   put: <T>(ruta: string, cuerpo?: unknown) => solicitar<T>(ruta, { metodo: 'PUT', cuerpo }),
+  patch: <T>(ruta: string, cuerpo?: unknown) => solicitar<T>(ruta, { metodo: 'PATCH', cuerpo }),
 };

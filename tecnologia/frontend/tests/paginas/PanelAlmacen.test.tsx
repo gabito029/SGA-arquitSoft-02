@@ -1,5 +1,6 @@
 // 006 (HU14): panel del almacenero.
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { PanelAlmacen } from '../../src/paginas/PanelAlmacen';
 import { ITEM_INT_1, ITEM_INT_2 } from '../apoyo/catalogo';
@@ -102,5 +103,19 @@ describe('PanelAlmacen', () => {
     );
     renderizar();
     expect(await screen.findByRole('alert')).toHaveTextContent('Su rol no permite');
+  });
+
+  it('Actualizar vuelve a pedir el panel (sin caché, DV-11)', async () => {
+    const fetchSimulado = simularFetch(
+      respuesta(200, PANEL),
+      respuesta(200, { ...PANEL, alertas: [] }),
+    );
+    renderizar();
+    expect(await screen.findByText('Alertas de stock')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /Actualizar/ }));
+    expect(
+      await screen.findByText('Ningún material está por debajo de su umbral.'),
+    ).toBeInTheDocument();
+    expect(fetchSimulado).toHaveBeenCalledTimes(2);
   });
 });

@@ -38,3 +38,18 @@ export interface PanelAlmacenDatos {
 export function panelAlmacen(): Promise<PanelAlmacenDatos> {
   return api.get<PanelAlmacenDatos>('/reportes/panel-almacen');
 }
+
+// Resumen de mis solicitudes (GET /api/v1/reportes/resumen; incremento 006, HU15).
+export interface ResumenSolicitudes {
+  estado_de_mi_nivel: string | null;
+  esperan_mi_firma: number;
+  respondidas: number;
+  firmadas: number;
+  rechazadas: number;
+  totales_por_estado: Record<string, number>;
+  total: number;
+}
+
+export function resumenSolicitudes(): Promise<ResumenSolicitudes> {
+  return api.get<ResumenSolicitudes>('/reportes/resumen');
+}
