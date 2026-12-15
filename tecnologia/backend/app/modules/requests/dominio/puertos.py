@@ -95,6 +95,17 @@ class FiltroVisibilidad:
 
 
 @dataclass(frozen=True)
+class DespachoRegistrado:
+    """Un despacho del historial (acción DESPACHAR): para el panel del almacenero (006)."""
+
+    requerimiento_id: uuid.UUID
+    codigo: str
+    unidad_id: uuid.UUID
+    usuario_id: uuid.UUID
+    ocurrido_en: datetime
+
+
+@dataclass(frozen=True)
 class Pagina:
     elementos: list[Requerimiento]
     total: int
@@ -168,6 +179,10 @@ class RepositorioRequerimientos(Protocol):
         page: int,
         size: int,
     ) -> Pagina: ...
+
+    def despachos_recientes(self, almacen_id: uuid.UUID, limite: int) -> list[DespachoRegistrado]:
+        """Los últimos despachos del almacén, del más nuevo al más antiguo."""
+        ...
 
 
 class ConsultaCatalogo(Protocol):

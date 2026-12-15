@@ -7,7 +7,8 @@ export type Rol =
   | 'JEFE_LOGISTICA_COLOGE'
   | 'JEFE_ALMACEN'
   | 'ALMACENERO'
-  | 'AUDITOR';
+  | 'AUDITOR'
+  | 'ADMINISTRADOR';
 
 export type Categoria = 'INTENDENCIA' | 'MATERIAL_GUERRA';
 

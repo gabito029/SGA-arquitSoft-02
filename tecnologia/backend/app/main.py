@@ -13,6 +13,7 @@ from app.core.salud import router as router_salud
 from app.modules.catalog.presentacion.router import router as router_catalogo
 from app.modules.identity.presentacion.router import router as router_identidad
 from app.modules.inventory.presentacion.router import router as router_inventario
+from app.modules.reports.presentacion.router import router as router_reportes
 from app.modules.requests.presentacion.router import router as router_requerimientos
 from app.modules.requests.presentacion.router_documentos import router as router_documentos
 
@@ -23,6 +24,7 @@ ROUTERS = (
     router_requerimientos,
     router_documentos,
     router_inventario,
+    router_reportes,
 )
 
 

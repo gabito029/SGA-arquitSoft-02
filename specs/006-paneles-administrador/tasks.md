@@ -39,14 +39,14 @@ contra producción ni fusiona a `main` sin su confirmación. Cada fase termina c
 
 **Independent Test**: quickstart §2.
 
-- [ ] T007 [P] [US1] Pruebas unitarias de la regla de alerta (menor alerta, igual no, 0 alerta) y del orden de las secciones con dobles de los puertos, en tecnologia/backend/tests/unitarias/test_reportes_panel.py
-- [ ] T008 [P] [US1] Pruebas de integración: secciones, aislamiento SINTE/SMGE, almacenero sin almacén (200 vacío), despacho que mueve la solicitud a "recientes" y baja el stock, en tecnologia/backend/tests/integracion/test_reportes_panel.py
-- [ ] T009 [P] [US1] Caso de uso `stock_con_umbral(almacen_id)` en tecnologia/backend/app/modules/inventory/aplicacion/servicio_despacho.py y su consulta en tecnologia/backend/app/modules/inventory/infraestructura/repositorio_postgres.py
-- [ ] T010 [P] [US1] Casos de uso `despachos_recientes(almacen_id, limite=10)` (historial con acción DESPACHAR) y `por_despachar(actor)` (todas las APROBADA, de la más antigua a la más nueva) en tecnologia/backend/app/modules/requests/aplicacion/consultar_requerimientos.py y tecnologia/backend/app/modules/requests/infraestructura/repositorio_postgres.py (research R4)
-- [ ] T011 [US1] Crear tecnologia/backend/app/modules/reports/ con `dominio/vistas.py` (PanelAlmacen y regla de alerta) y `dominio/puertos.py` (LecturaRequerimientos, LecturaInventario, LecturaCatalogo) (data-model.md §3 PanelAlmacen)
-- [ ] T012 [US1] Caso de uso tecnologia/backend/app/modules/reports/aplicacion/consultar_panel_almacen.py
-- [ ] T013 [US1] Adaptadores sobre los casos de uso de requests, inventory, catalog e identity, y su armado, en tecnologia/backend/app/modules/reports/infraestructura/adaptadores.py y dependencias.py
-- [ ] T014 [US1] Endpoint `GET /api/v1/reportes/panel-almacen` (solo ALMACENERO, sin caché) con `documentar(...)` y registro en `ROUTERS`, en tecnologia/backend/app/modules/reports/presentacion/router.py (contracts/api.md)
+- [X] T007 [P] [US1] Pruebas unitarias de la regla de alerta (menor alerta, igual no, 0 alerta) y del orden de las secciones con dobles de los puertos, en tecnologia/backend/tests/unitarias/test_reportes_panel.py
+- [X] T008 [P] [US1] Pruebas de integración: secciones, aislamiento SINTE/SMGE, almacenero sin almacén (200 vacío), despacho que mueve la solicitud a "recientes" y baja el stock, en tecnologia/backend/tests/integracion/test_reportes_panel.py
+- [X] T009 [P] [US1] Caso de uso `stock_con_umbral(almacen_id)` en tecnologia/backend/app/modules/inventory/aplicacion/servicio_despacho.py y su consulta en tecnologia/backend/app/modules/inventory/infraestructura/repositorio_postgres.py
+- [X] T010 [P] [US1] Casos de uso `despachos_recientes(almacen_id, limite=10)` (historial con acción DESPACHAR) y `por_despachar(actor)` (todas las APROBADA, de la más antigua a la más nueva) en tecnologia/backend/app/modules/requests/aplicacion/consultar_requerimientos.py y tecnologia/backend/app/modules/requests/infraestructura/repositorio_postgres.py (research R4)
+- [X] T011 [US1] Crear tecnologia/backend/app/modules/reports/ con `dominio/vistas.py` (PanelAlmacen y regla de alerta) y `dominio/puertos.py` (LecturaRequerimientos, LecturaInventario, LecturaCatalogo) (data-model.md §3 PanelAlmacen)
+- [X] T012 [US1] Caso de uso tecnologia/backend/app/modules/reports/aplicacion/consultar_panel_almacen.py
+- [X] T013 [US1] Adaptadores sobre los casos de uso de requests, inventory, catalog e identity, y su armado, en tecnologia/backend/app/modules/reports/infraestructura/adaptadores.py y dependencias.py
+- [X] T014 [US1] Endpoint `GET /api/v1/reportes/panel-almacen` (solo ALMACENERO, sin caché) con `documentar(...)` y registro en `ROUTERS`, en tecnologia/backend/app/modules/reports/presentacion/router.py (contracts/api.md)
 - [ ] T015 [US1] `pytest` en local; commit `feat(reportes): panel del almacenero con stock, alertas y despachos`
 
 ---

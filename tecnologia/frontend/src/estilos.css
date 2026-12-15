@@ -1272,3 +1272,22 @@ button:disabled,
     text-align: right;
   }
 }
+
+/* Panel del almacenero (006): alertas de stock y filas bajo umbral. */
+.lista-alertas,
+.lista-despachos {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+.lista-alertas li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #8a1c1c;
+}
+.fila--alerta td {
+  background: #fdecec;
+  font-weight: 600;
+}

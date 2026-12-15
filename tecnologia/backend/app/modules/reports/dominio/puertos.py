@@ -1,0 +1,64 @@
+"""Lo que Reportes necesita de los demás módulos; lo dan adaptadores sobre sus casos de uso."""
+
+import uuid
+from dataclasses import dataclass
+from datetime import datetime
+from decimal import Decimal
+from typing import Protocol
+
+from app.modules.reports.dominio.vistas import ItemPanel, Referencia
+
+
+@dataclass(frozen=True)
+class Saldo:
+    item_id: uuid.UUID
+    cantidad: int
+    umbral: int
+
+
+@dataclass(frozen=True)
+class Aprobada:
+    id: uuid.UUID
+    codigo: str
+    unidad: str
+    monto_total: Decimal | None
+    aprobada_en: datetime | None
+
+
+@dataclass(frozen=True)
+class Despacho:
+    id: uuid.UUID
+    codigo: str
+    unidad: str
+    usuario_id: uuid.UUID
+    despachado_en: datetime
+
+
+@dataclass(frozen=True)
+class Lector:
+    """Quién consulta: lo que viaja en el token."""
+
+    id: uuid.UUID
+    rol: str
+    organo_id: uuid.UUID
+    almacen_id: uuid.UUID | None
+
+
+class LecturaInventario(Protocol):
+    def saldos(self, almacen_id: uuid.UUID) -> list[Saldo]: ...
+
+
+class LecturaRequerimientos(Protocol):
+    def por_despachar(self, lector: Lector) -> list[Aprobada]: ...
+
+    def despachos_recientes(self, lector: Lector, limite: int) -> list[Despacho]: ...
+
+
+class LecturaCatalogo(Protocol):
+    def almacen(self, almacen_id: uuid.UUID) -> Referencia | None: ...
+
+    def items(self, ids: list[uuid.UUID]) -> dict[uuid.UUID, ItemPanel]: ...
+
+
+class LecturaUsuarios(Protocol):
+    def nombres(self, ids: list[uuid.UUID]) -> dict[uuid.UUID, str]: ...

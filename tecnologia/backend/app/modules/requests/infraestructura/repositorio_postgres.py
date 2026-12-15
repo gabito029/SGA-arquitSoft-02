@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 
 from app.modules.requests.dominio.estado import AccionHistorial, EstadoRequerimiento
 from app.modules.requests.dominio.puertos import (
+    DespachoRegistrado,
     EntradaHistorial,
     FiltroVisibilidad,
     Pagina,
@@ -203,6 +204,26 @@ class RepositorioRequerimientosPostgres:
             size=size,
             totales_por_estado=totales,
         )
+
+    def despachos_recientes(self, almacen_id: uuid.UUID, limite: int) -> list[DespachoRegistrado]:
+        h, r = HistorialRequerimientoModelo, RequerimientoModelo
+        filas = self._sesion.execute(
+            select(r.id, r.codigo, r.unidad_id, h.usuario_id, h.ocurrido_en)
+            .join(r, r.id == h.requerimiento_id)
+            .where(h.accion == AccionHistorial.DESPACHAR, r.almacen_id == almacen_id)
+            .order_by(h.ocurrido_en.desc(), h.id.desc())
+            .limit(limite)
+        )
+        return [
+            DespachoRegistrado(
+                requerimiento_id=f.id,
+                codigo=f.codigo,
+                unidad_id=f.unidad_id,
+                usuario_id=f.usuario_id,
+                ocurrido_en=f.ocurrido_en,
+            )
+            for f in filas
+        ]
 
     # --- Escritura ---
 

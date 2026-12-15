@@ -42,7 +42,7 @@ describe('menuPorRol', () => {
   it.each<[Rol, string[]]>([
     ['OFICIAL_LOGISTICA', ['Bandeja', 'Nueva solicitud', 'Verificar PDF']],
     ['JEFE_ALMACEN', ['Bandeja', 'Stock', 'Verificar PDF']],
-    ['ALMACENERO', ['Bandeja', 'Stock', 'Verificar PDF']],
+    ['ALMACENERO', ['Bandeja', 'Panel', 'Stock', 'Verificar PDF']],
     ['COMANDANTE_UNIDAD', ['Bandeja', 'Verificar PDF']],
     ['JEFE_LOGISTICA_GU', ['Bandeja', 'Verificar PDF']],
     ['JEFE_LOGISTICA_COLOGE', ['Bandeja', 'Verificar PDF']],

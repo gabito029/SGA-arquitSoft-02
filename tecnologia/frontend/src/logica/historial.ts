@@ -21,6 +21,7 @@ export const ETIQUETAS_ROL: Record<Rol, string> = {
   JEFE_ALMACEN: 'Jefe de almacén',
   ALMACENERO: 'Almacenero',
   AUDITOR: 'Auditor',
+  ADMINISTRADOR: 'Administrador general',
 };
 
 /** Entradas en orden cronológico (la API ya las ordena; se asegura por si acaso). */

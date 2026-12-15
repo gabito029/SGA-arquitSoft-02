@@ -11,6 +11,7 @@ import { Bandeja } from './paginas/Bandeja';
 import { DetalleSolicitud } from './paginas/DetalleSolicitud';
 import { InicioSesion, RUTA_BANDEJA } from './paginas/InicioSesion';
 import { NuevaSolicitud } from './paginas/NuevaSolicitud';
+import { PanelAlmacen } from './paginas/PanelAlmacen';
 import { Stock } from './paginas/Stock';
 import { VerificarDocumento } from './paginas/VerificarDocumento';
 
@@ -55,6 +56,14 @@ export function Rutas() {
           element={
             <RutaProtegida roles={ROLES_ALMACEN}>
               <Stock />
+            </RutaProtegida>
+          }
+        />
+        <Route
+          path="/panel-almacen"
+          element={
+            <RutaProtegida roles={['ALMACENERO']}>
+              <PanelAlmacen />
             </RutaProtegida>
           }
         />

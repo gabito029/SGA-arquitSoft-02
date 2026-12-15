@@ -13,6 +13,9 @@ export function menuPorRol(rol: Rol): OpcionMenu[] {
   if (rol === 'OFICIAL_LOGISTICA') {
     opciones.push({ ruta: '/solicitudes/nueva', etiqueta: 'Nueva solicitud' });
   }
+  if (rol === 'ALMACENERO') {
+    opciones.push({ ruta: '/panel-almacen', etiqueta: 'Panel' });
+  }
   if (ROLES_ALMACEN.includes(rol)) {
     opciones.push({ ruta: '/stock', etiqueta: 'Stock' });
   }
