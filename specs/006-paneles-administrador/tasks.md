@@ -151,21 +151,21 @@ declara no implementada.
 
 Todas contra el Docker Compose **local**; nada contra producción sin confirmación de la autora.
 
-- [ ] T056 [P] [US1] Recorrido Playwright del almacenero en tecnologia/pruebas/e2e/pruebas/panel-almacenero.spec.ts
-- [ ] T057 [P] Caso Supertest de control de acceso de `/reportes/*` e ítems y de `X-Instancia` en tecnologia/pruebas/jest-api/pruebas/reportes.test.ts
-- [ ] T058 [P] Carpeta "006 Reportes" (panel, resumen, alta de ítem, 403) en tecnologia/pruebas/postman/sga-001.postman_collection.json (recortable con P8 si falta tiempo)
-- [ ] T059 [P] Escenario k6 tecnologia/pruebas/k6/eq04_panel.js (20 VU, 5 min, 50 % panel / 50 % resumen, p95 < 2 s, errores < 1 %), con y sin caché del resumen (research R9)
-- [ ] T060 [P] [US4] Script k6 tecnologia/pruebas/k6/eq09_autoescalado.js (tramos de research R17) y tecnologia/pruebas/autoescalado/linea-de-tiempo.sh (log + k6 → csv y json); además, un tramo de **carga constante** medido con el autoescalador apagado, primero con 2 réplicas y luego con 4, para comparar el p95 bajo la misma carga (SC-009)
-- [ ] T061 Ejecutar en local T056–T060 y la prueba EQ-09 de `docs/` (autoescalador apagado); guardar evidencias en evidencias/EQ-01/, evidencias/EQ-04/006-panel/, evidencias/EQ-09/autoescalado/, evidencias/E2E/ y evidencias/NEWMAN/; commit `test(006): E2E, Supertest, Postman, EQ-04 del panel y autoescalado en local`
+- [X] T056 [P] [US1] Recorrido Playwright del almacenero en tecnologia/pruebas/e2e/pruebas/panel-almacenero.spec.ts
+- [X] T057 [P] Caso Supertest de control de acceso de `/reportes/*` e ítems y de `X-Instancia` en tecnologia/pruebas/jest-api/pruebas/reportes.test.ts
+- [X] T058 [P] Carpeta "006 Reportes" (panel, resumen, alta de ítem, 403) en tecnologia/pruebas/postman/sga-001.postman_collection.json (recortable con P8 si falta tiempo)
+- [X] T059 [P] Escenario k6 tecnologia/pruebas/k6/eq04_panel.js (20 VU, 5 min, 50 % panel / 50 % resumen, p95 < 2 s, errores < 1 %), con y sin caché del resumen (research R9)
+- [X] T060 [P] [US4] Script k6 tecnologia/pruebas/k6/eq09_autoescalado.js (tramos de research R17) y tecnologia/pruebas/autoescalado/linea-de-tiempo.sh (log + k6 → csv y json); además, un tramo de **carga constante** medido con el autoescalador apagado, primero con 2 réplicas y luego con 4, para comparar el p95 bajo la misma carga (SC-009)
+- [X] T061 Ejecutar en local T056–T060 y la prueba EQ-09 de `docs/` (autoescalador apagado); guardar evidencias en evidencias/EQ-01/, evidencias/EQ-04/006-panel/, evidencias/EQ-09/autoescalado/, evidencias/E2E/ y evidencias/NEWMAN/; commit `test(006): E2E, Supertest, Postman, EQ-04 del panel y autoescalado en local`
 
 ---
 
 ## Phase 10: Cierre (fase 10 del plan)
 
-- [ ] T062 Verificar en `/docs` (Swagger local) los 5 endpoints nuevos y la nota de `X-Instancia`
-- [ ] T063 Recorrer quickstart.md §1–§7 en local y marcar los resultados
-- [ ] T064 Escribir specs/006-paneles-administrador/cierre.md y actualizar evidencias/README.md con lo **no implementado** del Sprint 2 y su HU/RF: HU13/RF12, HU10 (edición de umbrales), notificaciones de alertas, RF10 (usuarios, órganos, unidades, almacenes, reglas; reactivación de ítems) y todo lo recortado por P8
-- [ ] T065 Commit `docs(006): cierre del incremento y lista de lo no implementado`. **Pedir confirmación a la autora** antes de: desplegar en producción, correr el autoescalado o k6 contra producción, y abrir o fusionar el PR a `main`
+- [X] T062 Verificar en `/docs` (Swagger local) los 5 endpoints nuevos y la nota de `X-Instancia`
+- [X] T063 Recorrer quickstart.md §1–§7 en local y marcar los resultados
+- [X] T064 Escribir specs/006-paneles-administrador/cierre.md y actualizar evidencias/README.md con lo **no implementado** del Sprint 2 y su HU/RF: HU13/RF12, HU10 (edición de umbrales), notificaciones de alertas, RF10 (usuarios, órganos, unidades, almacenes, reglas; reactivación de ítems) y todo lo recortado por P8
+- [X] T065 Commit `docs(006): cierre del incremento y lista de lo no implementado`. **Pedir confirmación a la autora** antes de: desplegar en producción, correr el autoescalado o k6 contra producción, y abrir o fusionar el PR a `main`
 
 ---
 
@@ -248,4 +248,20 @@ Hallazgos de la implementación:
   `/bandeja?estado=<estado de su nivel>` y "Total que veo" a la bandeja sin filtro; la bandeja lee
   el filtro de la URL. No hay etiquetas de rol en la interfaz (la cabecera muestra el nombre), así
   que `formato.ts` no cambió; el menú del administrador muestra Ítems y Verificar PDF.
+- **T056, pantalla inicial en E2E**: `iniciarSesion` espera ahora la pantalla inicial del rol (el
+  almacenero entra a su panel y el administrador a ítems), así que `flujo-completo.spec.ts` sigue
+  pasando sin cambios.
+- **T060–T061, autoescalado en local**: `docker-compose.despliegue.yml` no se puede levantar tal
+  cual en Windows: el autoescalador monta el proyecto en la misma ruta dentro de su contenedor
+  Linux (`/opt/sga/tecnologia`). Por eso el comportamiento del autoescalador quedó verificado con el
+  proyecto de prueba de T041, y la corrida de tramos de `linea-de-tiempo.sh` con el SGA completo
+  (SC-008) queda para el servidor, **con confirmación de la autora**. El script se probó en local
+  con un log de decisiones sintético. Sí se midió en local el tramo de carga constante con el
+  autoescalador apagado (SC-009): 40 VU durante 5 min, p95 de 54,7 ms con 2 réplicas y 40,5 ms con
+  4, 0 % de errores; Nginx repartió entre las 4 réplicas sin reiniciarse. La corrida con 2
+  réplicas es también la prueba EQ-09 de `docs/` (SC-012).
+- **T063, quickstart en local**: §1 ítems (Supertest, Newman y Jest de la página), §2 panel (E2E y
+  Newman), §3 resumen (pytest, Supertest), §4 EQ-01 (896/896), §5 balanceo (T032 y 4 valores de
+  `X-Instancia` al escalar a 4), §6 autoescalado (T041; la corrida de tramos queda para el
+  servidor), §7 caché del resumen (pytest con Redis real y EQ-04 con y sin caché).
 
