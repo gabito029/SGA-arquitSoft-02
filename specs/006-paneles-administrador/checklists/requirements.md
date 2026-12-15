@@ -38,5 +38,7 @@
 - Tres puntos quedan para `/speckit-clarify` sin marcador, por decisión de alcance: el origen del
   umbral de stock (C3), el alcance de la gestión del administrador (US3, escenario 4) y los roles
   que ven el resumen.
-- C1: la constitución debe enmendarse (PATCH) para nombrar HU14, HU15, RF13 y RF14 antes de
-  implementar.
+- C1 resuelto con la constitución v1.6.1; C7 (DV-12) con v1.7.0; C8 y C9 con v1.8.0.
+- Segunda pasada (2026-12-15): US4–US6 y FR-021 a FR-036 revalidados; los 16 puntos siguen
+  cumpliéndose. FR-027 y FR-029 a FR-031 nombran Docker, Nginx y Redis porque son los componentes
+  de `docs/` (C4 nivel 2) y de las desviaciones aprobadas que el pedido cambia.

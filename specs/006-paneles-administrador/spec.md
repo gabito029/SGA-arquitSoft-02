@@ -53,8 +53,8 @@ Según la constitución (principio I), `docs/` prevalece; los conflictos se repo
 | C5 | Reportes lee de otros módulos | Principio V: un módulo nunca usa las tablas ni el repositorio de otro | Reportes solo llama casos de uso de Requerimientos, Inventario y Catálogo; no tiene tablas propias |
 | C6 | Rendimiento del panel (EQ-04) | EQ-04 fija la mezcla 60 % lista, 30 % detalle, 10 % registro con 20 usuarios y p95 < 2 s | La mezcla de `docs/` no cambia. El panel y el resumen se miden en un escenario k6 adicional con la misma medida (p95 < 2 s, 20 usuarios) y se reportan aparte |
 | C7 | Autoescalado de 2 a 4 réplicas | ADR-012 y C4 nivel 2: varias instancias de la API detrás de Nginx; EQ-09: se escala a mano (`--scale api=2`); el despliegue de 004 fija `replicas: 2`. `docs/` no define autoescalado ni un contenedor "autoescalador" | **Desviación DV-12, aprobada en la constitución v1.7.0** (commit 71418a6): el número fijo se reemplaza por un mínimo de 2 y un máximo de 4 que ajusta el autoescalador. El mínimo conserva lo que pide `docs/` (2 instancias); el contenedor nuevo se reporta según los principios I y VIII |
-| C8 | Socket de Docker "de solo lectura salvo lo necesario para escalar" | Principio X: mínimo privilegio. Montar `/var/run/docker.sock`, aun con `:ro`, da control total del motor de Docker (el `:ro` no limita las llamadas a la API) | Riesgo de seguridad. Ver la sección Clarifications (pendiente): proxy del socket que solo permite las llamadas necesarias, o montaje directo aceptado como riesgo documentado |
-| C9 | Caché de los paneles de HU14 y HU15 en Redis | DV-11 (principio VIII): Redis solo para el catálogo; **NO PUEDE** guardar solicitudes, firmas ni stock | El panel contiene stock y solicitudes, así que el pedido contradice DV-11. Ver la sección Clarifications (pendiente): ampliar DV-11 en la misma enmienda o no cachear los paneles |
+| C8 | Socket de Docker "de solo lectura salvo lo necesario para escalar" | Principio X: mínimo privilegio. Montar `/var/run/docker.sock`, aun con `:ro`, da control total del motor de Docker (el `:ro` no limita las llamadas a la API) | **Resuelto (P6)**: proxy del socket con permisos mínimos (FR-027); si `docker compose` no funciona a través del proxy, socket montado en un contenedor sin red ni puertos, con el motivo y el riesgo documentados en el plan y en la constitución |
+| C9 | Caché de los paneles de HU14 y HU15 en Redis | DV-11 (principio VIII): Redis solo para el catálogo; **NO PUEDE** guardar solicitudes, firmas ni stock | **Resuelto (P7)**: DV-11 se amplía en la constitución v1.8.0 (commit e5101e9) **solo** para los contadores agregados del resumen de HU15 (por usuario y estado, sin datos de solicitudes ni firmas). El panel del almacenero (HU14) **no** se cachea: el stock siempre se lee de PostgreSQL |
 | C10 | Nginx `upstream` con `server api:8000 resolve` | ADR-012: Nginx reparte entre las instancias. Desde 003 se usa `proxy_pass` con variable y `resolver 127.0.0.11` para que Nginx vea réplicas nuevas | `resolve` en `upstream` existe en Nginx de código abierto desde la 1.27.3. Se fija una imagen ≥ 1.27.3 y se verifica con `nginx -v`; si no está disponible, se mantiene `proxy_pass` con variable y se documenta el motivo |
 | C11 | EQ-09 con autoescalado | EQ-09: 40 usuarios con 2 instancias, p95 < 2 s, comparando 1 frente a 2 instancias | La medida de `docs/` se conserva y se ejecuta como hasta ahora. La prueba de autoescalado (2 → 4 → 2) es una evidencia adicional en `evidencias/EQ-09/autoescalado/` |
 
@@ -75,6 +75,26 @@ que no entre se declara como no implementado en el cierre del Sprint 2.
   fecha.
 - Q: ¿Dónde aparece el resumen al ingresar? → A: Como tarjetas arriba de la bandeja; tocar una tarjeta
   filtra la bandeja por ese estado o grupo.
+
+### Session 2026-12-15 (segunda pasada: autoescalado, balanceo y caché)
+
+- Q: ¿Cómo accede el autoescalador a Docker sin control total del servidor? → A: Un proxy del socket
+  que permite contenedores (listar, estadísticas, crear, iniciar, detener, borrar) y redes, imágenes
+  y volúmenes solo en lectura; bloquea exec, build, secrets, swarm, plugins y system. Ni el proxy ni
+  el autoescalador publican puertos ni están en la red de la API. Si `docker compose up --scale` no
+  funciona a través del proxy, se pasa al socket montado en un contenedor con `network_mode: none`,
+  sin puertos, y se documentan el motivo y el riesgo en el plan y en la constitución.
+- Q: ¿Cómo se resuelve que la caché de los paneles choque con DV-11? → A: Enmienda v1.8.0 de DV-11
+  limitada: Redis solo guarda los contadores agregados del resumen de HU15 (por usuario y estado,
+  sin datos de solicitudes ni firmas), TTL 30 s, invalidados al enviar, firmar, rechazar, despachar
+  o anular, con caída a PostgreSQL. El panel del almacenero no se cachea.
+- Q: ¿Qué se recorta primero si no alcanza el tiempo? → A: Primero la caché del resumen (US6),
+  luego el `upstream` con `resolve` (se mantiene el `proxy_pass` actual) y luego la edición de
+  ítems. Nunca se recortan el autoescalador, `X-Instancia`, EQ-01 ni pytest.
+- Q: ¿En cuánto tiempo debe el autoescalador ir de 2 a 4 réplicas y volver? → A: Subir a 4 en 5 min
+  como máximo y volver a 2 en 15 min como máximo, bajo la carga de prueba.
+- Q: ¿El autoescalador queda activo siempre en producción? → A: Sí, activo siempre en el despliegue
+  con un interruptor por variable de entorno; la prueba EQ-09 de `docs/` lo apaga mientras corre.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -249,27 +269,30 @@ respondiendo 200.
 
 ---
 
-### User Story 6 - Paneles más rápidos con caché (EQ-04) (Priority: P6)
+### User Story 6 - Resumen de solicitudes más rápido con caché (EQ-04, DV-11 v1.8.0) (Priority: P6)
 
-El panel del almacenero y el resumen de solicitudes se sirven desde una caché compartida por unos
-segundos, sin mostrar datos viejos después de una firma, un rechazo o un despacho.
+Los contadores del resumen de HU15 se sirven desde la caché compartida durante 30 s, sin mostrar
+números viejos después de enviar, firmar, rechazar, despachar o anular. El panel del almacenero no
+se cachea: su stock siempre se lee de la base de datos.
 
-**Why this priority**: mejora el rendimiento de las vistas nuevas; depende de US1 y US2 y de la
-decisión sobre DV-11 (C9).
+**Why this priority**: mejora el rendimiento del resumen, que se consulta en cada ingreso; es lo
+primero que se recorta si falta tiempo (P8).
 
-**Independent Test**: medir el panel con y sin caché en el escenario k6 del panel; firmar o despachar
-y comprobar que la siguiente consulta ya refleja el cambio.
+**Independent Test**: medir el resumen con y sin caché en el escenario k6 del panel; firmar o
+despachar y comprobar que la siguiente consulta ya refleja el cambio.
 
 **Acceptance Scenarios**:
 
-1. **Given** el panel recién consultado, **When** se consulta otra vez dentro del TTL y sin cambios,
-   **Then** se responde desde la caché.
-2. **Given** una firma, un rechazo o un despacho, **When** el usuario afectado consulta su resumen o
-   su panel, **Then** ve los números actualizados, sin esperar el TTL.
-3. **Given** que la caché no está disponible, **When** se consulta el panel o el resumen, **Then** se
-   responde leyendo de la base de datos, sin error.
-4. **Given** dos usuarios distintos, **When** consultan, **Then** ninguno recibe el panel o el
-   resumen del otro.
+1. **Given** el resumen recién consultado, **When** se consulta otra vez dentro de 30 s y sin cambios,
+   **Then** los contadores salen de la caché.
+2. **Given** un envío, una firma, un rechazo, un despacho o una anulación, **When** un usuario
+   consulta su resumen, **Then** ve los números actualizados, sin esperar el TTL.
+3. **Given** que Redis no está disponible, **When** se consulta el resumen, **Then** se responde
+   leyendo de PostgreSQL, sin error.
+4. **Given** dos usuarios distintos, **When** consultan, **Then** ninguno recibe los contadores del
+   otro.
+5. **Given** cualquier consulta del panel del almacenero, **When** se responde, **Then** el stock se
+   leyó de PostgreSQL, nunca de la caché.
 
 ---
 
@@ -295,7 +318,8 @@ y comprobar que la siguiente consulta ya refleja el cambio.
   registra.
 - Alguien escala a mano (por ejemplo, la prueba EQ-09 con 1 instancia): el autoescalador puede
   desactivarse con una variable de entorno para no interferir.
-- Redis cae entre una escritura y la invalidación: al volver, ninguna entrada vive más que el TTL.
+- Redis cae entre una escritura y la invalidación: al volver, ningún contador cacheado vive más de
+  30 s.
 
 ## Requirements *(mandatory)*
 
@@ -380,14 +404,20 @@ y comprobar que la siguiente consulta ya refleja el cambio.
   bajada (5 min), DEBE bajar 1 réplica, sin bajar del mínimo (2). Después de cada cambio, las
   ventanas empiezan de nuevo.
 - **FR-024**: Umbrales, mínimo, máximo, intervalo, ventanas y un interruptor para activarlo o
-  desactivarlo DEBEN leerse de variables de entorno, con los valores anteriores por defecto.
+  desactivarlo DEBEN leerse de variables de entorno, con los valores anteriores por defecto. El
+  autoescalador está activo por defecto en el despliegue; la prueba EQ-09 de `docs/` lo apaga
+  mientras corre.
 - **FR-025**: Cada decisión (subir, bajar o mantener en el límite) DEBE registrarse con fecha y hora,
   CPU medido, réplicas antes y después y motivo, en un log persistente y en la salida del
   contenedor.
 - **FR-026**: Una falla o detención del autoescalador NO DEBE afectar a la API: las réplicas
   existentes siguen atendiendo y se reinician solas como hasta ahora (ADR-013).
-- **FR-027**: El acceso del autoescalador al motor de Docker DEBE limitarse a lo necesario para
-  medir y escalar (principio X); ver la aclaración pendiente C8.
+- **FR-027**: El autoescalador DEBE acceder a Docker solo a través de un proxy del socket que
+  permite contenedores (listar, estadísticas, crear, iniciar, detener, borrar) y redes, imágenes y
+  volúmenes solo en lectura, y bloquea exec, build, secrets, swarm, plugins y system. Ni el proxy ni
+  el autoescalador publican puertos ni comparten la red de la API. Si `docker compose up --scale`
+  no funciona a través del proxy, el socket se monta en el autoescalador con `network_mode: none` y
+  sin puertos, y el motivo y el riesgo se documentan en el plan y en la constitución.
 
 **Balanceo (ADR-012)**
 
@@ -401,15 +431,16 @@ y comprobar que la siguiente consulta ya refleja el cambio.
   el grupo de servidores; si no es posible, se mantiene el mecanismo actual y se documenta el
   motivo (C10).
 
-**Caché de los paneles (EQ-04)**
+**Caché del resumen (EQ-04, DV-11 v1.8.0)**
 
-- **FR-032**: El panel del almacenero y el resumen de solicitudes PUEDEN servirse desde la caché
-  compartida con un TTL configurable entre 30 y 60 s, con una entrada por almacén (panel) y por
-  usuario (resumen); ver la aclaración pendiente C9.
-- **FR-033**: Firmar, rechazar, aprobar automáticamente, despachar, confirmar el acta y anular DEBEN
-  invalidar las entradas afectadas antes de responder, de modo que la siguiente consulta refleje el
-  cambio.
-- **FR-034**: Si la caché falla, el panel y el resumen DEBEN responder leyendo de la base de datos.
+- **FR-032**: Solo los contadores agregados del resumen de HU15 (por usuario y estado: esperan mi
+  firma, firmadas, rechazadas y totales por estado) PUEDEN guardarse en Redis, con TTL de 30 s y una
+  entrada por usuario. NO PUEDEN guardarse datos de solicitudes, firmas ni stock. El panel del
+  almacenero NO DEBE cachearse.
+- **FR-033**: Enviar, firmar, rechazar, despachar o anular una solicitud (incluidas la aprobación
+  automática que ocurre al firmar y la firma del acta) DEBE invalidar los contadores cacheados antes
+  de responder, de modo que la siguiente consulta de cualquier usuario refleje el cambio.
+- **FR-034**: Si Redis falla, el resumen DEBE responder leyendo de PostgreSQL, sin error.
 
 **Pruebas del autoescalado**
 
@@ -434,7 +465,8 @@ y comprobar que la siguiente consulta ya refleja el cambio.
 - **Decisión de escalado**: fecha y hora, CPU promedio medido, réplicas antes y después, motivo.
 - **Política de escalado**: umbral alto y bajo, ventanas de subida y bajada, intervalo, mínimo y
   máximo de réplicas, activo o no.
-- **Entrada de caché de un panel**: clave por almacén o por usuario, contenido y vencimiento.
+- **Contadores cacheados del resumen**: por usuario, solo números por estado y grupo; vencen a los
+  30 s o al invalidarse.
 
 ## Success Criteria *(mandatory)*
 
@@ -453,13 +485,14 @@ y comprobar que la siguiente consulta ya refleja el cambio.
 - **SC-006**: Los datos de prueba permiten iniciar sesión con los ocho roles de `docs/`.
 - **SC-007**: El administrador registra, edita y desactiva un ítem en menos de 1 minuto cada uno, y un
   ítem desactivado no aparece en el formulario de una solicitud nueva.
-- **SC-008**: Con la carga del script de autoescalado, las réplicas pasan de 2 a 4 y vuelven a 2 sin
-  intervención, y el 100 % de las decisiones queda registrado con CPU y réplicas.
+- **SC-008**: Con la carga del script de autoescalado, las réplicas pasan de 2 a 4 en 5 minutos como
+  máximo y vuelven a 2 en 15 minutos como máximo después de bajar la carga, sin intervención, y el
+  100 % de las decisiones queda registrado con CPU y réplicas.
 - **SC-009**: Durante la prueba de autoescalado, menos del 1 % de las peticiones falla y el p95 de
   cada tramo se reporta; con 4 réplicas, el p95 es menor que con 2 bajo la misma carga.
 - **SC-010**: Al detener una réplica, el 100 % de las peticiones de lectura sigue respondiendo bien.
-- **SC-011**: Después de una firma o un despacho, la siguiente consulta del panel o del resumen
-  refleja el cambio en el 100 % de los casos probados.
+- **SC-011**: Después de un envío, una firma, un rechazo, un despacho o una anulación, la siguiente
+  consulta del panel o del resumen refleja el cambio en el 100 % de los casos probados.
 - **SC-012**: La medida de EQ-09 de `docs/` (40 usuarios, 2 instancias, p95 < 2 s) se sigue
   cumpliendo.
 
@@ -473,6 +506,9 @@ y comprobar que la siguiente consulta ya refleja el cambio.
 - La base de producción se reinicia con los datos de prueba si el incremento se publica.
 - El autoescalador solo corre en el despliegue (`docker-compose.despliegue.yml`); el entorno local
   sigue sin él. Escala con las imágenes ya construidas, sin reconstruir.
+- Orden de recorte si falta tiempo (P8): la caché del resumen (US6), luego el `upstream` con
+  `resolve` (se mantiene el `proxy_pass` actual) y luego la edición de ítems. Lo recortado se declara
+  no implementado. Nunca se recortan el autoescalador, `X-Instancia`, EQ-01 ni pytest.
 - El servidor de producción tiene CPU suficiente para 4 réplicas; si no la tiene, el máximo se baja
   por variable de entorno y se documenta.
 - 006 es el último incremento y tiene un plazo de dos días. Lo que queda fuera se declara como **no
