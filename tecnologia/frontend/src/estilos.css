@@ -39,6 +39,9 @@
   --color-exito-fondo: #e4efdb;
   --color-aviso: #774b00;
   --color-aviso-fondo: #fbefd3;
+  /* Informativo (007): el aviso de pedido inusual no es error ni advertencia de bloqueo. */
+  --color-info: #1d4f7a;
+  --color-info-fondo: #e7eef5;
 
   /* Estados (T108): mismo color en insignias, resumen, línea de tiempo y sellos */
   --estado-neutral-texto: #4c5052;
@@ -320,6 +323,60 @@ button:disabled,
   background: var(--color-aviso-fondo);
   border-color: var(--color-aviso);
   color: var(--color-aviso);
+}
+
+/* --- Aviso de pedido inusual (007; HU16, RF15): informativo, nunca de error --- */
+.aviso-inusual {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 16px 0;
+  padding: 12px 14px;
+  border-radius: var(--radio);
+  border-left: 4px solid var(--color-info);
+  background: var(--color-info-fondo);
+  color: var(--color-texto);
+}
+
+.aviso-inusual__icono {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--color-info);
+}
+
+.aviso-inusual__titulo {
+  margin: 0 0 4px;
+  font-size: 1rem;
+  color: var(--color-info);
+}
+
+.aviso-inusual p {
+  margin: 0 0 6px;
+}
+
+.aviso-inusual__lista {
+  margin: 0 0 6px;
+  padding-left: 18px;
+}
+
+.aviso-inusual__nota {
+  color: var(--color-texto-suave);
+  font-size: 0.875rem;
+}
+
+.item__inusual {
+  flex-basis: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding-left: 26px;
+  color: var(--color-info);
+  font-size: 0.875rem;
+}
+
+.item__inusual svg {
+  flex-shrink: 0;
+  margin-top: 3px;
 }
 
 /* --- Carga --- */

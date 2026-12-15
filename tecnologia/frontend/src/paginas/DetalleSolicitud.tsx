@@ -33,6 +33,7 @@ import type {
   Requerimiento,
   Verificacion,
 } from '../api/tipos';
+import { AvisoInusual, NotaItemInusual } from '../componentes/AvisoInusual';
 import { Cargando } from '../componentes/Cargando';
 import { DialogoConfirmacion } from '../componentes/DialogoConfirmacion';
 import { RevisionDocumento } from '../componentes/CasillaRevision';
@@ -110,6 +111,11 @@ function ListaFirmas({ firmas }: { firmas: Firma[] }) {
 
 type CuerpoDespacho = { items: { item_id: string; cantidad: number }[] };
 type CuerpoActa = { items: { item_id: string; cantidad_recibida: number; observacion?: string }[] };
+
+/** Motivo del detector para un ítem, si fue marcado (007). */
+function motivoInusual(req: Requerimiento, itemId: string): string | undefined {
+  return req.aviso_inusual?.items.find((m) => m.item_id === itemId)?.motivo;
+}
 
 export function DetalleSolicitud() {
   const { id } = useParams<{ id: string }>();
@@ -338,6 +344,8 @@ export function DetalleSolicitud() {
             </ul>
           </header>
 
+          <AvisoInusual aviso={req.aviso_inusual} />
+
           <section className="seccion" aria-labelledby="titulo-items">
             <h3 id="titulo-items">
               <Package />
@@ -351,6 +359,7 @@ export function DetalleSolicitud() {
                     {i.item.codigo} — {i.item.nombre}
                   </span>
                   <strong>{cantidadConUnidad(i.cantidad_solicitada, i.item.unidad_medida)}</strong>
+                  <NotaItemInusual motivo={motivoInusual(req, i.item.id)} />
                   {i.cantidad_despachada != null || i.cantidad_recibida != null || i.observacion ? (
                     <span className="item__detalle">
                       {i.cantidad_despachada != null ? (

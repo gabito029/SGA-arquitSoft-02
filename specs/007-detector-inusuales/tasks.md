@@ -141,12 +141,12 @@ la precisión queda medida.
 
 ## Phase 6: Frontend
 
-- [ ] T026 [P] [US1] Agregar el tipo `AvisoInusual` y el campo `aviso_inusual` en
+- [X] T026 [P] [US1] Agregar el tipo `AvisoInusual` y el campo `aviso_inusual` en
   `FE/src/api/tipos.ts`
-- [ ] T027 [US1] Escribir el componente `FE/src/componentes/AvisoInusual.tsx` (aviso general
+- [X] T027 [US1] Escribir el componente `FE/src/componentes/AvisoInusual.tsx` (aviso general
   informativo, con `role="status"` y sin estilo de error) y la nota por ítem en
   `FE/src/paginas/DetalleSolicitud.tsx`. Agregar los estilos en `FE/src/estilos.css`
-- [ ] T028 [P] [US1] Escribir las pruebas de Jest en `FE/tests/componentes/AvisoInusual.test.tsx`
+- [X] T028 [P] [US1] Escribir las pruebas de Jest en `FE/tests/componentes/AvisoInusual.test.tsx`
   y ampliar `FE/tests/paginas/DetalleSolicitud.test.tsx`: con aviso, sin aviso, y que las acciones
   de firma sigan disponibles
 
@@ -201,4 +201,6 @@ T026 tipos.ts               ‖   T028 pruebas de Jest (después de T027)
   `LecturaPedidosAprobadosPostgres` se escribió junto con él.
 - **T021**: no hizo falta cambiar el código de T014: las pruebas de T020 pasaron a la primera,
   incluido un error SQL real dentro del SAVEPOINT (el envío se confirma igual).
+- **T027**: colores nuevos `--color-info` y `--color-info-fondo` (azul informativo, no el ámbar de
+  advertencia ni el rojo de error); `contraste.test.ts` verifica que cumplen WCAG AA.
 

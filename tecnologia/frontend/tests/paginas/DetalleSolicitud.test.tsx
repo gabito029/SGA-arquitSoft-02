@@ -6,6 +6,7 @@ import type { Firma } from '../../src/api/tipos';
 import { ETIQUETAS_ESTADO } from '../../src/logica/estados';
 import { DetalleSolicitud } from '../../src/paginas/DetalleSolicitud';
 import { requerimiento } from '../apoyo/catalogo';
+import { AVISO } from '../apoyo/aviso';
 import { documento } from '../apoyo/documento';
 import { respuesta, simularFetch } from '../apoyo/respuestas';
 
@@ -46,6 +47,26 @@ async function firmarConfirmando() {
   await usuario.click(await screen.findByRole('checkbox', { name: 'He revisado el documento' }));
   await usuario.click(screen.getByRole('button', { name: 'Sí, firmar' }));
 }
+
+describe('DetalleSolicitud: aviso de pedido inusual (007)', () => {
+  it('con aviso: lo muestra, marca el ítem y deja Firmar y Rechazar', async () => {
+    simularFetch(respuesta(200, { ...PENDIENTE, aviso_inusual: AVISO }), respuesta(200, []));
+    renderizar();
+    const aviso = await screen.findByRole('status', { name: 'Pedido inusual' });
+    expect(aviso).toHaveTextContent('cantidades inusuales en 1 ítem');
+    expect(screen.getByText(/Pedido inusual:/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Firmar' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Rechazar' })).toBeEnabled();
+  });
+
+  it('sin aviso: no muestra nada y las acciones siguen iguales', async () => {
+    simularFetch(respuesta(200, { ...PENDIENTE, aviso_inusual: null }), respuesta(200, []));
+    renderizar();
+    expect(await screen.findByRole('button', { name: 'Firmar' })).toBeInTheDocument();
+    expect(screen.queryByRole('status', { name: 'Pedido inusual' })).not.toBeInTheDocument();
+    expect(screen.queryByText(/Pedido inusual:/)).not.toBeInTheDocument();
+  });
+});
 
 describe('DetalleSolicitud', () => {
   it('muestra Firmar y Rechazar solo si la API los permite', async () => {
