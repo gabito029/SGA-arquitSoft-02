@@ -8,6 +8,7 @@ from fastapi import FastAPI
 
 from app.core.cabeceras import CacheControlPorDefecto
 from app.core.documentacion import ETIQUETAS, TITULO, VERSION, portada
+from app.core.instancia import CabeceraInstancia
 from app.core.manejadores_errores import registrar_manejadores
 from app.core.salud import router as router_salud
 from app.modules.catalog.presentacion.router import router as router_catalogo
@@ -38,6 +39,8 @@ def crear_app() -> FastAPI:
     registrar_manejadores(app)
     # Sin Cache-Control propio, la respuesta es no-store: ninguna CDN guarda datos por usuario.
     app.add_middleware(CacheControlPorDefecto)
+    # Qué réplica atendió (006, US5): se agrega al final para estar también en los errores.
+    app.add_middleware(CabeceraInstancia)
     for router in ROUTERS:
         app.include_router(router)
     return app

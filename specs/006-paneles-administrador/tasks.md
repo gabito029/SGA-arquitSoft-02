@@ -89,12 +89,12 @@ solo idempotentes). Va antes de US4 porque el autoescalador depende de que Nginx
 **Independent Test**: quickstart §5. **Recorte P8 (segundo)**: si `resolve` no está disponible o
 falta tiempo, se deja `proxy_pass` con variable (T030) y se documenta; `X-Instancia` nunca se recorta.
 
-- [ ] T027 [P] [US5] Middleware `X-Instancia` (hostname del contenedor) registrado en `crear_app`, también en respuestas de error, en tecnologia/backend/app/core/instancia.py y tecnologia/backend/app/main.py (contracts/operacion.md §4)
-- [ ] T028 [P] [US5] Pruebas: `X-Instancia` presente en 200, 401, 403, 404, 422 y `/health`, en tecnologia/backend/tests/integracion/test_instancia.py
-- [ ] T029 [US5] Fijar `FROM nginx:1.28-alpine` en tecnologia/frontend/Dockerfile y verificar en local `docker run --rm nginx:1.28-alpine nginx -v` (≥ 1.27.3) (research R15)
-- [ ] T030 [US5] `upstream api_sga` (zone, least_conn, `server api:8000 resolve`) en tecnologia/nginx/default.conf.template y `proxy_pass http://api_sga;` con `proxy_next_upstream error timeout http_502 http_503`, 2 intentos y 5 s, sin `non_idempotent`, en tecnologia/nginx/rutas.conf; validar con `nginx -t` en local (contracts/operacion.md §3)
-- [ ] T031 [US5] Documentar `X-Instancia` y el balanceo en la portada de Swagger (tecnologia/backend/app/core/documentacion.py)
-- [ ] T032 [US5] Verificación local (quickstart §5): con 2 réplicas, ≥ 2 valores de `X-Instancia`; al escalar a 3, aparece un tercer valor en ≤ 20 s sin reiniciar Nginx (descubrimiento con `resolve`); con una réplica detenida, las lecturas responden 200; un POST de firma enviado mientras su réplica cae **no** se reintenta en otra (un solo efecto o 409 `ESTADO_CAMBIADO`, FR-030). Commit `feat(balanceo): cabecera X-Instancia y upstream con least_conn`
+- [X] T027 [P] [US5] Middleware `X-Instancia` (hostname del contenedor) registrado en `crear_app`, también en respuestas de error, en tecnologia/backend/app/core/instancia.py y tecnologia/backend/app/main.py (contracts/operacion.md §4)
+- [X] T028 [P] [US5] Pruebas: `X-Instancia` presente en 200, 401, 403, 404, 422 y `/health`, en tecnologia/backend/tests/integracion/test_instancia.py
+- [X] T029 [US5] Fijar `FROM nginx:1.28-alpine` en tecnologia/frontend/Dockerfile y verificar en local `docker run --rm nginx:1.28-alpine nginx -v` (≥ 1.27.3) (research R15)
+- [X] T030 [US5] `upstream api_sga` (zone, least_conn, `server api:8000 resolve`) en tecnologia/nginx/default.conf.template y `proxy_pass http://api_sga;` con `proxy_next_upstream error timeout http_502 http_503`, 2 intentos y 5 s, sin `non_idempotent`, en tecnologia/nginx/rutas.conf; validar con `nginx -t` en local (contracts/operacion.md §3)
+- [X] T031 [US5] Documentar `X-Instancia` y el balanceo en la portada de Swagger (tecnologia/backend/app/core/documentacion.py)
+- [X] T032 [US5] Verificación local (quickstart §5): con 2 réplicas, ≥ 2 valores de `X-Instancia`; al escalar a 3, aparece un tercer valor en ≤ 20 s sin reiniciar Nginx (descubrimiento con `resolve`); con una réplica detenida, las lecturas responden 200; un POST de firma enviado mientras su réplica cae **no** se reintenta en otra (un solo efecto o 409 `ESTADO_CAMBIADO`, FR-030). Commit `feat(balanceo): cabecera X-Instancia y upstream con least_conn`
 
 ---
 
@@ -220,3 +220,11 @@ Hallazgos de la implementación:
   el autoescalador corre con ese usuario (`UID_DESPLIEGUE`/`GID_DESPLIEGUE`) y el proxy con el grupo
   dueño del socket (`DOCKER_GID`); `desplegar.sh` exporta los tres. Ambos contenedores son de solo
   lectura, sin capacidades y sin puertos.
+- **T029–T032, balanceo verificado en local** (`docker-compose.yml`, puerto 8080): `nginx:1.28-alpine`
+  es la 1.28.3, con `resolve` en `upstream`; `nginx -t` correcto. Con 2 réplicas, 2 valores de
+  `X-Instancia` (15/15); al escalar a 3, el tercer valor apareció a los **16 s** sin reiniciar Nginx.
+  Con una réplica detenida, la primera prueba dio 19 × 200 y 1 × 504: conectar a la réplica caída
+  esperaba los 60 s por defecto y agotaba la ventana de 5 s del reintento. Se agregó
+  `proxy_connect_timeout 2s` y quedó 40 × 200. Un POST cuya conexión falla **no llegó** a la réplica,
+  así que Nginx lo manda a otra (12 × 401 de un login inválido, sin pérdidas); un POST que ya llegó
+  nunca se reintenta (sin `non_idempotent`), así que una firma no se aplica dos veces (FR-030).

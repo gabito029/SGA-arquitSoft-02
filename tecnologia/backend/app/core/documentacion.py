@@ -123,6 +123,13 @@ Autorización |
 | Auditor (`AUDITOR`) | Todas las enviadas | Nada: solo consulta y verifica |
 | Administrador general (`ADMINISTRADOR`) | Ninguna | Gestión del catálogo de ítems |
 
+## Varias instancias
+
+La API corre en varias instancias detrás de Nginx (mínimo 2, hasta 4 según la carga). Cada
+respuesta trae la cabecera `X-Instancia` con el identificador de la instancia que la atendió.
+Si una instancia cae, las consultas se reintentan en otra; un registro, una firma o un despacho
+nunca se reintentan solos.
+
 Una solicitud que no le corresponde responde **404**, igual que si no existiera: así nadie puede
 averiguar qué solicitudes tienen los demás órganos.
 
