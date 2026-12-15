@@ -1,17 +1,16 @@
 <!--
 Informe de impacto de sincronización (Sync Impact Report)
-- Cambio de versión: 1.7.0 → 1.8.0 (MINOR).
-  Motivo: DV-11 se amplía, de forma limitada, a los contadores agregados del resumen de HU15; DV-12
-  fija cómo accede el autoescalador a Docker (proxy del socket con permisos mínimos).
-- Enmienda por pedido de la autora (2026-12-15, incremento 006, aclaraciones P6 y P7). `docs/` no
-  se modifica.
-- Principios modificados: VIII (viñetas DV-11 y DV-12).
-- Secciones modificadas: "Conflictos con docs/ y su resolución" (filas DV-11 y DV-12).
+- Cambio de versión: 1.8.0 → 1.8.1 (PATCH).
+  Motivo: aclaración de alcance y trazabilidad, sin cambios de principios. El incremento 007
+  (detector de pedidos inusuales, HU16, RF15, ADR-014 de `docs/`) pasa a ser el último del Sprint 2.
+- Enmienda por pedido de la autora (2026-12-15, inicio del incremento 007). `docs/` no se modifica.
+- Principios modificados (solo redacción): I (decisiones ADR-001 a ADR-014; scikit-learn en el
+  stack, por ADR-014) y II (trazabilidad a HU01–HU16 y RF01–RF15).
+- Secciones modificadas: "Flujo de desarrollo y calidad" (el último incremento es el 007).
 - Secciones añadidas: ninguna. Secciones eliminadas: ninguna.
 - Plantillas dependientes: no se modifican; leen la constitución en tiempo de ejecución.
-- Artefactos afectados: specs/006-paneles-administrador/ (conflictos C8 y C9).
-- Pendientes: si `docker compose up --scale` no funciona a través del proxy, se registra aquí el
-  paso al socket montado con `network_mode: none` (DV-12), con su motivo y su riesgo.
+- Artefactos afectados: specs/007-detector-inusuales/ (nuevo).
+- Pendientes: ninguno.
 -->
 
 # Constitución del SGA — Sistema de Gestión de Almacén con Firma Digital
@@ -28,9 +27,10 @@ Spec-Driven Development (SDD).
 - La carpeta `docs/` (Sprint 1) es la **fuente de verdad** del proyecto. La implementación DEBE
   respetar su estilo arquitectónico (monolito modular + capas, ADR-001), su enfoque (Clean
   Architecture dentro de cada módulo, ADR-002), sus componentes (los ocho módulos y la
-  infraestructura del C4), su stack y sus decisiones (ADR-001 a ADR-013).
+  infraestructura del C4), su stack y sus decisiones (ADR-001 a ADR-014).
 - **Stack obligatorio** (ADR-011 y C4 nivel 2): backend **Python + FastAPI** (SQLAlchemy,
-  Pydantic, `cryptography`, ReportLab), frontend **React + TypeScript**, base de datos
+  Pydantic, `cryptography`, ReportLab y, para el modelo local de ADR-014, scikit-learn), frontend
+  **React + TypeScript**, base de datos
   **PostgreSQL**, balanceador **Nginx**, monitoreo **Uptime Kuma** y despliegue con **Docker
   Compose**.
 - `docs/` es de **solo lectura** para el flujo SDD: ningún comando de Spec Kit la crea, modifica ni
@@ -48,7 +48,7 @@ Sprint 1; si el código se aparta de ella, la validación pierde sentido.
 ### II. Especificaciones SDD
 
 - Cada funcionalidad implementada DEBE tener su especificación en `specs/` con historias de
-  usuario (trazadas a HU01–HU15 y RF01–RF14 de `docs/`), criterios de aceptación verificables y
+  usuario (trazadas a HU01–HU16 y RF01–RF15 de `docs/`), criterios de aceptación verificables y
   tareas técnicas.
 - NO PUEDE escribirse código de una funcionalidad sin su especificación aprobada.
 
@@ -317,9 +317,10 @@ cierra con el incremento 003 (v1.4.0)**, que configura el despliegue con HTTPS. 
 - El incremento 002 no está terminado mientras siga abierta la desviación temporal DT-01 (PDF
   verificable). El incremento 003, y con él el Sprint 2, no está terminado mientras el despliegue
   no sirva HTTPS (cierre de DT-02).
-- **El incremento 006 es el último del Sprint 2** (v1.6.1). Lo que su especificación deja fuera no
-  se registra como pospuesto sino como **no implementado**, con su HU/RF de origen, en el cierre
-  del Sprint 2.
+- **El incremento 007 es el último del Sprint 2** (v1.8.1; antes lo era el 006, v1.6.1). Implementa
+  el detector de pedidos inusuales (HU16, RF15, ADR-014). Lo que las especificaciones de 006 y 007
+  dejan fuera no se registra como pospuesto sino como **no implementado**, con su HU/RF de origen,
+  en el cierre del Sprint 2.
 
 ## Governance
 
@@ -339,4 +340,4 @@ cierra con el incremento 003 (v1.4.0)**, que configura el despliegue con HTTPS. 
 - **Revisión de cumplimiento:** cada plan y cada cierre de incremento verifican el cumplimiento de
   los principios; los incumplimientos se corrigen o se justifican explícitamente.
 
-**Version**: 1.8.0 | **Ratified**: 2026-11-22 | **Last Amended**: 2026-12-15
+**Version**: 1.8.1 | **Ratified**: 2026-11-22 | **Last Amended**: 2026-12-15
