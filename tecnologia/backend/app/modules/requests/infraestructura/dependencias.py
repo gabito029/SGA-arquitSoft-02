@@ -31,6 +31,7 @@ from app.modules.requests.aplicacion.registrar_requerimiento import RegistrarReq
 from app.modules.requests.aplicacion.verificar_pdf_subido import VerificarPdfSubido
 from app.modules.requests.dominio.puertos import AlmacenResumen, ItemCatalogo, OrganoCatalogo
 from app.modules.requests.infraestructura.repositorio_postgres import (
+    LecturaPedidosAprobadosPostgres,
     RepositorioRequerimientosPostgres,
 )
 from app.modules.rules.dominio.regla_aprobacion import (
@@ -38,6 +39,7 @@ from app.modules.rules.dominio.regla_aprobacion import (
     ReglaAutomaticaBajoRiesgo,
     ReglaCologePorCategoriaOMonto,
 )
+from app.modules.rules.infraestructura.dependencias import construir_detector
 from app.modules.signing.infraestructura.dependencias import (
     construir_emitir_documento,
     construir_servicio_firma,
@@ -103,6 +105,7 @@ def construir_enviar(sesion: Session) -> EnviarRequerimiento:
         repositorio=RepositorioRequerimientosPostgres(sesion),
         catalogo=_catalogo(sesion),
         auditoria=construir_registro_auditoria(sesion),
+        detector=construir_detector(sesion),
     )
 
 
@@ -181,10 +184,16 @@ def construir_consultar_historial(sesion: Session) -> ConsultarHistorial:
     )
 
 
+def construir_lectura_aprobados(sesion: Session) -> LecturaPedidosAprobadosPostgres:
+    """Para el comando ``entrenar`` del detector (007, aclaración Q3)."""
+    return LecturaPedidosAprobadosPostgres(sesion, _catalogo(sesion))
+
+
 def construir_consultar(sesion: Session) -> ConsultarRequerimientos:
     return ConsultarRequerimientos(
         repositorio=RepositorioRequerimientosPostgres(sesion),
         catalogo=_catalogo(sesion),
+        detector=construir_detector(sesion),
     )
 
 

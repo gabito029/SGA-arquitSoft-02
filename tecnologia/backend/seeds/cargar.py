@@ -244,17 +244,48 @@ def _cargar_inventario(sesion: Session) -> None:
         )
 
 
+def _cargar_historial_pedidos(sesion: Session) -> int:
+    """Historial ficticio del detector de pedidos inusuales (007; research R3, aclaración Q1).
+
+    No crea solicitudes: va a ``historial_pedido`` con origen SEMILLA e ids fijos (idempotente).
+    """
+    from app.modules.rules.infraestructura.modelos import HistorialPedidoModelo
+    from seeds.historial_pedidos import generar_historial
+
+    valores = {codigo: Decimal(valor) for codigo, _, _, _, valor, _ in ITEMS}
+    vistos: dict[tuple[str, str], int] = {}
+    filas = []
+    for p in generar_historial():
+        k = vistos.get((p.unidad, p.item), 0)
+        vistos[(p.unidad, p.item)] = k + 1
+        filas.append(
+            {
+                "id": id_fijo("historial", f"{p.unidad}:{p.item}:{k}"),
+                "unidad_id": id_fijo("organo", p.unidad),
+                "item_id": id_fijo("item", p.item),
+                "cantidad": p.cantidad,
+                "monto": valores[p.item] * p.cantidad,
+                "pedido_en": p.pedido_en,
+                "origen": "SEMILLA",
+            }
+        )
+    sesion.execute(insert(HistorialPedidoModelo).values(filas).on_conflict_do_nothing())
+    return len(filas)
+
+
 def cargar(sesion: Session, contrasena_demo: str) -> dict[str, int]:
     """Carga los datos de prueba en la sesión dada (sin confirmar la transacción)."""
     _cargar_catalogo(sesion)
     usuarios_nuevos = _cargar_usuarios(sesion, contrasena_demo)
     _cargar_inventario(sesion)
+    historial = _cargar_historial_pedidos(sesion)
     return {
         "organos": len(ORGANOS),
         "almacenes": len(ALMACENES),
         "items": len(ITEMS),
         "usuarios": len(USUARIOS),
         "usuarios_nuevos": usuarios_nuevos,
+        "historial": historial,
     }
 
 
@@ -267,7 +298,8 @@ def main() -> int:
         resumen = cargar(sesion, contrasena)
     print(
         "Seeds cargados: {organos} órganos, {almacenes} almacenes, {items} ítems, "
-        "{usuarios} usuarios ({usuarios_nuevos} nuevos).".format(**resumen)
+        "{usuarios} usuarios ({usuarios_nuevos} nuevos), "
+        "{historial} líneas de historial de pedidos.".format(**resumen)
     )
     _invalidar_cache_catalogo()
     return 0

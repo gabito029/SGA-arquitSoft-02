@@ -56,48 +56,48 @@ muestra un aviso con el motivo a todos los roles salvo al oficial de logística.
 
 **Independent Test**: quickstart §2 y §3.
 
-- [ ] T009 [P] [US1] Escribir el generador determinista del historial y del conjunto de prueba en
+- [X] T009 [P] [US1] Escribir el generador determinista del historial y del conjunto de prueba en
   `BE/seeds/historial_pedidos.py` (research R3): tamaños por unidad, base por ítem, lognormal con
   σ = 0,25, 8 pedidos por unidad e ítem, `Random(2026)` para el historial y `Random(4242)` para
   las 200 líneas normales y 40 inusuales etiquetadas
-- [ ] T010 [US1] Cargar el historial en `BE/seeds/cargar.py` en la tabla `historial_pedido`, con
+- [X] T010 [US1] Cargar el historial en `BE/seeds/cargar.py` en la tabla `historial_pedido`, con
   ids fijos, `origen = 'SEMILLA'` (data-model.md HistorialPedido.origen) y `on_conflict_do_nothing`
-- [ ] T011 [US1] Escribir el almacén del modelo en
+- [X] T011 [US1] Escribir el almacén del modelo en
   `BE/app/modules/rules/infraestructura/almacen_modelo.py` (research R5 y R6): guarda con joblib
   en un `.tmp` y luego hace `os.replace`; la carga es perezosa y vuelve a cargar si cambia el
   `mtime`; valida `formato` y la versión de scikit-learn; ante cualquier error devuelve
   `None` con una advertencia en el log
-- [ ] T012 [US1] Escribir el caso de uso `EntrenarModelo` en
+- [X] T012 [US1] Escribir el caso de uso `EntrenarModelo` en
   `BE/app/modules/rules/aplicacion/entrenar_modelo.py` (research R1, R2 y R7): calcula los
   promedios por unidad e ítem y los generales, arma las 3 variables, entrena
   `IsolationForest(n_estimators=200, contamination=0.03, random_state=7)` y devuelve el diccionario
   de data-model.md §3. Si hay menos de `detector_minimo_lineas` líneas, lanza `HistorialInsuficiente`
-- [ ] T013 [US1] Escribir el caso de uso `EvaluarSolicitud` en
+- [X] T013 [US1] Escribir el caso de uso `EvaluarSolicitud` en
   `BE/app/modules/rules/aplicacion/evaluar_solicitud.py`: elige la referencia de la unidad o la
   general (FR-006), consulta el modelo y aplica `explicar`. Devuelve una `EvaluacionInusual`
-- [ ] T014 [US1] Escribir `DetectorIsolationForest` y `DetectorSeguro` en
+- [X] T014 [US1] Escribir `DetectorIsolationForest` y `DetectorSeguro` en
   `BE/app/modules/rules/infraestructura/detector.py`. `DetectorIsolationForest` evalúa y guarda en
   `aviso_inusual` dentro de un SAVEPOINT, con una fila de cabecera si no hay avisos (data-model.md
   AvisoInusual.item_id), y lee `aviso_de`. `DetectorSeguro` atrapa cualquier error y lo registra.
   El ensamblado va en `BE/app/modules/rules/infraestructura/dependencias.py`
-- [ ] T015 [US1] Inyectar el detector en `EnviarRequerimiento` en
+- [X] T015 [US1] Inyectar el detector en `EnviarRequerimiento` en
   `BE/app/modules/requests/aplicacion/enviar_requerimiento.py`: evalúa después de `req.enviar`
   sin cambiar estado, historial ni auditoría (FR-005). Conectarlo en el `construir_enviar` de la
   infraestructura de requests
-- [ ] T016 [US1] Agregar `aviso_inusual` a la vista del detalle en
+- [X] T016 [US1] Agregar `aviso_inusual` a la vista del detalle en
   `BE/app/modules/requests/aplicacion/consultar_requerimientos.py`, con la regla de visibilidad
   "nunca para `OFICIAL_LOGISTICA`" en `politica_acceso.py` (research R8). Agregar el esquema
   `AvisoInusualSalida` y el campo en `RequerimientoSalida`, en
   `BE/app/modules/requests/presentacion/esquemas.py` (contracts/detalle-aviso.md), y documentarlo
   en la descripción del detalle
-- [ ] T017 [US1] Llamar a `python -m app.modules.rules.entrenar --si-no-existe` en
+- [X] T017 [US1] Llamar a `python -m app.modules.rules.entrenar --si-no-existe` en
   `BE/docker-entrypoint.sh` después de los seeds, solo si `CARGAR_SEEDS=true` y sin abortar si
   falla. Crear `BE/app/modules/rules/entrenar.py` (contracts/comandos-ia.md, Reentrenar)
-- [ ] T018 [P] [US1] Escribir las pruebas unitarias del detector en
+- [X] T018 [P] [US1] Escribir las pruebas unitarias del detector en
   `BE/tests/unitarias/test_detector_inusuales.py`: entrena con el historial generado, marca
   ×5, ×10 y ×15, no marca pedidos habituales ni menores, y una unidad sin historial usa la
   referencia general
-- [ ] T019 [US1] Escribir las pruebas de integración en
+- [X] T019 [US1] Escribir las pruebas de integración en
   `BE/tests/integracion/test_aviso_inusual.py`: envío inusual con aviso visible para el comandante
   y `null` para el oficial; envío habitual sin aviso; dos ítems inusuales; el aviso sigue igual
   después de reentrenar; firmar y rechazar se comportan igual (FR-005)
@@ -195,3 +195,8 @@ T026 tipos.ts               ‖   T028 pruebas de Jest (después de T027)
   que cruzan el puerto (`LineaParaEvaluar`, `AvisoItemInusual`, `AvisoRequerimientoInusual`).
 - **T005**: `TRUNCATE item … CASCADE` ya vaciaba las tablas nuevas por sus FK; igual se listan en
   `TABLAS_DE_NEGOCIO` para que quede explícito.
+- **T014**: `aviso_inusual` tiene además la columna `pedido` (numeric(14,2)), para mostrar sin
+  pérdida lo pedido en soles cuando el motivo es por monto; data-model.md §2 lo registra.
+- **T017**: el comando `entrenar` ya suma las solicitudes aprobadas (T022), así que el
+  `LecturaPedidosAprobadosPostgres` se escribió junto con él.
+

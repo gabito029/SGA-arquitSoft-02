@@ -3,6 +3,8 @@ Requerimiento, PaginaRequerimientos)."""
 
 import uuid
 from datetime import datetime
+from decimal import Decimal
+from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator
 
@@ -16,6 +18,7 @@ from app.modules.requests.aplicacion.consultar_historial import VistaHistorial
 from app.modules.requests.aplicacion.consultar_requerimientos import (
     PaginaVistas,
     Resumen,
+    VistaAvisoInusual,
     VistaItem,
     VistaRequerimiento,
 )
@@ -99,6 +102,56 @@ class ItemRequerimientoSalida(BaseModel):
         )
 
 
+class ItemInusualSalida(BaseModel):
+    item_id: uuid.UUID
+    codigo: str
+    nombre: str
+    variable: Literal["CANTIDAD", "MONTO"]
+    pedido: str
+    promedio: str
+    factor: str
+    referencia: Literal["UNIDAD", "GENERAL"]
+    motivo: str
+
+
+class AvisoInusualSalida(BaseModel):
+    """Aviso de pedido inusual (007; HU16, RF15; contracts/detalle-aviso.md). Solo informa."""
+
+    mensaje: str
+    modelo_version: str
+    evaluado_en: datetime | None
+    items: list[ItemInusualSalida]
+
+    @classmethod
+    def desde(cls, v: VistaAvisoInusual | None) -> "AvisoInusualSalida | None":
+        if v is None:
+            return None
+        return cls(
+            mensaje=v.mensaje,
+            modelo_version=v.modelo_version,
+            evaluado_en=v.evaluado_en,
+            items=[
+                ItemInusualSalida(
+                    item_id=i.item_id,
+                    codigo=i.codigo,
+                    nombre=i.nombre,
+                    variable=i.variable,  # type: ignore[arg-type]
+                    pedido=_decimal(i.pedido),
+                    promedio=f"{i.promedio:.2f}",
+                    factor=f"{i.factor:.2f}",
+                    referencia=i.referencia,  # type: ignore[arg-type]
+                    motivo=i.motivo,
+                )
+                for i in v.items
+            ],
+        )
+
+
+def _decimal(valor: Decimal) -> str:
+    """Entero sin decimales ("400") o con dos ("12000.00")."""
+    return str(int(valor)) if valor == int(valor) else f"{valor:.2f}"
+
+
 class RequerimientoSalida(BaseModel):
     id: uuid.UUID
     codigo: str
@@ -112,6 +165,14 @@ class RequerimientoSalida(BaseModel):
     creado_en: datetime | None
     actualizado_en: datetime | None = None
     acciones_disponibles: list[Accion]
+    aviso_inusual: AvisoInusualSalida | None = Field(
+        default=None,
+        description=(
+            "Aviso de pedido inusual del detector local (007; HU16, RF15, ADR-014). Solo informa: "
+            "no cambia el estado ni las acciones. Es null para el oficial de logística, si la "
+            "solicitud no se evaluó o si no se marcó ningún ítem."
+        ),
+    )
 
     @classmethod
     def desde_vista(cls, v: VistaRequerimiento) -> "RequerimientoSalida":
@@ -130,6 +191,7 @@ class RequerimientoSalida(BaseModel):
             creado_en=v.creado_en,
             actualizado_en=v.actualizado_en,
             acciones_disponibles=v.acciones_disponibles,
+            aviso_inusual=AvisoInusualSalida.desde(v.aviso_inusual),
         )
 
 

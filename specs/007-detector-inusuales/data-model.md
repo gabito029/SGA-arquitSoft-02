@@ -40,7 +40,8 @@ distinguir "evaluada sin avisos" de "no evaluada".
 | `id` | bigint identity PK | |
 | `requerimiento_id` | uuid FK → `requerimiento.id` | |
 | `item_id` | uuid FK → `item.id`, null | Nulo en la fila de cabecera "evaluada, sin avisos" |
-| `cantidad` | integer null | Lo pedido |
+| `cantidad` | integer null | Cantidad pedida del ítem |
+| `pedido` | numeric(14,2) null | Lo pedido en la variable del motivo: unidades (`CANTIDAD`) o soles (`MONTO`); agregado en la implementación para no perder centavos al mostrar un motivo por monto |
 | `promedio` | numeric(14,2) null | El promedio de referencia |
 | `factor` | numeric(6,2) null | pedido ÷ promedio |
 | `referencia` | text null | `CHECK (referencia IN ('UNIDAD','GENERAL'))` |

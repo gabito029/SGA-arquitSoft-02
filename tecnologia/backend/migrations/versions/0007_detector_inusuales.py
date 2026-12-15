@@ -59,6 +59,7 @@ def upgrade() -> None:
         sa.Column("requerimiento_id", sa.Uuid(), nullable=False),
         sa.Column("item_id", sa.Uuid(), nullable=True),
         sa.Column("cantidad", sa.Integer(), nullable=True),
+        sa.Column("pedido", sa.Numeric(14, 2), nullable=True),
         sa.Column("promedio", sa.Numeric(14, 2), nullable=True),
         sa.Column("factor", sa.Numeric(6, 2), nullable=True),
         sa.Column("referencia", sa.Text(), nullable=True),

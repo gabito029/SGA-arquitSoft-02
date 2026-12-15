@@ -74,6 +74,8 @@ class AvisoInusualModelo(Base):
     # Nulo en la fila de cabecera "evaluada, sin avisos" (data-model.md §2).
     item_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, ForeignKey("item.id"))
     cantidad: Mapped[int | None] = mapped_column(Integer)
+    # Lo pedido en la variable del motivo: unidades (CANTIDAD) o soles (MONTO).
+    pedido: Mapped[Decimal | None] = mapped_column(Numeric(14, 2))
     promedio: Mapped[Decimal | None] = mapped_column(Numeric(14, 2))
     factor: Mapped[Decimal | None] = mapped_column(Numeric(6, 2))
     referencia: Mapped[str | None] = mapped_column(Text)

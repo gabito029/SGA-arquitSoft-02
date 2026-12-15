@@ -62,6 +62,10 @@ os.environ["FIRMA_CLAVE_ID"] = ""  # se deriva de la clave pública
 # Los PDF de las pruebas (002) se guardan en una carpeta temporal, nunca en el volumen real.
 CARPETA_DOCUMENTOS = tempfile.mkdtemp(prefix="sga-documentos-")
 os.environ["DOCUMENTOS_DIR"] = CARPETA_DOCUMENTOS
+# El modelo del detector de pedidos inusuales (007) tampoco toca el volumen real; sin modelo
+# entrenado no hay avisos, así que las pruebas anteriores a 007 no cambian.
+CARPETA_MODELOS = tempfile.mkdtemp(prefix="sga-modelos-")
+os.environ["MODELOS_DIR"] = CARPETA_MODELOS
 
 from app.core import base_datos, config  # noqa: E402
 
@@ -180,3 +184,14 @@ def firmador(clave_firma):
     from app.modules.signing.infraestructura.firmador_ed25519 import FirmadorEd25519
 
     return FirmadorEd25519(clave_firma)
+
+
+@pytest.fixture
+def modelo_detector(motor: Engine, tmp_path, monkeypatch):
+    """Entrena el detector con el historial de los seeds en una carpeta propia de la prueba."""
+    from app.core.config import obtener_configuracion
+    from app.modules.rules import entrenar
+
+    monkeypatch.setattr(obtener_configuracion(), "modelos_dir", str(tmp_path))
+    assert entrenar.ejecutar() == 0
+    return tmp_path
