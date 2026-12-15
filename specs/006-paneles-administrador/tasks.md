@@ -105,16 +105,16 @@ decisiones (DV-12). **Nunca se recorta** (P8).
 
 **Independent Test**: quickstart §6, en local.
 
-- [ ] T033 [P] [US4] Pruebas de la política sin Docker: subir tras 60 s sobre 70 %, no subir de 4, bajar tras 300 s bajo 30 %, no bajar de 2, pico corto sin cambio, zona intermedia sin cambio, ventanas reiniciadas tras un cambio, ciclo sin métricas, en tecnologia/autoescalador/tests/test_politica.py (data-model.md §7)
-- [ ] T034 [P] [US4] Pruebas de configuración (valores por defecto, inválidos que detienen con error claro) y del registro JSON Lines, en tecnologia/autoescalador/tests/test_configuracion.py y test_registro.py (data-model.md §6 Decisión.fecha, Decisión.accion, Decisión.cpu_promedio, Decisión.cpu_por_replica, Decisión.replicas_antes, Decisión.replicas_despues, Decisión.motivo; §7 todas las variables)
-- [ ] T035 [US4] Política pura `decidir(...)` en tecnologia/autoescalador/autoescalador/politica.py y configuración por entorno en tecnologia/autoescalador/autoescalador/configuracion.py (research R10; data-model.md §7 Política.AUTOESCALADO_ACTIVO, Política.INTERVALO_SEGUNDOS, Política.UMBRAL_SUBIDA, Política.UMBRAL_BAJADA, Política.VENTANA_SUBIDA_SEGUNDOS, Política.VENTANA_BAJADA_SEGUNDOS, Política.REPLICAS_MIN, Política.REPLICAS_MAX, Política.PROYECTO_DIR, Política.PROYECTO_NOMBRE, Política.COMPOSE_ARCHIVO)
-- [ ] T036 [US4] Registro de decisiones (archivo y salida estándar, latido cada 5 min) en tecnologia/autoescalador/autoescalador/registro.py (research R12; data-model.md §6 Decisión.fecha, Decisión.accion, Decisión.cpu_promedio, Decisión.cpu_por_replica, Decisión.replicas_antes, Decisión.replicas_despues, Decisión.motivo)
-- [ ] T037 [US4] Adaptadores `MedidorDocker` (`docker stats` por etiqueta del servicio) y `EscaladorCompose` (`docker compose ... up -d --no-build --no-deps --no-recreate --scale api=N api`), bucle principal y subida al mínimo al arrancar, en tecnologia/autoescalador/autoescalador/docker_cli.py y principal.py (research R10, R13)
-- [ ] T038 [US4] tecnologia/autoescalador/Dockerfile (`docker:27-cli` + python3, usuario sin privilegios), pyproject.toml con Ruff y pytest
-- [ ] T039 [US4] En tecnologia/docker-compose.despliegue.yml: quitar `replicas: 2`, agregar `deploy.resources.limits.cpus: ${API_CPUS:-1.0}` a `api`, servicios `proxy-docker` (wollomatic/socket-proxy con las listas de research R11) y `autoescalador`, red `red_docker` interna y volumen `registro_autoescalador`, sin puertos (contracts/operacion.md §1)
-- [ ] T040 [US4] Actualizar tecnologia/despliegue/desplegar.sh (`up -d --scale api=${REPLICAS_MIN:-2}`) y las variables nuevas en tecnologia/despliegue/generar-env-produccion.sh (sin ejecutar en producción)
-- [ ] T041 [US4] Verificar en local que `docker compose up --scale` funciona a través del proxy y que el proxy rechaza `exec` (quickstart §6.1). Si no funciona, aplicar la opción B (socket con `network_mode: none`) y registrar motivo y riesgo en .specify/memory/constitution.md (PATCH) y en plan.md (Complexity Tracking)
-- [ ] T042 [US4] Agregar Ruff y pytest de tecnologia/autoescalador/ al pipeline en .github/workflows/ci.yml
+- [X] T033 [P] [US4] Pruebas de la política sin Docker: subir tras 60 s sobre 70 %, no subir de 4, bajar tras 300 s bajo 30 %, no bajar de 2, pico corto sin cambio, zona intermedia sin cambio, ventanas reiniciadas tras un cambio, ciclo sin métricas, en tecnologia/autoescalador/tests/test_politica.py (data-model.md §7)
+- [X] T034 [P] [US4] Pruebas de configuración (valores por defecto, inválidos que detienen con error claro) y del registro JSON Lines, en tecnologia/autoescalador/tests/test_configuracion.py y test_registro.py (data-model.md §6 Decisión.fecha, Decisión.accion, Decisión.cpu_promedio, Decisión.cpu_por_replica, Decisión.replicas_antes, Decisión.replicas_despues, Decisión.motivo; §7 todas las variables)
+- [X] T035 [US4] Política pura `decidir(...)` en tecnologia/autoescalador/autoescalador/politica.py y configuración por entorno en tecnologia/autoescalador/autoescalador/configuracion.py (research R10; data-model.md §7 Política.AUTOESCALADO_ACTIVO, Política.INTERVALO_SEGUNDOS, Política.UMBRAL_SUBIDA, Política.UMBRAL_BAJADA, Política.VENTANA_SUBIDA_SEGUNDOS, Política.VENTANA_BAJADA_SEGUNDOS, Política.REPLICAS_MIN, Política.REPLICAS_MAX, Política.PROYECTO_DIR, Política.PROYECTO_NOMBRE, Política.COMPOSE_ARCHIVO)
+- [X] T036 [US4] Registro de decisiones (archivo y salida estándar, latido cada 5 min) en tecnologia/autoescalador/autoescalador/registro.py (research R12; data-model.md §6 Decisión.fecha, Decisión.accion, Decisión.cpu_promedio, Decisión.cpu_por_replica, Decisión.replicas_antes, Decisión.replicas_despues, Decisión.motivo)
+- [X] T037 [US4] Adaptadores `MedidorDocker` (`docker stats` por etiqueta del servicio) y `EscaladorCompose` (`docker compose ... up -d --no-build --no-deps --no-recreate --scale api=N api`), bucle principal y subida al mínimo al arrancar, en tecnologia/autoescalador/autoescalador/docker_cli.py y principal.py (research R10, R13)
+- [X] T038 [US4] tecnologia/autoescalador/Dockerfile (`docker:27-cli` + python3, usuario sin privilegios), pyproject.toml con Ruff y pytest
+- [X] T039 [US4] En tecnologia/docker-compose.despliegue.yml: quitar `replicas: 2`, agregar `deploy.resources.limits.cpus: ${API_CPUS:-1.0}` a `api`, servicios `proxy-docker` (wollomatic/socket-proxy con las listas de research R11) y `autoescalador`, red `red_docker` interna y volumen `registro_autoescalador`, sin puertos (contracts/operacion.md §1)
+- [X] T040 [US4] Actualizar tecnologia/despliegue/desplegar.sh (`up -d --scale api=${REPLICAS_MIN:-2}`) y las variables nuevas en tecnologia/despliegue/generar-env-produccion.sh (sin ejecutar en producción)
+- [X] T041 [US4] Verificar en local que `docker compose up --scale` funciona a través del proxy y que el proxy rechaza `exec` (quickstart §6.1). Si no funciona, aplicar la opción B (socket con `network_mode: none`) y registrar motivo y riesgo en .specify/memory/constitution.md (PATCH) y en plan.md (Complexity Tracking)
+- [X] T042 [US4] Agregar Ruff y pytest de tecnologia/autoescalador/ al pipeline en .github/workflows/ci.yml
 - [ ] T043 [US4] Commit `feat(despliegue): autoescalador de la API con proxy del socket`
 
 ---
@@ -190,3 +190,33 @@ Todas contra el Docker Compose **local**; nada contra producción sin confirmaci
 - **Día 2**: US4, EQ-01, frontend, pruebas externas locales, US6 si queda tiempo, cierre.
 - **Orden de recorte (P8)**: 1) Phase 7 completa (US6); 2) T030 (se mantiene `proxy_pass`);
   3) la edición de ítems; luego Postman (T058). Nunca: autoescalador, `X-Instancia`, EQ-01, pytest.
+
+## Notas de implementación
+
+Hallazgos del análisis que la autora pidió resolver durante la implementación:
+
+- **U1** (`desplegar.sh` vuelve al mínimo): se acepta y se documenta. Cada despliegue levanta con
+  `--scale api=${REPLICAS_MIN:-2}`; si la carga sigue alta, el autoescalador vuelve a subir tras
+  la ventana de subida (1 min). Documentado en `desplegar.sh` y en contracts/operacion.md §2.
+- **A2** (versión de la CLI de Docker): fijada en `docker:27.5.1-cli` (Docker Compose v2.33.0) en
+  tecnologia/autoescalador/Dockerfile. El proxy queda en `wollomatic/socket-proxy:1.14.0`.
+- **D1** (P7 frente a FR-033): sin cambio; FR-033 manda (incluye la aprobación automática y el acta
+  entre los eventos que invalidan los contadores).
+
+Hallazgos de la implementación:
+
+- **T037, CPU de `docker stats`**: `CPUPerc` es el porcentaje de **un núcleo** del servidor, no del
+  límite de la réplica (con 0.5 CPU al máximo marca 50 %). El medidor lo divide por el límite de
+  cada réplica (`HostConfig.NanoCpus`, con `docker inspect`), así 70 % significa el 70 % de su
+  límite. Con `API_CPUS=1.0` (valor por defecto) el resultado es el mismo. Corrige research R10.
+- **T041, verificación en local con el proxy** (proyecto de prueba aparte, no el SGA ni producción,
+  intervalo 5 s y ventanas 10/20 s): subió 2 → 3 → 4 y se mantuvo en el máximo con CPU al 100 %;
+  bajó 4 → 3 → 2 y se mantuvo en el mínimo en reposo. El proxy rechazó con 403 por ruta: `exec`,
+  `volume create`, `network create`, `image tag`, `build`, `secret ls`, `plugin ls`, `swarm init`,
+  `system df` y un contenedor con montaje de `/` (`-allowbindmountfrom`). Queda la **opción A**
+  (proxy); no hace falta la opción B. Recrear réplicas (`--force-recreate`) pide `rename`, que no
+  está permitido; el autoescalador siempre usa `--no-recreate`.
+- **T039, permisos**: el `.env` de producción tiene permisos 600 del usuario de despliegue, así que
+  el autoescalador corre con ese usuario (`UID_DESPLIEGUE`/`GID_DESPLIEGUE`) y el proxy con el grupo
+  dueño del socket (`DOCKER_GID`); `desplegar.sh` exporta los tres. Ambos contenedores son de solo
+  lectura, sin capacidades y sin puertos.

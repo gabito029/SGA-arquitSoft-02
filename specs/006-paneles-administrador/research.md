@@ -108,8 +108,9 @@ alcance. Estas son las decisiones de diseño.
   --scale api=N api`, con la carpeta del proyecto montada **de solo lectura en la misma ruta** que en
   el servidor (`/opt/sga/tecnologia`), para que las rutas relativas y el `.env` se resuelvan igual.
 - **CPU comparable**: la API recibe un límite de CPU (`deploy.resources.limits.cpus`,
-  `API_CPUS`, 1.0 por defecto); así `CPUPerc` es el porcentaje de ese límite y 70 % significa lo
-  mismo con 2 o con 4 réplicas.
+  `API_CPUS`, 1.0 por defecto). **Corregido en la implementación**: `CPUPerc` es el porcentaje de
+  un núcleo, no del límite; el autoescalador lo divide por el límite de cada réplica
+  (`HostConfig.NanoCpus`), así 70 % significa lo mismo con 2 o con 4 réplicas.
 - **Política** (`decidir`, pura): guarda las muestras de la ventana; sube si **todas** las muestras de
   la ventana de subida (60 s) superan el umbral alto; baja si todas las de la ventana de bajada
   (300 s) están bajo el umbral bajo; tras un cambio vacía el historial (enfriamiento natural). Un

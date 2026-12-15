@@ -19,6 +19,10 @@ monta `/var/run/docker.sock` y usa `network_mode: none`, sin puertos. Se registr
 - `docker logs sga-autoescalador-1` muestra las mismas líneas JSON que el archivo de decisiones.
 - Detener el autoescalador (`docker compose stop autoescalador`) no cambia las réplicas ni el
   servicio de la API.
+- Cada despliegue (`desplegar.sh`) vuelve al mínimo de réplicas; si la carga sigue alta, el
+  autoescalador sube otra vez tras la ventana de subida (U1 de tasks.md).
+- El CPU de cada réplica es el porcentaje de **su límite** (`API_CPUS`): `docker stats` da el de un
+  núcleo y el autoescalador lo divide por el límite (notas de tasks.md, T037).
 
 ## 3. Balanceo (Nginx)
 

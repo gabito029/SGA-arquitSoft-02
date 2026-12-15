@@ -7,6 +7,27 @@ on:
   pull_request:
 
 jobs:
+  # Autoescalador de la API (006, US4): política, configuración y registro, sin Docker.
+  autoescalador:
+    name: Autoescalador (Ruff + pytest)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tecnologia/autoescalador
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar herramientas
+        run: pip install ruff pytest
+      - name: Ruff (lint)
+        run: ruff check .
+      - name: Ruff (formato)
+        run: ruff format --check .
+      - name: pytest
+        run: pytest -q
+
   backend:
     name: Backend (Ruff + pytest con cobertura)
     runs-on: ubuntu-latest
