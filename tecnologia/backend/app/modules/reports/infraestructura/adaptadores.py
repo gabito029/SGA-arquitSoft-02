@@ -9,7 +9,7 @@ from app.modules.catalog.aplicacion.consultar_catalogo import ConsultarCatalogo
 from app.modules.identity.aplicacion.consultar_usuarios import ConsultarUsuarios
 from app.modules.identity.dominio.rol import Rol
 from app.modules.inventory.aplicacion.servicio_despacho import ServicioDespacho
-from app.modules.reports.dominio.puertos import Aprobada, Despacho, Lector, Saldo
+from app.modules.reports.dominio.puertos import Aprobada, Conteos, Despacho, Lector, Saldo
 from app.modules.reports.dominio.vistas import ItemPanel, Referencia
 from app.modules.requests.aplicacion.consultar_requerimientos import ConsultarRequerimientos
 from app.modules.requests.aplicacion.politica_acceso import Actor
@@ -59,6 +59,14 @@ class RequerimientosDesdeConsulta:
             )
             for d in self._consulta.despachos_recientes(_actor(lector), limite)
         ]
+
+    def conteos(self, lector: Lector) -> Conteos:
+        c = self._consulta.resumen_por_usuario(_actor(lector))
+        return Conteos(
+            totales_por_estado={str(e): n for e, n in c.totales_por_estado.items()},
+            firmadas=c.firmadas,
+            rechazadas=c.rechazadas,
+        )
 
 
 class CatalogoDesdeConsulta:

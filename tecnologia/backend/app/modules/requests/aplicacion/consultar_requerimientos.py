@@ -21,6 +21,7 @@ from app.modules.requests.aplicacion.politica_acceso import (
 from app.modules.requests.dominio.estado import EstadoRequerimiento
 from app.modules.requests.dominio.puertos import (
     ConsultaCatalogo,
+    ConteosUsuario,
     DespachoRegistrado,
     ItemCatalogo,
     RepositorioRequerimientos,
@@ -177,6 +178,10 @@ class ConsultarRequerimientos:
             page += 1
         vistas = self._vistas.construir(actor, reqs)
         return sorted(vistas, key=lambda v: (v.actualizado_en is None, v.actualizado_en, v.codigo))
+
+    def resumen_por_usuario(self, actor: Actor) -> ConteosUsuario:
+        """Conteos del resumen del usuario, con el mismo filtro de visibilidad que su bandeja."""
+        return self._repositorio.conteos_de_usuario(filtro_visibilidad(actor), actor.id)
 
     def despachos_recientes(self, actor: Actor, limite: int = 10) -> list[VistaDespacho]:
         """Los últimos despachos del almacén del actor; vacío si no tiene almacén (006)."""

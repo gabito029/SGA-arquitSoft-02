@@ -7,13 +7,16 @@ from decimal import Decimal
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 
-from app.core.documentacion import DESPACHO, E401, E403, documentar
+from app.core.documentacion import DESPACHO, E401, E403, SOLICITUDES, documentar
 from app.core.seguridad import UsuarioActual, requiere_rol
 from app.core.unidad_trabajo import FabricaUnidadTrabajo, obtener_fabrica_uow
 from app.modules.identity.dominio.rol import Rol
 from app.modules.reports.dominio.puertos import Lector
 from app.modules.reports.dominio.vistas import LineaStock, PanelAlmacen
-from app.modules.reports.infraestructura.dependencias import construir_panel_almacen
+from app.modules.reports.infraestructura.dependencias import (
+    construir_panel_almacen,
+    construir_resumen,
+)
 
 router = APIRouter(prefix="/api/v1/reportes")
 
@@ -121,3 +124,56 @@ def panel_almacen(
     with fabrica_uow() as uow:
         panel = construir_panel_almacen(uow.sesion).ejecutar(lector_de(usuario))
     return _salida_panel(panel)
+
+
+class ResumenSalida(BaseModel):
+    estado_de_mi_nivel: str | None
+    esperan_mi_firma: int
+    respondidas: int
+    firmadas: int
+    rechazadas: int
+    totales_por_estado: dict[str, int]
+    total: int
+
+
+ROLES_RESUMEN = (
+    Rol.OFICIAL_LOGISTICA,
+    Rol.COMANDANTE_UNIDAD,
+    Rol.JEFE_LOGISTICA_GU,
+    Rol.JEFE_LOGISTICA_COLOGE,
+    Rol.JEFE_ALMACEN,
+)
+
+
+@router.get(
+    "/resumen",
+    response_model=ResumenSalida,
+    tags=[SOLICITUDES],
+    **documentar(
+        resumen="Ver el resumen de mis solicitudes",
+        descripcion="Cuenta, sobre todas las solicitudes que el usuario ve en su bandeja (no solo "
+        "la página actual): cuántas esperan su firma, cuántas ya respondió (firmadas y rechazadas) "
+        "y cuántas hay en cada estado. Para el oficial de logística, las que esperan su firma son "
+        "las que están en tránsito y esperan el acta.",
+        roles=ROLES_RESUMEN,
+        alcance="Solo las solicitudes que el propio usuario ve; no recibe parámetros de usuario.",
+        cuando="en cualquier momento.",
+        errores={401: E401, 403: E403},
+        trazabilidad="HU15, RF14 (incremento 006).",
+    ),
+)
+def resumen(
+    usuario: UsuarioActual = Depends(requiere_rol(*ROLES_RESUMEN)),
+    fabrica_uow: FabricaUnidadTrabajo = Depends(obtener_fabrica_uow),
+) -> ResumenSalida:
+    with fabrica_uow() as uow:
+        r = construir_resumen(uow.sesion).ejecutar(lector_de(usuario))
+    return ResumenSalida(
+        estado_de_mi_nivel=r.estado_de_mi_nivel,
+        esperan_mi_firma=r.esperan_mi_firma,
+        respondidas=r.respondidas,
+        firmadas=r.firmadas,
+        rechazadas=r.rechazadas,
+        totales_por_estado=r.totales_por_estado,
+        total=r.total,
+    )

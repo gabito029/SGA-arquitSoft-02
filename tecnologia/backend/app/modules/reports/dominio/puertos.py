@@ -35,6 +35,13 @@ class Despacho:
 
 
 @dataclass(frozen=True)
+class Conteos:
+    totales_por_estado: dict[str, int]
+    firmadas: int
+    rechazadas: int
+
+
+@dataclass(frozen=True)
 class Lector:
     """Quién consulta: lo que viaja en el token."""
 
@@ -52,6 +59,8 @@ class LecturaRequerimientos(Protocol):
     def por_despachar(self, lector: Lector) -> list[Aprobada]: ...
 
     def despachos_recientes(self, lector: Lector, limite: int) -> list[Despacho]: ...
+
+    def conteos(self, lector: Lector) -> Conteos: ...
 
 
 class LecturaCatalogo(Protocol):

@@ -6,6 +6,7 @@ from app.modules.catalog.infraestructura.dependencias import construir_consulta_
 from app.modules.identity.infraestructura.dependencias import construir_consulta_usuarios
 from app.modules.inventory.infraestructura.dependencias import construir_servicio_despacho
 from app.modules.reports.aplicacion.consultar_panel_almacen import ConsultarPanelAlmacen
+from app.modules.reports.aplicacion.consultar_resumen import ConsultarResumen
 from app.modules.reports.infraestructura.adaptadores import (
     CatalogoDesdeConsulta,
     InventarioDesdeDespacho,
@@ -22,3 +23,7 @@ def construir_panel_almacen(sesion: Session) -> ConsultarPanelAlmacen:
         catalogo=CatalogoDesdeConsulta(construir_consulta_catalogo(sesion)),
         usuarios=UsuariosDesdeIdentidad(construir_consulta_usuarios(sesion)),
     )
+
+
+def construir_resumen(sesion: Session) -> ConsultarResumen:
+    return ConsultarResumen(RequerimientosDesdeConsulta(construir_consultar(sesion)))

@@ -106,6 +106,15 @@ class DespachoRegistrado:
 
 
 @dataclass(frozen=True)
+class ConteosUsuario:
+    """Lo que el resumen de un usuario necesita contar (incremento 006, HU15)."""
+
+    totales_por_estado: dict[EstadoRequerimiento, int]
+    firmadas: int  # solicitudes visibles que el usuario firmó (incluida el acta)
+    rechazadas: int  # solicitudes visibles que el usuario rechazó
+
+
+@dataclass(frozen=True)
 class Pagina:
     elementos: list[Requerimiento]
     total: int
@@ -179,6 +188,12 @@ class RepositorioRequerimientos(Protocol):
         page: int,
         size: int,
     ) -> Pagina: ...
+
+    def conteos_de_usuario(
+        self, filtro: FiltroVisibilidad, usuario_id: uuid.UUID
+    ) -> ConteosUsuario:
+        """Totales por estado de las visibles y cuántas firmó o rechazó el usuario."""
+        ...
 
     def despachos_recientes(self, almacen_id: uuid.UUID, limite: int) -> list[DespachoRegistrado]:
         """Los últimos despachos del almacén, del más nuevo al más antiguo."""

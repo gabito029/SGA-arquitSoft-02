@@ -77,3 +77,37 @@ class PanelAlmacen:
     @classmethod
     def vacio(cls) -> "PanelAlmacen":
         return cls(almacen=None, stock=[], por_despachar=[], despachos_recientes=[])
+
+
+# Estado en el que cada rol firma (o, el oficial, firma el acta): esperan mi firma (006, HU15).
+ESTADO_DE_MI_NIVEL: dict[str, str] = {
+    "OFICIAL_LOGISTICA": "EN_TRANSITO",
+    "COMANDANTE_UNIDAD": "PENDIENTE_VB_UNIDAD",
+    "JEFE_LOGISTICA_GU": "PENDIENTE_CONFORMIDAD",
+    "JEFE_LOGISTICA_COLOGE": "PENDIENTE_AUTORIZACION_COLOGE",
+    "JEFE_ALMACEN": "PENDIENTE_APROBACION",
+}
+
+
+@dataclass(frozen=True)
+class ResumenSolicitudes:
+    """Resumen del usuario: sobre todas las solicitudes que ve, no solo una página."""
+
+    estado_de_mi_nivel: str | None
+    totales_por_estado: dict[str, int]
+    firmadas: int
+    rechazadas: int
+
+    @property
+    def esperan_mi_firma(self) -> int:
+        if self.estado_de_mi_nivel is None:
+            return 0
+        return self.totales_por_estado.get(self.estado_de_mi_nivel, 0)
+
+    @property
+    def respondidas(self) -> int:
+        return self.firmadas + self.rechazadas
+
+    @property
+    def total(self) -> int:
+        return sum(self.totales_por_estado.values())

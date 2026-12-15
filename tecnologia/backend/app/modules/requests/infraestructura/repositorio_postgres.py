@@ -7,10 +7,11 @@ import uuid
 from datetime import UTC, datetime
 
 from sqlalchemy import Select, and_, exists, func, or_, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, aliased
 
 from app.modules.requests.dominio.estado import AccionHistorial, EstadoRequerimiento
 from app.modules.requests.dominio.puertos import (
+    ConteosUsuario,
     DespachoRegistrado,
     EntradaHistorial,
     FiltroVisibilidad,
@@ -147,7 +148,72 @@ class RepositorioRequerimientosPostgres:
     ) -> Pagina:
         if filtro.ninguno:
             return Pagina(elementos=[], total=0, page=page, size=size, totales_por_estado={})
+        condiciones = self._condiciones(filtro)
 
+        # Un solo conteo agrupado da el resumen y el total de la paginación (FR-020 de 004).
+        totales = self._totales(condiciones)
+        if estado is not None:
+            condiciones.append(RequerimientoModelo.estado == estado)
+        total = sum(totales.values()) if estado is None else totales.get(estado, 0)
+        # Recientes primero (índices de bandeja de data-model.md §8).
+        modelos = list(
+            self._sesion.scalars(
+                select(RequerimientoModelo)
+                .where(*condiciones)
+                .order_by(RequerimientoModelo.creado_en.desc(), RequerimientoModelo.id)
+                .offset((page - 1) * size)
+                .limit(size)
+            )
+        )
+        items = self._items_de([m.id for m in modelos])
+        return Pagina(
+            elementos=[_entidad(m, items[m.id]) for m in modelos],
+            total=total,
+            page=page,
+            size=size,
+            totales_por_estado=totales,
+        )
+
+    def _totales(self, condiciones: list) -> dict[EstadoRequerimiento, int]:
+        return {
+            e: cantidad
+            for e, cantidad in self._sesion.execute(
+                select(RequerimientoModelo.estado, func.count())
+                .where(*condiciones)
+                .group_by(RequerimientoModelo.estado)
+            )
+        }
+
+    def conteos_de_usuario(
+        self, filtro: FiltroVisibilidad, usuario_id: uuid.UUID
+    ) -> ConteosUsuario:
+        """Totales por estado de lo visible y cuántas firmó o rechazó el usuario (006, HU15).
+
+        Dos consultas agregadas sobre **todas** las visibles, sin paginar (research R3).
+        """
+        if filtro.ninguno:
+            return ConteosUsuario(totales_por_estado={}, firmadas=0, rechazadas=0)
+        condiciones = self._condiciones(filtro)
+        # Alias: los EXISTS del filtro (paso_por, rechazados_desde) usan el historial sin alias y
+        # no deben correlacionarse con las filas del usuario que aquí se cuentan.
+        h = aliased(HistorialRequerimientoModelo)
+        firmar = (AccionHistorial.FIRMAR, AccionHistorial.FIRMAR_ACTA)
+        fila = self._sesion.execute(
+            select(
+                func.count(func.distinct(h.requerimiento_id)).filter(h.accion.in_(firmar)),
+                func.count(func.distinct(h.requerimiento_id)).filter(
+                    h.accion == AccionHistorial.RECHAZAR
+                ),
+            )
+            .join(RequerimientoModelo, RequerimientoModelo.id == h.requerimiento_id)
+            .where(h.usuario_id == usuario_id, *condiciones)
+        ).one()
+        return ConteosUsuario(
+            totales_por_estado=self._totales(condiciones), firmadas=fila[0], rechazadas=fila[1]
+        )
+
+    def _condiciones(self, filtro: FiltroVisibilidad) -> list:
+        """Condiciones SQL del filtro de visibilidad: las mismas en la bandeja y el resumen."""
         condiciones = []
         if filtro.campo is not None:
             condiciones.append(COLUMNAS_JURISDICCION[filtro.campo] == filtro.valor)
@@ -173,37 +239,7 @@ class RepositorioRequerimientosPostgres:
                     HistorialRequerimientoModelo.estado_nuevo == filtro.paso_por,
                 )
             )
-
-        # Un solo conteo agrupado da el resumen y el total de la paginación (FR-020 de 004).
-        totales = {
-            e: cantidad
-            for e, cantidad in self._sesion.execute(
-                select(RequerimientoModelo.estado, func.count())
-                .where(*condiciones)
-                .group_by(RequerimientoModelo.estado)
-            )
-        }
-        if estado is not None:
-            condiciones.append(RequerimientoModelo.estado == estado)
-        total = sum(totales.values()) if estado is None else totales.get(estado, 0)
-        # Recientes primero (índices de bandeja de data-model.md §8).
-        modelos = list(
-            self._sesion.scalars(
-                select(RequerimientoModelo)
-                .where(*condiciones)
-                .order_by(RequerimientoModelo.creado_en.desc(), RequerimientoModelo.id)
-                .offset((page - 1) * size)
-                .limit(size)
-            )
-        )
-        items = self._items_de([m.id for m in modelos])
-        return Pagina(
-            elementos=[_entidad(m, items[m.id]) for m in modelos],
-            total=total,
-            page=page,
-            size=size,
-            totales_por_estado=totales,
-        )
+        return condiciones
 
     def despachos_recientes(self, almacen_id: uuid.UUID, limite: int) -> list[DespachoRegistrado]:
         h, r = HistorialRequerimientoModelo, RequerimientoModelo
