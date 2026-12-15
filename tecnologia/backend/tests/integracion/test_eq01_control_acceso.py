@@ -13,6 +13,8 @@ Matriz parametrizada sobre una solicitud de intendencia de BIM-11 (1.ª DE, alma
 - Fuera de la jurisdicción, consultar responde 404.
 - Un BORRADOR solo lo ven los oficiales de logística de su unidad.
 - Un usuario sin unidad o sin jurisdicción ve una bandeja vacía y recibe 404.
+- Incremento 006: la matriz de contracts/api.md de los reportes y la gestión de ítems (cada
+  endpoint nuevo, sin sesión y con cada rol).
 
 Debe cumplirse en el 100 % de los casos. El resumen se guarda en ``evidencias/EQ-01/``.
 """
@@ -139,7 +141,7 @@ def resumen():
     EVIDENCIA.write_text(
         json.dumps(
             {
-                "escenario": "EQ-01 control de acceso (incrementos 001 y 005)",
+                "escenario": "EQ-01 control de acceso (incrementos 001, 005 y 006)",
                 "generado_en": datetime.now(UTC).isoformat(timespec="seconds"),
                 "casos": len(RESULTADOS),
                 "cumplidos": cumplidos,
@@ -463,4 +465,64 @@ def test_usuario_sin_jurisdiccion_no_ve_ni_actua(cliente, login, usuarios_sin_ju
         403,
         respuesta.status_code,
         respuesta.status_code == 403,
+    )
+
+
+# --- Incremento 006: reportes y gestión de ítems (contracts/api.md, matriz EQ-01) ---
+
+FIRMANTES_006 = ["oficial.bim11", "cmdte.bim11", "jlog.1de", "jlog.cologe", "jalm.sinte"]
+USUARIOS_006 = [None, "almacenero.sinte", *FIRMANTES_006, "auditor", "admin"]
+ITEM_006 = id_fijo("item", "INT-001")
+ITEM_NUEVO_006 = {
+    "codigo": "EQ-001",
+    "nombre": "Ítem de prueba EQ-01",
+    "categoria": "INTENDENCIA",
+    "unidad_medida": "unidad",
+    "valor_unitario": "10.00",
+}
+
+# endpoint → (llamada, código de éxito, usuarios que lo logran)
+ENDPOINTS_006: dict[str, tuple[Callable, int, set[str]]] = {
+    "GET /reportes/panel-almacen": (
+        lambda c, h: c.get("/api/v1/reportes/panel-almacen", headers=h),
+        200,
+        {"almacenero.sinte"},
+    ),
+    "GET /reportes/resumen": (
+        lambda c, h: c.get("/api/v1/reportes/resumen", headers=h),
+        200,
+        set(FIRMANTES_006),
+    ),
+    "POST /catalogo/items": (
+        lambda c, h: c.post("/api/v1/catalogo/items", json=ITEM_NUEVO_006, headers=h),
+        201,
+        {"admin"},
+    ),
+    "PATCH /catalogo/items/{id}": (
+        lambda c, h: c.patch(
+            f"/api/v1/catalogo/items/{ITEM_006}", json={"nombre": "Ración EQ-01"}, headers=h
+        ),
+        200,
+        {"admin"},
+    ),
+    "POST /catalogo/items/{id}/desactivar": (
+        lambda c, h: c.post(f"/api/v1/catalogo/items/{ITEM_006}/desactivar", headers=h),
+        200,
+        {"admin"},
+    ),
+}
+
+
+@pytest.mark.parametrize("usuario", USUARIOS_006)
+@pytest.mark.parametrize("endpoint", list(ENDPOINTS_006))
+def test_006_reportes_e_items_solo_para_su_rol(cliente, login, endpoint, usuario):
+    llamada, exito, permitidos = ENDPOINTS_006[endpoint]
+    esperado = 401 if usuario is None else exito if usuario in permitidos else 403
+    respuesta = llamada(cliente, login(usuario) if usuario else {})
+    registrar(
+        "006",
+        f"{endpoint}/{usuario or 'sin_sesion'}",
+        esperado,
+        respuesta.status_code,
+        respuesta.status_code == esperado,
     )
