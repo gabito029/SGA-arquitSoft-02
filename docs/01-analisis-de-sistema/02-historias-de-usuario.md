@@ -12,6 +12,8 @@
 | HU08 | Requerimientos | Como oficial de logística de la unidad, quiero confirmar lo recibido y firmar el acta de recepción, para cerrar el requerimiento y registrar las diferencias. |
 | HU09 | Inventario | Como oficial de logística de la unidad, quiero registrar las salidas de materiales del almacén de mi unidad, para mantener su stock actualizado. |
 | HU10 | Inventario | Como oficial de logística de la unidad, quiero ver las alertas de stock bajo de mi almacén, para abastecer a mi unidad a tiempo. |
-| HU11 | Catálogo | Como administrador, quiero gestionar órganos, unidades, almacenes, ítems y usuarios, para adaptar el sistema a la estructura del Ejército. |
+| HU11 | Catálogo | Como administrador general, quiero gestionar órganos, unidades, almacenes, ítems y usuarios, para adaptar el sistema a la estructura del Ejército. |
 | HU12 | Auditoría | Como auditor, quiero consultar la trazabilidad de los requerimientos y verificar si un documento firmado o la auditoría fueron alterados, para controlar la gestión logística. |
 | HU13 | Reportes | Como jefe de logística o jefe de almacén, quiero un panel de control con el estado de los requerimientos y del stock, para conocer el estado del abastecimiento. |
+| HU14 | Reportes | Como almacenero, quiero un panel de mi almacén con el stock de cada producto, las alertas de stock bajo, los requerimientos aprobados por despachar y los despachos recientes, para organizar mi trabajo diario. |
+| HU15 | Reportes | Como usuario que participa en el conducto regular, quiero ver cuántos requerimientos esperan mi firma, cuántos ya respondí y cuántos hay en cada estado, para saber qué tengo pendiente. |

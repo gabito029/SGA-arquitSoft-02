@@ -16,6 +16,8 @@
 | RF10 | El sistema debe permitir registrar, actualizar y desactivar órganos, unidades, almacenes, ítems y usuarios. |
 | RF11 | El sistema debe registrar las operaciones en una auditoría encadenada y permitir al auditor verificar su integridad y consultar la trazabilidad. |
 | RF12 | El sistema debe mostrar un panel de control con el estado de los requerimientos y del stock. |
+| RF13 | El sistema debe mostrar al almacenero un panel de su almacén con el stock por producto, las alertas de stock bajo, los requerimientos aprobados por despachar y los despachos recientes. |
+| RF14 | El sistema debe mostrar a cada usuario un resumen de sus requerimientos: los pendientes de su firma, los que ya respondió (firmó o rechazó) y el total por estado. |
 
 ---
 
@@ -36,3 +38,5 @@
 | HU11 Gestionar estructura orgánica | RF10 |
 | HU12 Auditoría y verificación | RF05, RF11 |
 | HU13 Panel de control | RF12 |
+| HU14 Panel del almacenero | RF09, RF13 |
+| HU15 Resumen de solicitudes por usuario | RF14 |
