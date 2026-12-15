@@ -157,8 +157,12 @@ la precisión queda medida.
   de EQ-01
 - [ ] T030 [P] Revisar SC-005 (el detector no tiene salida a la red): `grep` de clientes HTTP en
   `BE/app/modules/rules/`. Registrarlo en `specs/007-detector-inusuales/cierre.md`
+- [ ] T033 [P] Ampliar las pruebas externas de la API: `tecnologia/pruebas/jest-api/pruebas/aviso-inusual.test.ts`
+  (Supertest: el oficial no ve el aviso y el comandante sí) y una petición con su prueba en
+  `tecnologia/pruebas/postman/sga-001.postman_collection.json` (análisis E2)
 - [ ] T031 Ejecutar en local Ruff, pytest completo con cobertura, Jest, ESLint y tsc, y recorrer
-  el quickstart §1–§7 con Docker Compose en local
+  el quickstart §1–§7 con Docker Compose en local. Medir SC-004 con k6 EQ-04 en local
+  (20 VU: detalle y envío) y guardar el resultado en `evidencias/EQ-04/007-detalle/` (análisis E1)
 - [ ] T032 Escribir el cierre en `specs/007-detector-inusuales/cierre.md`: lo implementado, los
   resultados, lo no implementado y lo que espera la confirmación de la autora (fusionar y
   desplegar)
