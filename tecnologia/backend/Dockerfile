@@ -21,7 +21,10 @@ RUN pip install --no-deps . \
     && chmod +x docker-entrypoint.sh
 
 # Carpeta del almacenamiento de documentos (ADR-010): el volumen nuevo hereda este dueño.
-RUN useradd --create-home --uid 1000 sga     && mkdir -p /datos/documentos && chown sga:sga /datos/documentos
+# Igual con la carpeta del modelo del detector (volumen "modelos_ia", incremento 007).
+RUN useradd --create-home --uid 1000 sga \
+    && mkdir -p /datos/documentos /datos/modelos \
+    && chown sga:sga /datos/documentos /datos/modelos
 USER sga
 
 EXPOSE 8000

@@ -58,6 +58,9 @@ services:
       CARGAR_SEEDS: ${CARGAR_SEEDS:-true}
       # Los PDF firmados se guardan en el volumen "documentos" (ADR-010, C4 nivel 2).
       DOCUMENTOS_DIR: /datos/documentos
+      # Modelo del detector de pedidos inusuales (007, ADR-014), compartido por las réplicas.
+      MODELOS_DIR: /datos/modelos
+      DETECTOR_ACTIVO: ${DETECTOR_ACTIVO:-true}
       # Caché del catálogo: redis salvo que el .env fije CACHE_BACKEND=memoria (medición EQ-04).
       CACHE_BACKEND: ${CACHE_BACKEND:-redis}
       REDIS_URL: redis://cache:6379/0
@@ -67,6 +70,7 @@ services:
       RESUMEN_CACHE_ACTIVA: ${RESUMEN_CACHE_ACTIVA:-true}
     volumes:
       - documentos:/datos/documentos
+      - modelos_ia:/datos/modelos
     depends_on:
       db:
         condition: service_healthy
@@ -103,3 +107,5 @@ volumes:
   datos_db:
   # Almacenamiento de documentos (ADR-010): los PDF firmados, que no se modifican.
   documentos:
+  # Modelo del detector de pedidos inusuales (007, ADR-014).
+  modelos_ia:

@@ -18,34 +18,34 @@ EQ-01).
 
 ## Phase 1: Setup
 
-- [ ] T001 Agregar `scikit-learn>=1.5,<2` a las dependencias de `BE/pyproject.toml` (plan,
+- [X] T001 Agregar `scikit-learn>=1.5,<2` a las dependencias de `BE/pyproject.toml` (plan,
   Technical Context) e instalarlo en el `.venv` local
-- [ ] T002 [P] Agregar la configuración del detector (`detector_activo`, `modelos_dir`,
+- [X] T002 [P] Agregar la configuración del detector (`detector_activo`, `modelos_dir`,
   `detector_factor_minimo`, `detector_minimo_pedidos_unidad` y `detector_minimo_lineas`) en
   `BE/app/core/config.py`, con los valores por defecto de data-model.md §5
-- [ ] T003 [P] Crear el volumen `modelos_ia` montado en `/datos/modelos` del servicio `api`, en
+- [X] T003 [P] Crear el volumen `modelos_ia` montado en `/datos/modelos` del servicio `api`, en
   `tecnologia/docker-compose.yml` y en `tecnologia/docker-compose.despliegue.yml`. Crear y dar
   permisos a `/datos/modelos` en `BE/Dockerfile` (usuario `sga`). Documentar `MODELOS_DIR` y
   `DETECTOR_ACTIVO` en `tecnologia/.env.example`
 
 ## Phase 2: Foundational
 
-- [ ] T004 Escribir la migración `BE/migrations/versions/0007_detector_inusuales.py` con las tablas
+- [X] T004 Escribir la migración `BE/migrations/versions/0007_detector_inusuales.py` con las tablas
   `historial_pedido` y `aviso_inusual`, sus CHECK y sus índices, según data-model.md §1
   (HistorialPedido.cantidad, .monto, .origen e índices) y §2 (AvisoInusual.item_id, .referencia,
   .variable y el índice por requerimiento)
-- [ ] T005 [P] Escribir los modelos ORM `HistorialPedidoModelo` y `AvisoInusualModelo` en
+- [X] T005 [P] Escribir los modelos ORM `HistorialPedidoModelo` y `AvisoInusualModelo` en
   `BE/app/modules/rules/infraestructura/modelos.py` (data-model.md §1 y §2), registrarlos en el
   metadata que usa Alembic y agregar `historial_pedido` y `aviso_inusual` a `TABLAS_DE_NEGOCIO` en
   `BE/tests/integracion/conftest.py`
-- [ ] T006 [P] Escribir las entidades puras `LineaPedido`, `Referencia`, `Motivo` y
+- [X] T006 [P] Escribir las entidades puras `LineaPedido`, `Referencia`, `Motivo` y
   `EvaluacionInusual`, y la función `explicar(linea, referencia, factor_minimo) -> Motivo | None`
   con las plantillas de contracts/detalle-aviso.md, en
   `BE/app/modules/rules/dominio/deteccion.py` (data-model.md §4)
-- [ ] T007 [P] Agregar los puertos `DetectorInusuales` (`evaluar`, `aviso_de`) y
+- [X] T007 [P] Agregar los puertos `DetectorInusuales` (`evaluar`, `aviso_de`) y
   `LecturaPedidosAprobados`, y el `DetectorNulo`, en `BE/app/modules/requests/dominio/puertos.py`
   (plan, Patrones)
-- [ ] T008 Escribir las pruebas unitarias de `explicar` en
+- [X] T008 Escribir las pruebas unitarias de `explicar` en
   `BE/tests/unitarias/test_deteccion_motivo.py`: ×10 por unidad, referencia general, monto,
   factor < 3 (sin motivo), pedido menor (sin motivo) y formato es-PE del factor
 
@@ -186,3 +186,12 @@ T026 tipos.ts               ‖   T028 pruebas de Jest (después de T027)
 - **MVP**: Phase 1 + Phase 2 + US1. Con eso, el aviso ya funciona de punta a punta en el backend.
 - Después vienen US2 (robustez), US3 (reentrenamiento y métrica), el frontend y el pulido.
 - Commits: uno al final de cada fase, según plan.md, "Fases de implementación y commits".
+
+## Notas de implementación
+
+- **T007**: `LecturaPedidosAprobados` se definió en `rules/dominio/puertos.py` y no en Requerimientos,
+  porque el puerto lo **consume** Reglas (inversión de dependencias); Requerimientos lo implementa
+  en T022. En `requests/dominio/puertos.py` quedan `DetectorInusuales`, `DetectorNulo` y los datos
+  que cruzan el puerto (`LineaParaEvaluar`, `AvisoItemInusual`, `AvisoRequerimientoInusual`).
+- **T005**: `TRUNCATE item … CASCADE` ya vaciaba las tablas nuevas por sus FK; igual se listan en
+  `TABLAS_DE_NEGOCIO` para que quede explícito.

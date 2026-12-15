@@ -126,8 +126,11 @@ def motor() -> Iterator[Engine]:
 
 
 # ``item`` también (006): el administrador registra y edita ítems, y el seed no pisa filas que ya
-# existen; se reponen desde el seed con los mismos UUID fijos.
-TABLAS_DE_NEGOCIO = "requerimiento, registro_auditoria, movimiento, stock, item"
+# existen; se reponen desde el seed con los mismos UUID fijos. Desde 007, también el historial del
+# detector y sus avisos (las pruebas de reentrenamiento agregan líneas de solicitudes reales).
+TABLAS_DE_NEGOCIO = (
+    "requerimiento, registro_auditoria, movimiento, stock, item, historial_pedido, aviso_inusual"
+)
 
 
 @pytest.fixture(autouse=True)
