@@ -108,12 +108,12 @@ muestra un aviso con el motivo a todos los roles salvo al oficial de logística.
 
 **Independent Test**: quickstart §4.
 
-- [ ] T020 [US2] Escribir las pruebas en `BE/tests/integracion/test_detector_a_prueba_de_fallas.py`:
+- [X] T020 [US2] Escribir las pruebas en `BE/tests/integracion/test_detector_a_prueba_de_fallas.py`:
   sin archivo de modelo, con el modelo corrupto, con una versión de formato distinta, con un
   detector que lanza excepción, con `DETECTOR_ACTIVO=false` y con un historial menor al mínimo.
   En todos los casos el envío responde 200 y el aviso es `null`, y las transiciones de un recorrido
   completo son idénticas (SC-002)
-- [ ] T021 [US2] Ajustar lo que haga falta para que las pruebas de T020 pasen en
+- [X] T021 [US2] Ajustar lo que haga falta para que las pruebas de T020 pasen en
   `BE/app/modules/rules/infraestructura/detector.py` y `almacen_modelo.py` (por ejemplo, que el
   SAVEPOINT no deje la sesión abortada)
 
@@ -199,4 +199,6 @@ T026 tipos.ts               ‖   T028 pruebas de Jest (después de T027)
   pérdida lo pedido en soles cuando el motivo es por monto; data-model.md §2 lo registra.
 - **T017**: el comando `entrenar` ya suma las solicitudes aprobadas (T022), así que el
   `LecturaPedidosAprobadosPostgres` se escribió junto con él.
+- **T021**: no hizo falta cambiar el código de T014: las pruebas de T020 pasaron a la primera,
+  incluido un error SQL real dentro del SAVEPOINT (el envío se confirma igual).
 
