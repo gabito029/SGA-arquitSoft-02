@@ -257,3 +257,21 @@ class ConsultaUsuarios(Protocol):
     """Nombres completos de los usuarios; los provee el servicio público de ``identity``."""
 
     def nombres(self, ids: list[uuid.UUID]) -> dict[uuid.UUID, str]: ...
+
+
+class AvisoCambios(Protocol):
+    """Aviso de que las solicitudes cambiaron (006, US6; contracts/operacion.md §5).
+
+    Se llama **después del commit** de registrar, enviar, firmar o rechazar (incluida la aprobación
+    automática), despachar, firmar el acta y anular. Reportes lo implementa para invalidar los
+    contadores del resumen sin que Requerimientos lo importe (inversión de dependencias).
+    """
+
+    def requerimientos_cambiaron(self) -> None: ...
+
+
+class SinAviso:
+    """Adaptador nulo: nadie escucha los cambios (valor por defecto)."""
+
+    def requerimientos_cambiaron(self) -> None:
+        return None

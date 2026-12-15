@@ -36,6 +36,9 @@ class Configuracion(BaseSettings):
     # Caché del catálogo (DV-11, incremento 003): "memoria" por instancia o "redis" compartida.
     cache_backend: Literal["memoria", "redis"] = "memoria"
     redis_url: str | None = None
+    # Caché de los contadores del resumen (006, US6; DV-11 v1.8.0): solo con CACHE_BACKEND=redis.
+    resumen_cache_activa: bool = True
+    resumen_cache_segundos: int = Field(default=30, ge=30, le=60)
 
     # Pool de conexiones por instancia (estrategia-crecimiento-bd.md):
     # instancias × (db_pool_size + db_max_overflow) ≤ max_connections − 10 reservadas.

@@ -28,6 +28,7 @@ from app.modules.identity.dominio.rol import Rol
 from app.modules.requests.aplicacion.consultar_requerimientos import TAMANO_MAXIMO_PAGINA
 from app.modules.requests.aplicacion.politica_acceso import Actor
 from app.modules.requests.dominio.estado import EstadoRequerimiento
+from app.modules.requests.infraestructura.aviso_cambios import avisar_cambios
 from app.modules.requests.infraestructura.dependencias import (
     construir_anular,
     construir_confirmar_recepcion,
@@ -149,6 +150,7 @@ def registrar(
     with fabrica_uow() as uow:
         req = construir_registrar(uow.sesion).registrar(actor, entrada.a_lineas())
         vista = construir_consultar(uow.sesion).detalle(actor, req.id)
+    avisar_cambios()  # tras el commit (006, US6)
     return RequerimientoSalida.desde_vista(vista)
 
 
@@ -242,6 +244,7 @@ def enviar(
     with fabrica_uow() as uow:
         construir_enviar(uow.sesion).ejecutar(actor, id)
         vista = construir_consultar(uow.sesion).detalle(actor, id)
+    avisar_cambios()  # tras el commit (006, US6)
     return RequerimientoSalida.desde_vista(vista)
 
 
@@ -319,6 +322,7 @@ def firmar(
     with fabrica_uow() as uow:
         construir_firmar(uow.sesion).ejecutar(actor, id, entrada.decision, entrada.motivo)
         vista = construir_consultar(uow.sesion).detalle(actor, id)
+    avisar_cambios()  # tras el commit (006, US6)
     return RequerimientoSalida.desde_vista(vista)
 
 
@@ -362,6 +366,7 @@ def despachar(
     with fabrica_uow() as uow:
         construir_despachar(uow.sesion).ejecutar(actor, id, entrada.a_cantidades())
         vista = construir_consultar(uow.sesion).detalle(actor, id)
+    avisar_cambios()  # tras el commit (006, US6)
     return RequerimientoSalida.desde_vista(vista)
 
 
@@ -402,6 +407,7 @@ def firmar_acta(
     with fabrica_uow() as uow:
         construir_confirmar_recepcion(uow.sesion).ejecutar(actor, id, entrada.a_recepcion())
         vista = construir_consultar_acta(uow.sesion).ejecutar(actor, id)
+    avisar_cambios()  # tras el commit (006, US6)
     return ActaSalida.desde_vista(vista)
 
 
@@ -669,4 +675,5 @@ def anular(
     with fabrica_uow() as uow:
         construir_anular(uow.sesion).ejecutar(actor, id, entrada.motivo)
         vista = construir_consultar(uow.sesion).detalle(actor, id)
+    avisar_cambios()  # tras el commit (006, US6)
     return RequerimientoSalida.desde_vista(vista)

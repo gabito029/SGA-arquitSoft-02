@@ -1,6 +1,7 @@
 """Lo que Reportes necesita de los demás módulos; lo dan adaptadores sobre sus casos de uso."""
 
 import uuid
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
 from decimal import Decimal
@@ -71,3 +72,15 @@ class LecturaCatalogo(Protocol):
 
 class LecturaUsuarios(Protocol):
     def nombres(self, ids: list[uuid.UUID]) -> dict[uuid.UUID, str]: ...
+
+
+class CacheContadores(Protocol):
+    """Contadores del resumen por usuario (006, US6; data-model.md §5). Solo enteros (DV-11)."""
+
+    def obtener_o_calcular(self, usuario_id: uuid.UUID, calcular: Callable[[], Conteos]) -> Conteos:
+        """Los contadores guardados del usuario o, si no hay, ``calcular()`` (y se guardan)."""
+        ...
+
+    def invalidar(self) -> None:
+        """Invalida los contadores de todos los usuarios (una solicitud cambió)."""
+        ...

@@ -14,7 +14,10 @@ from app.core.salud import router as router_salud
 from app.modules.catalog.presentacion.router import router as router_catalogo
 from app.modules.identity.presentacion.router import router as router_identidad
 from app.modules.inventory.presentacion.router import router as router_inventario
+from app.modules.reports.infraestructura.aviso_cambios import InvalidarResumen
+from app.modules.reports.infraestructura.dependencias import cache_resumen_configurada
 from app.modules.reports.presentacion.router import router as router_reportes
+from app.modules.requests.infraestructura.aviso_cambios import conectar_aviso
 from app.modules.requests.presentacion.router import router as router_requerimientos
 from app.modules.requests.presentacion.router_documentos import router as router_documentos
 
@@ -43,6 +46,9 @@ def crear_app() -> FastAPI:
     app.add_middleware(CabeceraInstancia)
     for router in ROUTERS:
         app.include_router(router)
+    # Los cambios de solicitudes invalidan los contadores del resumen (006, US6), sin que
+    # Requerimientos importe Reportes.
+    conectar_aviso(InvalidarResumen(cache_resumen_configurada))
     return app
 
 
