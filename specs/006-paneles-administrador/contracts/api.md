@@ -59,7 +59,7 @@ Prefijo `/api/v1`, JWT en `Authorization: Bearer`. Errores con el formato existe
 ### POST /catalogo/items — HU11, RF10
 
 - **Roles**: ADMINISTRADOR.
-- **Entrada**: `{"codigo": "INT-010", "nombre": "Mochila de campaña", "categoria": "INTENDENCIA",
+- **Entrada**: `{"codigo": "INT-011", "nombre": "Linterna táctica", "categoria": "INTENDENCIA",
   "unidad_medida": "unidad", "valor_unitario": "95.00"}`
 - **201**: el ítem con `id` y `activo: true`.
 - **Errores**: 401; 403; 409 `CODIGO_DUPLICADO`; 422 (campos inválidos, categoría desconocida,

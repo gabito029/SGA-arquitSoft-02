@@ -10,7 +10,7 @@
 
 1. Iniciar sesión como `admin` → la interfaz abre "Ítems"; `GET /api/v1/auth/me` devuelve
    `rol: ADMINISTRADOR` y el órgano DITELE.
-2. Registrar `INT-010` → 201; repetirlo → 409 `CODIGO_DUPLICADO`.
+2. Registrar `INT-011` → 201; repetirlo → 409 `CODIGO_DUPLICADO`.
 3. Editar su valor unitario → 200; enviar `codigo` en la edición → 422.
 4. Desactivarlo → 200; como `oficial.bim11`, el formulario de solicitud nueva ya no lo ofrece.
 5. `GET /api/v1/requerimientos` como `admin` → lista vacía; `GET /api/v1/reportes/panel-almacen`

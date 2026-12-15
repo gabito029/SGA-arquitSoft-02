@@ -107,6 +107,9 @@ class HistorialRequerimientoModelo(Base):
         ),
         # data-model.md §8: línea de tiempo.
         Index("ix_historial_requerimiento_linea_tiempo", "requerimiento_id", "ocurrido_en"),
+        # Incremento 006 (research R5): "respondidas" del resumen y despachos recientes del panel.
+        Index("ix_historial_usuario_accion", "usuario_id", "accion", "requerimiento_id"),
+        Index("ix_historial_accion_ocurrido", "accion", text("ocurrido_en DESC")),
     )
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)

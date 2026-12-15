@@ -52,7 +52,8 @@ def test_los_seeds_son_idempotentes(motor):
         resumen = cargar(sesion, CONTRASENA_PRUEBAS)
     assert resumen["usuarios_nuevos"] == 0
     assert contar() == antes
-    assert antes[:5] == (10, 2, 14, 16, 14)
+    # 006 agrega el órgano DITELE y el usuario admin (11 órganos, 17 usuarios).
+    assert antes[:5] == (11, 2, 14, 17, 14)
 
 
 def test_el_stock_inicial_cumple_la_invariante_eq03(motor):

@@ -59,6 +59,7 @@ ROLES: dict[str, tuple[str, str]] = {
     "JEFE_ALMACEN": ("Jefe de almacén", "Jefe de almacén"),
     "ALMACENERO": ("Almacenero", "Almacenero"),
     "AUDITOR": ("Auditor", "Auditor"),
+    "ADMINISTRADOR": ("Administrador general", "Administrador"),
 }
 TODOS = tuple(ROLES)
 CLAVE_ROLES = "x-roles-permitidos"
@@ -120,6 +121,7 @@ Autorización |
 | Jefe de almacén (`JEFE_ALMACEN`) | Las que llegaron a su almacén | Aprobación |
 | Almacenero (`ALMACENERO`) | Las que llegaron a su almacén | Despacho |
 | Auditor (`AUDITOR`) | Todas las enviadas | Nada: solo consulta y verifica |
+| Administrador general (`ADMINISTRADOR`) | Ninguna | Gestión del catálogo de ítems |
 
 Una solicitud que no le corresponde responde **404**, igual que si no existiera: así nadie puede
 averiguar qué solicitudes tienen los demás órganos.

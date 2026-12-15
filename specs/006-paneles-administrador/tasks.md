@@ -22,12 +22,12 @@ contra producción ni fusiona a `main` sin su confirmación. Cada fase termina c
 
 **Purpose**: bloquea US1–US3 y US6.
 
-- [ ] T001 Agregar `ADMINISTRADOR` al enum `Rol` en tecnologia/backend/app/modules/identity/dominio/rol.py (research R6)
-- [ ] T002 Crear tecnologia/backend/migrations/versions/0006_reportes_umbral_administrador.py: valor `ADMINISTRADOR` del enum `rol` en bloque autocommit, columna `stock.umbral` e índices `ix_historial_usuario_accion` e `ix_historial_accion_ocurrido`, con downgrade (data-model.md §1: `stock.umbral`, índices de `historial_requerimiento`)
-- [ ] T003 Agregar `umbral` a `StockModelo` en tecnologia/backend/app/modules/inventory/infraestructura/modelos.py y los índices a `HistorialRequerimientoModelo` en tecnologia/backend/app/modules/requests/infraestructura/modelos.py (data-model.md §1)
-- [ ] T004 Agregar al seed el órgano DITELE, el usuario `admin` y un umbral por fila de stock (al menos uno bajo umbral y uno igual al umbral por almacén), idempotentes, en tecnologia/backend/seeds/cargar.py (data-model.md §2)
-- [ ] T005 [P] Pruebas: seed cargado dos veces sin duplicados; `admin` inicia sesión con rol ADMINISTRADOR y órgano DITELE; `GET /requerimientos` como `admin` devuelve lista vacía, en tecnologia/backend/tests/integracion/test_administrador.py
-- [ ] T006 `ruff check .` y `pytest` en local; commit `feat(identidad): agregar rol administrador, umbral de stock y datos de prueba`
+- [X] T001 Agregar `ADMINISTRADOR` al enum `Rol` en tecnologia/backend/app/modules/identity/dominio/rol.py (research R6)
+- [X] T002 Crear tecnologia/backend/migrations/versions/0006_reportes_umbral_administrador.py: valor `ADMINISTRADOR` del enum `rol` en bloque autocommit, columna `stock.umbral` e índices `ix_historial_usuario_accion` e `ix_historial_accion_ocurrido`, con downgrade (data-model.md §1: `stock.umbral`, índices de `historial_requerimiento`)
+- [X] T003 Agregar `umbral` a `StockModelo` en tecnologia/backend/app/modules/inventory/infraestructura/modelos.py y los índices a `HistorialRequerimientoModelo` en tecnologia/backend/app/modules/requests/infraestructura/modelos.py (data-model.md §1)
+- [X] T004 Agregar al seed el órgano DITELE, el usuario `admin` y un umbral por fila de stock (al menos uno bajo umbral y uno igual al umbral por almacén), idempotentes, en tecnologia/backend/seeds/cargar.py (data-model.md §2)
+- [X] T005 [P] Pruebas: seed cargado dos veces sin duplicados; `admin` inicia sesión con rol ADMINISTRADOR y órgano DITELE; `GET /requerimientos` como `admin` devuelve lista vacía, en tecnologia/backend/tests/integracion/test_administrador.py
+- [X] T006 `ruff check .` y `pytest` en local; commit `feat(identidad): agregar rol administrador, umbral de stock y datos de prueba`
 
 **Checkpoint**: la base migra, el seed es idempotente y los ocho roles inician sesión.
 
