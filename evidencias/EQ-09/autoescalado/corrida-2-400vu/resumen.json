@@ -1,0 +1,27 @@
+{
+  "inicio": "2026-12-15T21:18:49Z",
+  "fin": "2026-12-15T21:43:49Z",
+  "p95_ms_por_tramo": {
+    "calentamiento": 183.3,
+    "subida": 1662.2,
+    "bajada": 1476.3
+  },
+  "tasa_errores": 1.4470314150520207e-05,
+  "replicas_maximas": 3,
+  "primera_subida_s_desde_inicio_de_la_subida": 204,
+  "primera_bajada_s_desde_inicio_de_la_bajada": 309,
+  "llega_a_4_s_desde_inicio_de_la_subida": null,
+  "vuelve_a_2_s_desde_inicio_de_la_bajada": 309,
+  "cambios": [
+    {
+      "segundo": 324,
+      "de": 2,
+      "a": 3
+    },
+    {
+      "segundo": 789,
+      "de": 3,
+      "a": 2
+    }
+  ]
+}

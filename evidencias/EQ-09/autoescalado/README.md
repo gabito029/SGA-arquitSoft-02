@@ -1,116 +1,156 @@
-# EQ-09: prueba del autoescalador (incremento 006, SC-008)
+# EQ-09: prueba del autoescalador en producción (incremento 006, SC-008)
 
-## Resultado
+Hice dos corridas en producción el 2026-12-15, las dos con carga **solo de lectura**:
 
-**SC-008 no se pudo demostrar en producción: no cumple, y tampoco falla.** La carga de esta prueba
-llevó el CPU de la API a un **14 %** (máximo 16,8 %), muy por debajo del umbral de subida de 70 %,
-así que el autoescalador no tenía motivo para subir. Las réplicas se quedaron en 2 toda la prueba.
-Las decisiones que tomó fueron las correctas: mantener el mínimo cada 5 minutos. Ver
-[Qué falta para demostrar SC-008](#qué-falta-para-demostrar-sc-008).
+- la **corrida 1** (60 VU) muestra que el autoescalador **no escala sin necesidad**;
+- la **corrida 2** (400 VU) lo hace **escalar y volver al mínimo**.
 
-| Criterio (SC-008) | Esperado | Medido | Cumple |
-|---|---|---|---|
-| Subir a 4 réplicas con carga sostenida | en ≤ 5 min | No subió: CPU de 14 % frente al umbral de 70 % | No demostrado |
-| Volver a 2 réplicas sin carga | en ≤ 15 min | No hubo nada que bajar: siguió en 2, el mínimo | No demostrado |
-| No crear datos en producción | 0 filas nuevas | 0 filas nuevas | Sí |
-| Errores HTTP durante la prueba | < 1 % | 0 de 14 066 (0 %) | Sí |
+En ninguna se cambiaron los umbrales ni el tipo de instancia, y ninguna creó datos.
 
-## Método
+## Resultado frente a SC-008
 
-- **Fecha:** 2026-12-15, de 20:03:53 a 20:25:56 UTC (22 min).
-- **Servidor:** producción, con 2 vCPU y 3,8 GB de RAM; no se cambió el tipo de instancia. La API
-  corre con un límite de 1 CPU por réplica (`API_CPUS`).
-- **Commit desplegado:** `2fd3c97`.
-- **Carga:** `tecnologia/pruebas/autoescalado/linea-de-tiempo.sh` con `CARGA=lectura`, que corre
-  `k6/eq09_autoescalado.js`. Solo lee: la bandeja (50 %), el detalle de una solicitud que ya existe
-  (25 %) y el panel del almacenero (25 %). k6 corrió desde un equipo externo contra
-  `https://sga.bluescreen404.me`, con unos 0,65 s de ida y vuelta.
-- **Tramos:**
-
-  | Tramo | Desde | Hasta | Usuarios virtuales |
-  |---|---|---|---|
-  | Calentamiento | 0 min | 2 min | 10 |
-  | Subida | 2 min | 6 min | 60, en 30 s |
-  | Bajada | 6 min | 22 min | 2 |
-
-- **Muestreo del servidor:** cada 10 s, desde una sesión SSH, se guardó el número de réplicas y el
-  CPU de cada réplica con `docker stats` (archivo `produccion-muestras-servidor.csv`).
-- **Decisiones del autoescalador:** salen de los logs del contenedor `sga-autoescalador-1`.
-- **Comprobación de que no se crearon datos:** se contaron las filas antes y después de la prueba
-  en `requerimiento`, `registro_auditoria`, `historial_requerimiento` y `movimiento`. Las dos veces
-  dio 5, 23, 21 y 14.
-
-## Umbrales del autoescalador
-
-Son los valores por defecto de `docker-compose.despliegue.yml`; el `.env` del servidor no los
-cambia.
-
-- **Intervalo de medición:** 15 s.
-- **Subir una réplica:** si el CPU promedio pasa de **70 %** durante **60 s**.
-- **Bajar una réplica:** si el CPU promedio queda bajo **30 %** durante **300 s**.
-- **Réplicas:** mínimo 2 y máximo 4.
-
-## p95 por tramo (k6)
-
-| Tramo | p95 | Peticiones/s |
-|---|---|---|
-| Calentamiento | 335,0 ms | ~8 |
-| Subida | 335,1 ms | ~47 |
-| Bajada | 320,0 ms | ~2 |
-| **Total** | **333,1 ms** | 10,6 de promedio; 14 066 peticiones, 0 % de errores |
-
-La mayor parte del p95 es la red entre el equipo que generó la carga y el servidor; el mínimo fue
-de 135 ms. En la prueba local con la misma mezcla, el p95 fue de 40 a 55 ms.
-
-## Decisiones del autoescalador
-
-Están en `autoescalador-log.jsonl`. La hora es la del servidor (UTC−5).
-
-| Fecha | Acción | CPU promedio | Réplicas antes → después | Contexto |
+| Criterio (SC-008) | Esperado | Corrida 1 (60 VU) | Corrida 2 (400 VU) | Cumple |
 |---|---|---|---|---|
-| 14:57:41 | LATIDO | 62,7 % | 1 → 1 | Despliegue de `2fd3c97`, antes de la prueba |
-| 14:57:42 | SUBIR | 62,7 % | 1 → 2 | "hay 1 réplicas y el mínimo es 2" (durante el despliegue) |
-| 15:02:42 | MANTENER_EN_MINIMO | 0,1 % | 2 → 2 | Antes de la prueba |
-| 15:07:42 | MANTENER_EN_MINIMO | 13,7 % | 2 → 2 | Prueba, tramo de subida (s 229) |
-| 15:12:42 | MANTENER_EN_MINIMO | 0,9 % | 2 → 2 | Prueba, tramo de bajada |
-| 15:17:42 | MANTENER_EN_MINIMO | 0,8 % | 2 → 2 | Prueba, tramo de bajada |
-| 15:22:42 | MANTENER_EN_MINIMO | 0,7 % | 2 → 2 | Prueba, tramo de bajada |
+| Subir a 4 réplicas con carga sostenida | en ≤ 5 min | No subió: CPU de 14 % | Subió de 2 a 3 en **3,4 min**; nunca llegó a 4 | **No**: llega a 3, no a 4 |
+| Volver a 2 réplicas sin carga | en ≤ 15 min | No hubo nada que bajar | De 3 a 2 en **5,2 min** | **Sí** |
+| No escalar sin necesidad | se queda en 2 | Se quedó en 2 los 22 min | — | **Sí** |
+| Errores HTTP | < 1 % | 0 de 14 066 | 1 de 69 107 (0,001 %) | **Sí** |
+| No crear datos en producción | 0 filas nuevas | 0 | 0 | **Sí** |
 
-Las líneas LATIDO de 15:02 a 15:22 repiten los mismos valores y están en el archivo.
+### Por qué no llega a 4 réplicas en este servidor
+
+El servidor tiene **2 vCPU**, y cada réplica de la API puede usar hasta 1 CPU (`API_CPUS=1.0`). La
+corrida 2 muestra lo que pasa con esa capacidad:
+
+1. **Con 2 réplicas:** el CPU promedio de la API llegó a **73 %** (máximo 78,7 %). Pasó el umbral
+   de 70 % durante 60 s y el autoescalador subió a 3.
+2. **Con 3 réplicas:** la misma carga se repartió y el CPU bajó a **50 %** por réplica, debajo del
+   umbral. Las peticiones por segundo no aumentaron (unas 185 con 2 réplicas y unas 180 con 3) y
+   la carga del sistema llegó a 19 en 2 vCPU. El servidor ya estaba saturado.
+3. **Para pasar a 4:** el promedio de 3 réplicas tendría que superar 70 %, o sea 2,1 CPU en total.
+   Eso es más de lo que tiene la máquina, que además comparte esos 2 vCPU con PostgreSQL, Redis y
+   Nginx.
+
+Con este tipo de instancia y `UMBRAL_SUBIDA=70`, **la cuarta réplica es inalcanzable**, sin importar
+la carga. No es un defecto del autoescalador: sus decisiones fueron correctas en las dos corridas.
+El techo lo pone el hardware. Más réplicas en la misma máquina tampoco darían más capacidad.
+
+Para cumplir SC-008 tal como está escrito hay tres caminos, y los tres son decisiones de la autora:
+
+- una instancia con 4 vCPU o más;
+- bajar `UMBRAL_SUBIDA` (por ejemplo a 45 %);
+- redefinir SC-008 como "sube cuando el CPU pasa el umbral y vuelve al mínimo", que es lo que se
+  demostró.
+
+## Método (común a las dos corridas)
+
+- **Script:** `tecnologia/pruebas/autoescalado/linea-de-tiempo.sh` con `CARGA=lectura`, que corre
+  `k6/eq09_autoescalado.js`.
+- **Carga:** solo lecturas. La bandeja (50 %), el detalle de una solicitud que ya existe (25 %) y
+  el panel del almacenero (25 %). Cada VU hace una petición y espera 1 s.
+- **Origen de la carga:** k6 corrió desde un equipo externo contra `https://sga.bluescreen404.me`,
+  con unos 0,65 s de ida y vuelta.
+- **Servidor:** producción, con 2 vCPU y 3,8 GB de RAM, en el commit `2fd3c97` (corrida 1) y
+  `e366e8d` (corrida 2). Los dos tienen el mismo código de la aplicación.
+- **Muestreo:** cada 10 s, por SSH, el número de réplicas y el CPU de cada réplica con
+  `docker stats` (`produccion-muestras-servidor.csv`).
+- **Decisiones:** salen del log del contenedor `sga-autoescalador-1` (`autoescalador-log.jsonl`).
+- **Comprobación de que no se crearon datos:** antes y después de cada corrida se contaron las filas
+  de `requerimiento`, `registro_auditoria`, `historial_requerimiento` y `movimiento`. Las cuatro
+  veces dio 5, 23, 21 y 14.
+- **Umbrales del autoescalador:** son los valores por defecto de `docker-compose.despliegue.yml`,
+  que el `.env` no cambia.
+  - Intervalo de medición: 15 s.
+  - Subir: CPU promedio sobre **70 %** durante **60 s**.
+  - Bajar: CPU promedio bajo **30 %** durante **300 s**.
+  - Réplicas: mínimo 2 y máximo 4.
+
+## Corrida 1: 60 VU, no escala sin necesidad
+
+Carpeta [`corrida-1-60vu/`](corrida-1-60vu/). Hora: 20:03:53 a 20:25:56 UTC.
+
+| Tramo | Duración | VU | Peticiones/s | p95 |
+|---|---|---|---|---|
+| Calentamiento | 2 min | 10 | ~8 | 335,0 ms |
+| Subida | 4 min | 60 | ~47 | 335,1 ms |
+| Bajada | 16 min | 2 | ~2 | 320,0 ms |
+
+- El CPU de la API llegó al **14 %** (máximo 16,8 %).
+- El autoescalador decidió `MANTENER_EN_MINIMO` cada 5 min y las réplicas siguieron en 2.
+- Hubo 14 066 peticiones y 0 errores.
+- El p95 es casi todo red: la petición más rápida tardó 135 ms. En local, con la misma mezcla, el
+  p95 fue de 40 a 55 ms.
+
+![Corrida 1](corrida-1-60vu/produccion-replicas-cpu-carga.png)
+
+## Corrida 2: 400 VU, escala y vuelve
+
+Carpeta [`corrida-2-400vu/`](corrida-2-400vu/). Hora: 21:18:49 a 21:43:49 UTC.
+
+| Tramo | Duración | VU | Peticiones/s | p95 |
+|---|---|---|---|---|
+| Calentamiento | 2 min | 10 | ~9 | 183 ms |
+| Subida | 6 min (5,5 min sostenidos) | 400 | ~185 | 1,66 s |
+| Bajada | 17 min | 0 (30 s de rampa) | 0 | 1,48 s (solo la rampa) |
+
+Decisiones del autoescalador (hora del servidor, UTC−5; el segundo se cuenta desde el inicio):
+
+| Hora | Segundo | Acción | CPU promedio | Réplicas | Motivo |
+|---|---|---|---|---|---|
+| 16:24:13 | 324 | SUBIR | 74,6 % | 2 → 3 | CPU > 70 % durante 60 s |
+| 16:31:58 | 789 | BAJAR | 0,1 % | 3 → 2 | CPU < 30 % durante 300 s |
+| 16:36:57 | 1088 | MANTENER_EN_MINIMO | 0,1 % | 2 → 2 | CPU < 30 % durante 300 s |
+| 16:41:57 | 1388 | MANTENER_EN_MINIMO | 0,1 % | 2 → 2 | CPU < 30 % durante 300 s |
+
+- **Subida:** la carga empezó en el segundo 120 y la tercera réplica entró en el 324 (204 s, o sea
+  3,4 min).
+- **Bajada:** la carga alta terminó en el segundo 480 y la réplica se quitó en el 789 (309 s, o sea
+  5,2 min). Eso son los 300 s de ventana más el intervalo de medición.
+- **Errores:** 1 de 69 107 peticiones (0,001 %), un `GET` del detalle durante la subida. El tiempo
+  máximo de respuesta fue de 18 s.
+- **p95 en la subida:** 1,66 s, con el servidor saturado. El umbral de la prueba era 5 s.
+
+![Corrida 2](corrida-2-400vu/produccion-replicas-cpu-carga.png)
+
+Notas sobre la corrida 2:
+
+- **Corte de seguridad:** `corte_seguridad.py` vigiló la tasa de errores en ventanas de 10 s.
+  Estaba preparado para detener k6 por su API REST si pasaba del 5 % durante un minuto. **No se
+  activó** (`corte-seguridad.log`).
+- **Fin de k6:** k6 termina un escenario cuando las etapas que quedan tienen 0 VU, así que se
+  detuvo a los 8,5 min, al llegar a 0. El servidor quedó sin carga los 17 min de la bajada, y la
+  línea de tiempo y el muestreo cubren los 25 min completos.
+- **Picos en el minuto 14 a 17:** el CPU tuvo picos breves de hasta 23 % sin carga de k6. Es
+  tráfico ajeno a la prueba o tareas de los contenedores, y quedó debajo del umbral de bajada.
 
 ## Archivos
 
+Cada carpeta de corrida tiene:
+
 | Archivo | Contenido |
 |---|---|
-| `produccion-replicas-cpu-carga.png` | Gráfico de réplicas, CPU y peticiones por segundo de k6 en el tiempo. Son tres paneles con el mismo eje de tiempo |
+| `produccion-replicas-cpu-carga.png` | Gráfico de réplicas, CPU y peticiones por segundo de k6. Son tres paneles con el mismo eje de tiempo |
 | `produccion-muestras-servidor.csv` | Muestras cada 10 s: minuto, réplicas y CPU promedio de la API |
-| `linea-de-tiempo.csv` | Decisiones del autoescalador durante la prueba, con su segundo y su tramo |
-| `decisiones.jsonl` | Las mismas decisiones, completas |
-| `autoescalador-log.jsonl` | El log completo del autoescalador desde el despliegue |
-| `resumen.json` | Resumen de `linea-de-tiempo.sh`: p95 por tramo, errores y cambios de réplicas |
+| `linea-de-tiempo.csv`, `decisiones.jsonl` | Decisiones del autoescalador durante la corrida, con su segundo y su tramo |
+| `autoescalador-log.jsonl` | El log del autoescalador: fecha, acción, CPU y réplicas antes y después |
+| `resumen.json` | p95 por tramo, errores, cambios de réplicas y tiempos frente a SC-008 |
 | `k6.json`, `k6-produccion.txt` | Resumen de k6 |
-| `k6-constante-{2,4}-replicas.*` | Prueba local de SC-009: 40 VU durante 5 min, con 2 y con 4 réplicas |
+| `corte-seguridad.log` | Solo en la corrida 2: el registro del corte de seguridad |
 
-El gráfico se regenera con:
+`k6-constante-{2,4}-replicas.*` es la prueba local de SC-009: 40 VU durante 5 min, con 2 y con 4
+réplicas.
+
+## Cómo repetir la corrida 2
 
 ```
-python tecnologia/pruebas/autoescalado/graficar.py <muestras.csv> <k6-serie.csv.gz> <inicio> <salida.png> <serie.csv>
+K6_OUT=csv=k6-serie.csv CARGA=lectura VUS_SUBIDA=400 SUBIDA_SEG=360 VUS_BAJADA=0 BAJADA_SEG=1020 \
+  BASE_URL=https://sga.bluescreen404.me CONTRASENA=... COMPOSE=true \
+  bash tecnologia/pruebas/autoescalado/linea-de-tiempo.sh evidencias/EQ-09/autoescalado/corrida-N
+python tecnologia/pruebas/autoescalado/corte_seguridad.py k6-serie.csv   # en otra terminal
 ```
 
-Para eso k6 tiene que correr con `K6_OUT=csv=<k6-serie.csv.gz>`.
+Después:
 
-## Qué falta para demostrar SC-008
-
-El comportamiento del autoescalador está verificado en local (T041): sube de 2 a 4 réplicas con el
-CPU alto y vuelve a 2 en reposo. En producción, esta carga solo de lectura, generada desde un único
-equipo externo, no alcanza el umbral. Cada usuario virtual hace menos de una petición por segundo,
-por la latencia de la red y la pausa entre iteraciones, y las lecturas cuestan poco CPU.
-
-Hay tres formas de demostrarlo sin cambiar el tipo de instancia ni crear datos:
-
-1. Volver a correr la prueba con muchos más usuarios virtuales en el tramo de subida (300 o más), o
-   desde un equipo más cercano al servidor.
-2. Hacer una corrida de prueba con umbrales más bajos (por ejemplo `UMBRAL_SUBIDA=10` y
-   `UMBRAL_BAJADA=5` en el `.env`) y volver después a los valores de producción.
-3. Generar la carga desde el propio servidor. Esto tiene un costo: k6 consumiría parte de los
-   2 vCPU y alteraría la medición.
+1. Extraer el log del autoescalador con `docker logs`.
+2. Volver a procesar con `SOLO_PROCESAR=1`, `INICIO`, `FIN` y `DECISIONES`.
+3. Regenerar el gráfico con `graficar.py`, pasándole los mismos tramos por variables de entorno.

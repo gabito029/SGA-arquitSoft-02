@@ -14,6 +14,11 @@
 // CARGA=lectura (la que se usa en producción): solo bandeja (50 %), detalle de una solicitud que
 // ya existe (25 %) y panel del almacenero (25 %). No registra nada, ni en el setup.
 // PRUEBA_CORTA=1 reduce los tramos a 20 s con 5 VU, para comprobar el script antes de una corrida.
+//
+// Los tramos se pueden ajustar sin cambiar el script (los valores por defecto son los de arriba):
+//   VUS_SUBIDA (60), SUBIDA_SEG (240: duración del tramo de subida, con 30 s de rampa),
+//   VUS_BAJADA (2), BAJADA_SEG (960: duración del tramo de bajada, con 30 s de rampa).
+// linea-de-tiempo.sh pasa los mismos valores al procesar, para que los tramos coincidan.
 import http from 'k6/http';
 import { check, sleep } from 'k6';
 import exec from 'k6/execution';
@@ -26,10 +31,14 @@ const MODO = __ENV.MODO || 'tramos';
 const ETIQUETA = __ENV.ETIQUETA || MODO;
 
 // Fin de cada tramo en segundos desde el inicio (modo tramos).
+const VUS_SUBIDA = Number(__ENV.VUS_SUBIDA || 60);
+const SUBIDA_SEG = Number(__ENV.SUBIDA_SEG || 240);
+const VUS_BAJADA = Number(__ENV.VUS_BAJADA ?? 2);
+const BAJADA_SEG = Number(__ENV.BAJADA_SEG || 960);
 const TRAMOS = [
   ['calentamiento', 120],
-  ['subida', 360],
-  ['bajada', 1320],
+  ['subida', 120 + SUBIDA_SEG],
+  ['bajada', 120 + SUBIDA_SEG + BAJADA_SEG],
 ];
 
 const ESCENARIOS = {
@@ -38,10 +47,10 @@ const ESCENARIOS = {
     startVUs: 10,
     stages: __ENV.PRUEBA_CORTA ? [{ duration: '20s', target: 5 }] : [
       { duration: '2m', target: 10 },
-      { duration: '30s', target: 60 },
-      { duration: '3m30s', target: 60 },
-      { duration: '30s', target: 2 },
-      { duration: '15m30s', target: 2 },
+      { duration: '30s', target: VUS_SUBIDA },
+      { duration: `${SUBIDA_SEG - 30}s`, target: VUS_SUBIDA },
+      { duration: '30s', target: VUS_BAJADA },
+      { duration: `${BAJADA_SEG - 30}s`, target: VUS_BAJADA },
     ],
   },
   constante: {
