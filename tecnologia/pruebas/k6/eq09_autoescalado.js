@@ -10,9 +10,17 @@
 //   docker compose ... up -d --scale api=4 && k6 run -e MODO=constante -e ETIQUETA=4-replicas ...
 //
 // Solo en local (regla de la autora); contra producción, únicamente con su confirmación.
-import { sleep } from 'k6';
+//
+// CARGA=lectura (la que se usa en producción): solo bandeja (50 %), detalle de una solicitud que
+// ya existe (25 %) y panel del almacenero (25 %). No registra nada, ni en el setup.
+// PRUEBA_CORTA=1 reduce los tramos a 20 s con 5 VU, para comprobar el script antes de una corrida.
+import http from 'k6/http';
+import { check, sleep } from 'k6';
 import exec from 'k6/execution';
-import { mezcla, preparar } from './comun.js';
+import { BASE_URL, iniciarSesion, mezcla, preparar } from './comun.js';
+
+const CARGA = __ENV.CARGA || 'mixta';
+const API = `${BASE_URL}/api/v1`;
 
 const MODO = __ENV.MODO || 'tramos';
 const ETIQUETA = __ENV.ETIQUETA || MODO;
@@ -28,7 +36,7 @@ const ESCENARIOS = {
   tramos: {
     executor: 'ramping-vus',
     startVUs: 10,
-    stages: [
+    stages: __ENV.PRUEBA_CORTA ? [{ duration: '20s', target: 5 }] : [
       { duration: '2m', target: 10 },
       { duration: '30s', target: 60 },
       { duration: '3m30s', target: 60 },
@@ -56,8 +64,43 @@ export const options = {
   },
 };
 
+function prepararLectura() {
+  const oficial = { Authorization: `Bearer ${iniciarSesion('oficial.bim11')}` };
+  const almacenero = { Authorization: `Bearer ${iniciarSesion('almacenero.sinte')}` };
+  const bandeja = http.get(`${API}/requerimientos?page=1&size=20`, {
+    headers: oficial,
+    responseType: 'text',
+  });
+  const items = bandeja.status === 200 ? bandeja.json('items') : [];
+  return { lectura: true, oficial, almacenero, requerimientoId: items.length ? items[0].id : null };
+}
+
+function lectura(datos, etiquetas) {
+  const azar = Math.random();
+  let r;
+  if (azar < 0.25) {
+    r = http.get(`${API}/reportes/panel-almacen`, {
+      headers: datos.almacenero,
+      tags: { nombre: 'panel', ...etiquetas },
+    });
+    check(r, { 'panel 200': (x) => x.status === 200 });
+  } else if (azar < 0.5 && datos.requerimientoId) {
+    r = http.get(`${API}/requerimientos/${datos.requerimientoId}`, {
+      headers: datos.oficial,
+      tags: { nombre: 'detalle', ...etiquetas },
+    });
+    check(r, { 'detalle 200': (x) => x.status === 200 });
+  } else {
+    r = http.get(`${API}/requerimientos?page=1&size=20`, {
+      headers: datos.oficial,
+      tags: { nombre: 'bandeja', ...etiquetas },
+    });
+    check(r, { 'bandeja 200': (x) => x.status === 200 });
+  }
+}
+
 export function setup() {
-  return preparar();
+  return CARGA === 'lectura' ? prepararLectura() : preparar();
 }
 
 function tramoActual() {
@@ -68,6 +111,8 @@ function tramoActual() {
 }
 
 export default function (datos) {
-  mezcla(datos, { tramo: tramoActual() });
+  const etiquetas = { tramo: tramoActual() };
+  if (datos.lectura) lectura(datos, etiquetas);
+  else mezcla(datos, etiquetas);
   sleep(1);
 }

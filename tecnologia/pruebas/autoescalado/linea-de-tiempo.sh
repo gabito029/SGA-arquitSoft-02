@@ -10,7 +10,8 @@
 #
 # Uso (solo en local; contra producción, únicamente con confirmación de la autora):
 #   CONTRASENA=... ./linea-de-tiempo.sh [salida]
-# Variables: BASE_URL (http://localhost:8080), COMPOSE ("docker compose -f
+# Variables: CARGA (lectura por defecto: bandeja, detalle y panel, sin registrar nada; mixta usa la
+# mezcla de EQ-04 con registros), BASE_URL (http://localhost:8080), COMPOSE ("docker compose -f
 # docker-compose.despliegue.yml"), DECISIONES (archivo ya extraído; si no, se leen los logs del
 # servicio autoescalador), SOLO_PROCESAR=1 con INICIO y FIN (ISO 8601) para no volver a correr k6.
 set -euo pipefail
@@ -26,7 +27,7 @@ if [[ "${SOLO_PROCESAR:-0}" != "1" ]]; then
   INICIO="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
   # k6 devuelve 99 si algún umbral falla: igual se procesa la evidencia.
   k6 run -e CONTRASENA="$CONTRASENA" -e BASE_URL="${BASE_URL:-http://localhost:8080}" \
-    -e MODO=tramos --summary-export "$SALIDA/k6.json" \
+    -e MODO=tramos -e CARGA="${CARGA:-lectura}" --summary-export "$SALIDA/k6.json" \
     "$RAIZ/tecnologia/pruebas/k6/eq09_autoescalado.js" || echo "k6 terminó con código $?"
   FIN="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 else
