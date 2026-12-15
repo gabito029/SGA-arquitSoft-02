@@ -69,6 +69,8 @@ constitución v1.8.0.
 
 - **Fachada de consulta (Reportes)**: puertos `LecturaRequerimientos`, `LecturaInventario`,
   `LecturaCatalogo`; adaptadores sobre los casos de uso de cada módulo.
+- **Puerto de aviso (inversión de dependencias)**: Requerimientos define `AvisoCambios` y Reportes
+  lo implementa para invalidar el resumen; evita el ciclo Requerimientos ↔ Reportes.
 - **Decorador de caché**: `ResumenConCache` envuelve `ConsultarResumenSolicitudes` con el puerto
   `CacheContadores` (Redis o nulo); la consulta no sabe si hay caché.
 - **Strategy (autoescalador)**: `decidir(historial, estado, politica) -> Decision` es pura; los

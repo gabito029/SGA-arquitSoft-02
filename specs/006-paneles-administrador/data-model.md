@@ -64,19 +64,19 @@ Auditoría (`EventoAuditoria`, entidad `item`): `CATALOGO.ITEM_REGISTRAR`, `CATA
 `CATALOGO.ITEM_DESACTIVAR`, con usuario, órgano, fecha y los
 valores nuevos, en la misma transacción.
 
-## 5. Contadores cacheados del resumen (US6, DV-11 v1.8.0)
+## 5. ContadoresResumen: contadores cacheados del resumen (US6, DV-11 v1.8.0)
 
-| Elemento | Valor |
+| Campo | Valor |
 |---|---|
-| Clave | `sga:resumen:v1:g{generacion}:{usuario_id}` |
-| Valor | JSON con **solo enteros**: `esperan_mi_firma`, `firmadas`, `rechazadas`, `totales_por_estado` (estado → entero) |
-| Vencimiento | 30 s (`RESUMEN_CACHE_SEGUNDOS`, entre 30 y 60) |
-| Generación | `sga:resumen:generacion` (entero; `INCR` en cada invalidación) |
+| `clave` | `sga:resumen:v1:g{generacion}:{usuario_id}` |
+| `valor` | JSON con **solo enteros**: `esperan_mi_firma`, `firmadas`, `rechazadas`, `totales_por_estado` (estado → entero) |
+| `vencimiento` | 30 s (`RESUMEN_CACHE_SEGUNDOS`, entre 30 y 60) |
+| `generacion` | `sga:resumen:generacion` (entero; `INCR` en cada invalidación) |
 | Prohibido | códigos, ids o datos de solicitudes, firmas o stock (DV-11) |
 
 `estado_de_mi_nivel` y `total` se calculan al responder, no se guardan.
 
-## 6. Decisión del autoescalador (US4, log JSON Lines)
+## 6. Decisión: decisión del autoescalador (US4, log JSON Lines)
 
 | Campo | Tipo | Regla |
 |---|---|---|
@@ -87,7 +87,7 @@ valores nuevos, en la misma transacción.
 | `replicas_antes` / `replicas_despues` | entero | `MIN ≤ valor ≤ MAX`; iguales salvo en `SUBIR`/`BAJAR` |
 | `motivo` | texto | p. ej. "CPU > 70 % durante 60 s" |
 
-## 7. Política del autoescalador (variables de entorno)
+## 7. Política: política del autoescalador (variables de entorno)
 
 | Variable | Defecto | Validación |
 |---|---|---|

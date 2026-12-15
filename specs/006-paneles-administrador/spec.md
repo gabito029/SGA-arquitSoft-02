@@ -262,8 +262,8 @@ respondiendo 200.
    se revisan sus cabeceras, **Then** trae `X-Instancia` con el nombre del contenedor que respondió.
 2. **Given** 2 réplicas, **When** se envían 20 peticiones, **Then** aparecen al menos 2 valores
    distintos de `X-Instancia`.
-3. **Given** el autoescalador agrega una réplica, **When** pasan unos segundos, **Then** Nginx
-   empieza a enviarle peticiones sin reiniciarse.
+3. **Given** el autoescalador agrega una réplica, **When** pasan como máximo 20 segundos, **Then**
+   Nginx empieza a enviarle peticiones sin reiniciarse.
 4. **Given** una réplica que se detiene o no responde, **When** llega una petición de lectura,
    **Then** Nginx la reintenta en otra réplica y el usuario recibe la respuesta correcta.
 
@@ -506,6 +506,8 @@ despachar y comprobar que la siguiente consulta ya refleja el cambio.
 - La base de producción se reinicia con los datos de prueba si el incremento se publica.
 - El autoescalador solo corre en el despliegue (`docker-compose.despliegue.yml`); el entorno local
   sigue sin él. Escala con las imágenes ya construidas, sin reconstruir.
+- HU16, RF15 y ADR-014 (detección de pedidos inusuales con IA, agregados a `docs/` en el commit
+  265838f) quedan fuera de 006: serán el incremento 007.
 - Orden de recorte si falta tiempo (P8): la caché del resumen (US6), luego el `upstream` con
   `resolve` (se mantiene el `proxy_pass` actual) y luego la edición de ítems. Lo recortado se declara
   no implementado. Nunca se recortan el autoescalador, `X-Instancia`, EQ-01 ni pytest.

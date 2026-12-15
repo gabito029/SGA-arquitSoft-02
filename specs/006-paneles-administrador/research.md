@@ -189,9 +189,11 @@ alcance. Estas son las decisiones de diseño.
   `SinCache`. Clave `sga:resumen:v1:g{generacion}:{usuario_id}` con TTL 30 s; el valor es solo el
   diccionario de contadores (enteros por estado y grupo). La invalidación hace `INCR
   sga:resumen:generacion` (O(1), invalida a todos los usuarios a la vez; las claves viejas vencen
-  solas). Requerimientos invoca el caso de uso `InvalidarResumen` de Reportes **después del commit**
-  de enviar, firmar (incluida la aprobación automática), rechazar, despachar, firmar el acta y
-  anular, antes de responder. Si Redis falla, se lee de PostgreSQL y se pausa la caché 30 s, como la
+  solas). Requerimientos define el puerto `AvisoCambios` y lo llama **después del commit** de enviar,
+  firmar (incluida la aprobación automática), rechazar, despachar, firmar el acta y anular, antes de
+  responder. Reportes lo implementa con su caso de uso `InvalidarResumen` y se conecta en
+  `main.py`. Así no hay dependencia circular: Reportes lee de Requerimientos, y Requerimientos solo
+  conoce su propio puerto (inversión de dependencias, principio V). Si Redis falla, se lee de PostgreSQL y se pausa la caché 30 s, como la
   del catálogo.
 - **Rationale**: una firma cambia el resumen de varios usuarios (quien firmó, el siguiente nivel, el
   oficial); calcular exactamente a quiénes afecta es frágil. Invalidar todo es correcto y barato con
