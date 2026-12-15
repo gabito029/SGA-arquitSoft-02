@@ -27,7 +27,7 @@ Según la constitución (principio I), `docs/` prevalece; los conflictos se repo
 
 | # | Pedido o situación | Lo que fija `docs/` | Cómo queda en esta especificación |
 |---|---|---|---|
-| C1 | Trazar a HU14, HU15, RF13 y RF14 | La constitución v1.6.0 (principio II) solo nombra HU01–HU13 y RF01–RF12; `docs/` agregó HU14, HU15, RF13 y RF14 el 2026-12-15 (commit 3d1bc77) | Prevalece `docs/`. La constitución DEBE enmendarse (PATCH) con `/speckit-constitution` antes de implementar; se registra como pendiente del plan |
+| C1 | Trazar a HU14, HU15, RF13 y RF14 | La constitución v1.6.0 (principio II) solo nombra HU01–HU13 y RF01–RF12; `docs/` agregó HU14, HU15, RF13 y RF14 el 2026-12-15 (commit 3d1bc77) | Prevalece `docs/`. **Resuelto**: la constitución se enmendó a v1.6.1 (commit e108ae0) |
 | C2 | Rol "administrador" | ADR-006: **ocho** roles; actor "Administrador general" de la Dirección de Telemática y Estadística. El código tiene siete roles y no tiene ese órgano | Se agrega el rol `ADMINISTRADOR` y el órgano de la Dirección de Telemática y Estadística (código propuesto `DITELE`) a los datos de prueba |
 | C3 | "Ítems por debajo de su umbral" | RF09 pide alertas por umbral y el actor "Jefe de almacén" configura los umbrales, pero `docs/` no fija dónde vive el umbral ni su valor; hoy no existe en los datos | Umbral por producto y almacén, guardado en Inventario y cargado en los datos de prueba (aclaración P1). Su edición por el jefe de almacén (HU10) no se implementa |
 | C4 | Módulo Reportes con los paneles | ADR-001 y C4 nivel 3 (`backend/app/modules/reports/`): "panel de control" (RF12). El C4 no menciona aún RF13 ni RF14 | RF13 y RF14 se ubican en Reportes, coherente con su responsabilidad ("consulta de información"). El panel del jefe de logística y del jefe de almacén (HU13, RF12) queda fuera de este incremento |
@@ -78,7 +78,7 @@ del almacén de Material de Guerra.
    stock igual o mayor que su umbral no aparece.
 3. **Given** dos solicitudes de Intendencia en estado APROBADA y una en PENDIENTE_APROBACION,
    **When** abre el panel, **Then** la sección "Por despachar" muestra exactamente las dos
-   aprobadas, con su código, unidad, prioridad y fecha de aprobación, y permite ir al detalle para
+   aprobadas, con su código, unidad, monto y fecha de aprobación, y permite ir al detalle para
    despacharlas.
 4. **Given** solicitudes despachadas desde su almacén, **When** abre el panel, **Then** ve sus
    despachos recientes ordenados del más nuevo al más antiguo, con el código de la solicitud, la
