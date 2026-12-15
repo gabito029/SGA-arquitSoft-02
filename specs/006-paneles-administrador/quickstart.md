@@ -46,3 +46,29 @@
 | Supertest | `cd pruebas/jest-api && npm test -- reportes` | verde |
 | Postman | `newman run pruebas/postman/sga-001.postman_collection.json -e pruebas/postman/local.postman_environment.json --folder "006 Reportes"` | verde |
 | EQ-04 | `k6 run pruebas/k6/eq04_panel.js` | p95 < 2 s, errores < 1 %; evidencia en `evidencias/EQ-04/006-panel/` |
+
+## 5. Balanceo visible (US5) — entorno local
+
+1. `docker compose -f docker-compose.despliegue.yml up -d --scale api=2` con un `.env` de prueba.
+2. `for i in $(seq 20); do curl -sk -D - -o /dev/null https://localhost/health | grep -i x-instancia; done | sort | uniq -c`
+   → al menos 2 valores.
+3. Detener una réplica (`docker stop sga-api-2`) y repetir 20 GET → todos 200.
+4. `docker run --rm nginx:1.28-alpine nginx -v` → versión ≥ 1.27.3.
+
+## 6. Autoescalado (US4) — primero en local
+
+1. Comprobar que el proxy rechaza lo prohibido: desde el autoescalador,
+   `docker exec sga-autoescalador-1 docker exec sga-api-1 true` → error 403 del proxy.
+2. `k6 run pruebas/k6/eq09_autoescalado.js` y, al terminar,
+   `pruebas/autoescalado/linea-de-tiempo.sh` → `evidencias/EQ-09/autoescalado/` con la línea de
+   tiempo: 2 → 4 en ≤ 5 min y 4 → 2 en ≤ 15 min; errores < 1 %.
+3. `docker compose stop autoescalador` → la API sigue respondiendo con las réplicas que tenía.
+4. **Producción**: solo con la confirmación de la autora.
+
+## 7. Caché del resumen (US6)
+
+1. Consultar `/reportes/resumen` dos veces como `cmdte.bim11`: la segunda sale de Redis
+   (`redis-cli --scan --pattern 'sga:resumen:*'` muestra la clave, con solo números).
+2. Firmar una solicitud y volver a consultar → el número cambió en la consulta siguiente.
+3. `docker compose stop cache` → el resumen sigue respondiendo 200 desde PostgreSQL.
+4. El panel del almacenero no crea claves en Redis.

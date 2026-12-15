@@ -80,6 +80,9 @@ Prefijo `/api/v1`, JWT en `Authorization: Bearer`. Errores con el formato existe
 
 ## Cambios en endpoints existentes
 
+- **Todas las respuestas** de la API incluyen `X-Instancia: <hostname del contenedor>` (US5; ver
+  operacion.md §4).
+
 - `GET /auth/me` y el JWT: pueden devolver `rol: "ADMINISTRADOR"`.
 - `GET /requerimientos` con el administrador: 200 con lista vacía (mínimo privilegio).
 - `GET /inventario/stock`: sin cambios (no agrega el umbral; el panel lo trae).

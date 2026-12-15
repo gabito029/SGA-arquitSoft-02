@@ -1,33 +1,47 @@
-# Implementation Plan: Paneles y administrador general
+# Implementation Plan: Paneles, administrador general, autoescalado y balanceo
 
-**Branch**: `006-paneles-administrador` | **Date**: 2026-12-15 | **Spec**: [spec.md](spec.md)
+**Branch**: `006-paneles-administrador` | **Date**: 2026-12-15 (rehecho tras la segunda pasada de
+aclaraciones) | **Spec**: [spec.md](spec.md)
 
 **Input**: Feature specification from `specs/006-paneles-administrador/spec.md`
 
 ## Summary
 
-Último incremento del Sprint 2, con un plazo de dos días. Se crea el módulo **Reportes**
-(`app/modules/reports/`, ADR-001), sin tablas propias, que arma dos vistas de solo lectura llamando a
-casos de uso de Requerimientos, Inventario y Catálogo: el **panel del almacenero** (stock, alertas por
-umbral, APROBADA por despachar, últimos 10 despachos; HU14, RF13, RF09) y el **resumen de mis
-solicitudes** (esperan mi firma, respondidas, total por estado; HU15, RF14). Inventario gana el
-**umbral por producto y almacén** (columna nueva en `stock`, migración 0006 y seed). Identidad gana
-el rol **ADMINISTRADOR**; los datos de prueba, el órgano **DITELE** y el usuario **admin**. Catálogo
-gana el **alta, edición y desactivación de ítems**, solo para el administrador, con auditoría e
-invalidación de la caché. En el frontend: el panel del almacenero, las tarjetas del resumen arriba de
-la bandeja y una página de ítems del administrador.
+Último incremento del Sprint 2, con un plazo de dos días. Se cubren seis historias:
+
+- **US1–US3 (funcionales)**: el módulo **Reportes** (`app/modules/reports/`, ADR-001), sin tablas,
+  arma el **panel del almacenero** (HU14, RF13, RF09) y el **resumen de solicitudes** (HU15, RF14)
+  con casos de uso de Requerimientos, Inventario y Catálogo. Inventario gana el **umbral** por
+  producto y almacén. Identidad gana el rol **ADMINISTRADOR**; el seed, el órgano **DITELE** y el
+  usuario **admin**. Catálogo gana el **alta, edición y desactivación de ítems**, auditada.
+- **US4 (DV-12)**: un servicio **autoescalador** (Python, imagen con el cliente de Docker y Compose)
+  mide el CPU de las réplicas de la API cada 15 s a través de un **proxy del socket** de permisos
+  mínimos y ejecuta `docker compose up --scale api=N` entre 2 y 4 réplicas, con log de decisiones.
+- **US5 (ADR-012)**: cabecera **`X-Instancia`** en cada respuesta y Nginx con un **`upstream`**
+  explícito (`least_conn`, `server api:8000 resolve`, `zone`, `proxy_next_upstream` solo para
+  peticiones idempotentes), con la imagen de Nginx fijada en una versión que soporta `resolve`.
+- **US6 (DV-11 v1.8.0)**: **contadores del resumen** en Redis (TTL 30 s, por usuario), invalidados
+  con un contador de generación al enviar, firmar, rechazar, despachar o anular. El panel del
+  almacenero **no** se cachea.
 
 ## Technical Context
 
-**Language/Version**: Python 3.13 (backend), TypeScript 5 + React 18 (frontend)
-**Primary Dependencies**: FastAPI, SQLAlchemy 2, Alembic, Pydantic 2; React Router; sin dependencias nuevas
-**Storage**: PostgreSQL 16 (migración 0006); Redis opcional solo para el catálogo (DV-11)
-**Testing**: pytest + httpx + pytest-cov, Ruff; Jest (frontend); Playwright; Jest + Supertest; Postman/Newman; k6
-**Target Platform**: Docker Compose (Nginx + API + PostgreSQL), navegador de escritorio y celular
-**Project Type**: aplicación web (backend + frontend) en `tecnologia/`
-**Performance Goals**: panel y resumen con p95 < 2 s y 20 usuarios simultáneos (EQ-04)
-**Constraints**: dos días; Reportes no lee tablas ajenas (principio V); nada se borra (IX); 401/403/404 (X)
-**Scale/Scope**: 2 almacenes, ~30 ítems, cientos de solicitudes de prueba; 5 endpoints nuevos, 3 pantallas
+**Language/Version**: Python 3.13 (backend y autoescalador), TypeScript 5.7 + React 18.3 (frontend)
+**Primary Dependencies**: FastAPI, SQLAlchemy 2, Alembic, Pydantic 2, redis-py (ya instalado);
+autoescalador: biblioteca estándar de Python + CLI `docker` y `docker compose` (imagen `docker:27-cli`);
+proxy: `wollomatic/socket-proxy` (listas permitidas por método y ruta); Nginx fijado en `nginx:1.28-alpine` (≥ 1.27.3)
+**Storage**: PostgreSQL 16 (migración 0006); Redis 7 (catálogo y, desde 006, contadores del resumen)
+**Testing**: pytest + httpx + pytest-cov, Ruff (backend y autoescalador); Jest; Playwright;
+Jest + Supertest; Postman/Newman; k6
+**Target Platform**: servidor de producción con Docker Compose (`docker-compose.despliegue.yml`)
+detrás de Cloudflare; entorno local con `docker-compose.yml` (sin autoescalador)
+**Project Type**: aplicación web (backend + frontend) + servicio de operación (autoescalador)
+**Performance Goals**: panel y resumen p95 < 2 s con 20 usuarios (EQ-04); EQ-09 de `docs/` sin
+cambios; autoescalado 2 → 4 en ≤ 5 min y 4 → 2 en ≤ 15 min con < 1 % de errores (SC-008, SC-009)
+**Constraints**: dos días; Reportes no lee tablas ajenas (V); nada se borra (IX); mínimo privilegio
+en Docker (X, DV-12); Redis solo con contadores agregados (DV-11 v1.8.0); sin pruebas contra
+producción ni fusión a `main` sin confirmación de la autora
+**Scale/Scope**: 2 almacenes, ~30 ítems; 5 endpoints nuevos; 3 pantallas; 2 contenedores nuevos
 
 ## Constitution Check
 
@@ -35,29 +49,31 @@ la bandeja y una página de ítems del administrador.
 
 | Principio | Cumplimiento | Estado |
 |---|---|---|
-| I. Fidelidad a `docs/` | Reportes es el módulo de ADR-001/C4 nivel 3 (`backend/app/modules/reports/`). Rol 8 de ADR-006. Sin componentes ni contenedores nuevos. `docs/` no se toca | ✅ |
-| II. SDD | Spec trazada a HU11, HU14, HU15, RF09, RF10, RF13 y RF14 (constitución v1.6.1) | ✅ |
-| III. Incremental | Último incremento; lo que queda fuera se declara no implementado (spec, Assumptions) | ✅ |
-| IV. API REST documentada | 5 endpoints bajo `/api/v1`, con `documentar(...)` (roles, alcance, errores, trazabilidad) | ✅ |
-| V. Diseño limpio | Reportes depende de **casos de uso** (puertos de aplicación) de los otros módulos; Catálogo registra la auditoría por su puerto `RegistroAuditoria` | ✅ |
-| VI. Pruebas | pytest unitarias e integración, Jest en la lógica nueva, 1 recorrido Playwright, 1 caso Supertest y Postman; CI sin cambios de estructura | ✅ |
-| VII. Calidad | EQ-01 ampliado con los endpoints nuevos; EQ-04 con un escenario k6 adicional del panel y el resumen | ✅ |
-| VIII. Datos y caché | Índices: historial por usuario y acción, y por acción DESPACHAR; conteos en SQL, no por páginas. La edición de ítems invalida la caché del catálogo (memoria y Redis) | ✅ |
-| IX. Dominio | Sin transiciones nuevas. Ítems: solo desactivación, sin borrado; alta/edición/desactivación auditadas en la misma transacción | ✅ |
-| X. Seguridad | Panel: solo ALMACENERO. Resumen: solo el usuario de la sesión. Ítems: solo ADMINISTRADOR. Administrador sin visibilidad de solicitudes | ✅ |
+| I. Fidelidad a `docs/` | Reportes es el módulo de ADR-001. Contenedores nuevos (autoescalador, proxy del socket) cubiertos por **DV-12** (v1.7.0/v1.8.0). Nginx sigue siendo el balanceador de ADR-012. `docs/` no se toca | ✅ con DV-12 |
+| II. SDD | Trazado a HU11, HU14, HU15, RF09, RF10, RF13, RF14, ADR-012, ADR-013, DA09, EQ-04, EQ-09 | ✅ |
+| III. Incremental | Orden de recorte fijado (P8); lo recortado se declara no implementado | ✅ |
+| IV. API REST documentada | 5 endpoints nuevos con `documentar(...)`; `X-Instancia` documentada en la portada de Swagger | ✅ |
+| V. Diseño limpio | Reportes usa casos de uso. La política del autoescalador es una función pura separada de los adaptadores de Docker. `crear_cliente` de Redis pasa a `app/core/` para que Reportes no importe infraestructura de Catálogo | ✅ |
+| VI. Pruebas | pytest (incluida la política del autoescalador, sin Docker), Jest, 1 Playwright, 1 Supertest, Postman | ✅ |
+| VII. Calidad | EQ-01 ampliado; EQ-04 del panel y del resumen con y sin caché; EQ-09 de `docs/` igual + evidencia de autoescalado | ✅ |
+| VIII. Datos y caché | Índices del historial; el panel lee stock siempre de PostgreSQL; contadores del resumen en Redis con TTL 30 s, generación e invalidación al escribir, caída a PostgreSQL (DV-11 v1.8.0) | ✅ |
+| IX. Dominio | Sin transiciones nuevas; ítems sin borrado y auditados | ✅ |
+| X. Seguridad | Proxy del socket con permisos mínimos, sin puertos ni red de la API; `X-Instancia` solo expone el hostname del contenedor (id corto aleatorio, sin datos del servidor) | ✅ |
 | XI. Español | Documentos, código y commits en español | ✅ |
 
-**Re-evaluación tras el diseño (Phase 1)**: sin cambios; ninguna violación que justificar.
+**Re-evaluación tras el diseño (Phase 1)**: sin violaciones nuevas. El único riesgo abierto es la
+compatibilidad de `docker compose` con el proxy (research R11); su salida está prevista por la
+constitución v1.8.0.
 
 ## Patrones (principio V)
 
-- **Fachada de consulta (Reportes)**: `ConsultarPanelAlmacen` y `ConsultarResumenSolicitudes` reciben
-  por inyección tres puertos de lectura (`LecturaRequerimientos`, `LecturaInventario`,
-  `LecturaCatalogo`) implementados con los casos de uso existentes o nuevos de cada módulo. Permite
-  probar Reportes con dobles, sin base de datos.
-- **Repository / Unit of Work**: se reutilizan; cada consulta abre una sola unidad de trabajo.
-- **Inyección de dependencias**: `reports/infraestructura/dependencias.py` arma los adaptadores.
-- No se agregan patrones nuevos.
+- **Fachada de consulta (Reportes)**: puertos `LecturaRequerimientos`, `LecturaInventario`,
+  `LecturaCatalogo`; adaptadores sobre los casos de uso de cada módulo.
+- **Decorador de caché**: `ResumenConCache` envuelve `ConsultarResumenSolicitudes` con el puerto
+  `CacheContadores` (Redis o nulo); la consulta no sabe si hay caché.
+- **Strategy (autoescalador)**: `decidir(historial, estado, politica) -> Decision` es pura; los
+  adaptadores `MedidorDocker` y `EscaladorCompose` se inyectan. Permite probar la política sin Docker.
+- **Repository / Unit of Work / Inyección de dependencias**: se reutilizan.
 
 ## Project Structure
 
@@ -65,69 +81,71 @@ la bandeja y una página de ítems del administrador.
 
 ```text
 specs/006-paneles-administrador/
-├── plan.md              # este archivo
-├── research.md          # Phase 0
-├── data-model.md        # Phase 1
-├── quickstart.md        # Phase 1
-├── contracts/api.md     # Phase 1
+├── plan.md, research.md, data-model.md, quickstart.md
+├── contracts/api.md              # endpoints, X-Instancia
+├── contracts/operacion.md        # autoescalador, proxy del socket, Nginx, caché del resumen
 ├── checklists/requirements.md
-└── tasks.md             # /speckit-tasks
+└── tasks.md
 ```
 
 ### Source Code (repository root)
 
 ```text
 tecnologia/backend/
-├── app/modules/reports/                 # NUEVO (ADR-001)
-│   ├── dominio/vistas.py                # PanelAlmacen, ResumenSolicitudes, reglas puras
-│   ├── dominio/puertos.py               # LecturaRequerimientos, LecturaInventario, LecturaCatalogo
-│   ├── aplicacion/consultar_panel_almacen.py
-│   ├── aplicacion/consultar_resumen.py
-│   ├── infraestructura/adaptadores.py   # llaman casos de uso de requests/inventory/catalog
-│   ├── infraestructura/dependencias.py
-│   └── presentacion/router.py           # /api/v1/reportes/...
-├── app/modules/requests/aplicacion/consultar_requerimientos.py   # + resumen_por_usuario, despachos_recientes
-├── app/modules/requests/infraestructura/repositorio_postgres.py  # + conteos y despachos en SQL
-├── app/modules/inventory/aplicacion/servicio_despacho.py         # + stock_con_umbral
-├── app/modules/inventory/infraestructura/modelos.py              # stock.umbral
-├── app/modules/catalog/aplicacion/gestionar_items.py             # NUEVO: alta, edición, desactivación
-├── app/modules/catalog/presentacion/router.py                    # + POST/PATCH ítems
-├── app/modules/identity/dominio/rol.py                           # + ADMINISTRADOR
-├── migrations/versions/0006_reportes_umbral_administrador.py     # NUEVO
-├── seeds/cargar.py                                               # + DITELE, admin, umbrales
-└── tests/{unitarias,integracion}/                                # test_reportes_*, test_items_admin, EQ-01
+├── app/core/redis_cliente.py                       # crear_cliente movido desde catalog (re-exportado)
+├── app/core/instancia.py                           # middleware X-Instancia
+├── app/modules/reports/                            # NUEVO: dominio, aplicacion, infraestructura, presentacion
+│   └── infraestructura/cache_resumen.py            # CacheContadores en Redis (generación + TTL 30 s)
+├── app/modules/requests/...                        # resumen_por_usuario, despachos_recientes, por_despachar;
+│                                                   # invalidación del resumen tras escribir
+├── app/modules/inventory/...                       # stock.umbral, stock_con_umbral
+├── app/modules/catalog/aplicacion/gestionar_items.py
+├── app/modules/identity/dominio/rol.py             # ADMINISTRADOR
+├── migrations/versions/0006_reportes_umbral_administrador.py
+├── seeds/cargar.py
+└── tests/{unitarias,integracion}/
 
-tecnologia/frontend/src/
-├── api/reportes.ts, api/items.ts                # NUEVOS
-├── logica/resumen.ts, logica/panel.ts, logica/validacionItem.ts
-├── componentes/ResumenTarjetas.tsx              # tarjetas arriba de la bandeja
-├── paginas/PanelAlmacen.tsx, paginas/GestionItems.tsx
-└── logica/navegacion.ts                         # pantalla inicial por rol
-tecnologia/frontend/tests/{api,logica,componentes,paginas}/  # Jest de lo anterior
+tecnologia/autoescalador/                           # NUEVO (DV-12)
+├── Dockerfile                                      # FROM docker:27-cli + python3
+├── autoescalador/politica.py                       # decidir(): pura
+├── autoescalador/docker_cli.py                     # medir CPU (docker stats) y escalar (docker compose)
+├── autoescalador/registro.py                       # log JSON Lines + salida estándar
+├── autoescalador/principal.py                      # bucle, configuración por entorno
+└── tests/test_politica.py, test_configuracion.py
 
-tecnologia/pruebas/
-├── e2e/pruebas/panel-almacenero.spec.ts         # 1 recorrido
-├── jest-api/pruebas/reportes.test.ts            # 1 caso (control de acceso)
-├── postman/sga-001.postman_collection.json      # + carpeta "006 Reportes"
-└── k6/eq04_panel.js                             # escenario adicional EQ-04
+tecnologia/nginx/rutas.conf, default.conf.template  # upstream api_sga
+tecnologia/frontend/Dockerfile                      # FROM nginx:1.28-alpine
+tecnologia/docker-compose.despliegue.yml            # api sin replicas fijas + límite de CPU, proxy, autoescalador
+tecnologia/frontend/src/...                         # panel, tarjetas, ítems
+tecnologia/pruebas/k6/eq04_panel.js, eq09_autoescalado.js
+tecnologia/pruebas/autoescalado/linea-de-tiempo.sh  # arma la evidencia desde el log
+.github/workflows/                                  # + Ruff y pytest del autoescalador
 ```
 
-**Structure Decision**: se mantiene la estructura de 001–005; el único módulo nuevo es `reports`,
-previsto en `docs/`.
+**Structure Decision**: el autoescalador va en su propia carpeta de `tecnologia/` porque no es un
+módulo de la API (no comparte su código, su imagen ni su red).
 
-## Fases de implementación y commits (Conventional Commits)
+## Fases de implementación y commits
 
 | Fase | Contenido | Commit |
 |---|---|---|
-| 1 | Migración 0006, rol, seed (DITELE, admin, umbrales) | `feat(identidad): agregar rol administrador y usuario semilla` |
-| 2 | Inventario: umbral y stock con alerta | `feat(inventario): agregar umbral de stock por producto y almacén` |
-| 3 | Reportes: panel del almacenero (API + pruebas) | `feat(reportes): panel del almacenero` |
-| 4 | Reportes: resumen de solicitudes (API + pruebas) | `feat(reportes): resumen de solicitudes por usuario` |
-| 5 | Catálogo: gestión de ítems del administrador | `feat(catalogo): alta, edición y desactivación de ítems` |
-| 6 | Frontend: panel, tarjetas, gestión de ítems + Jest | `feat(frontend): ...` |
-| 7 | E2E, Supertest, Postman, k6, evidencias EQ-01/EQ-04 | `test(006): ...` |
-| 8 | Swagger verificado, cierre y lista de no implementados | `docs(006): ...` |
+| 1 | Rol, migración 0006, seed | `feat(identidad): agregar rol administrador, umbral de stock y datos de prueba` |
+| 2 | US1 panel del almacenero | `feat(reportes): panel del almacenero con stock, alertas y despachos` |
+| 3 | US2 resumen | `feat(reportes): resumen de solicitudes por usuario` |
+| 4 | US3 ítems | `feat(catalogo): alta, edición y desactivación de ítems por el administrador` |
+| 5 | US5 `X-Instancia` + Nginx `upstream` | `feat(balanceo): cabecera X-Instancia y upstream con least_conn` |
+| 6 | US4 autoescalador + proxy + compose | `feat(despliegue): autoescalador de la API con proxy del socket` |
+| 7 | US6 caché del resumen | `feat(reportes): caché de los contadores del resumen en Redis` |
+| 8 | EQ-01 + frontend + Jest | `test(eq01): ...`, `feat(frontend): ...` |
+| 9 | Pruebas externas y evidencias **locales** (sin producción) | `test(006): ...` |
+| 10 | Cierre | `docs(006): cierre del incremento y lista de lo no implementado` |
+
+US6 va después de US4/US5 porque es lo primero que se recorta (P8).
 
 ## Complexity Tracking
 
-Sin violaciones de la constitución que justificar.
+| Desviación | Por qué se necesita | Alternativa más simple descartada porque |
+|---|---|---|
+| Contenedor autoescalador (DV-12) | Demostrar DA09 con escalado según la demanda (pedido de la autora) | `replicas: 2` fijo no muestra crecimiento según la demanda |
+| Proxy del socket de Docker (DV-12) | Mínimo privilegio (X): el socket directo da control total del motor | Montar el socket con `:ro` no limita las llamadas a la API de Docker |
+| Contadores del resumen en Redis (DV-11 v1.8.0) | Con 2–4 réplicas, una caché por proceso daría números distintos | Caché en memoria por réplica: inconsistente entre réplicas |

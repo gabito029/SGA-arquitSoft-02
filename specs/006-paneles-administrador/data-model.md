@@ -63,3 +63,39 @@ Roles con resumen: los cinco anteriores. ALMACENERO, AUDITOR y ADMINISTRADOR rec
 Auditoría (`EventoAuditoria`, entidad `item`): `CATALOGO.ITEM_REGISTRAR`, `CATALOGO.ITEM_EDITAR`,
 `CATALOGO.ITEM_DESACTIVAR`, con usuario, órgano, fecha y los
 valores nuevos, en la misma transacción.
+
+## 5. Contadores cacheados del resumen (US6, DV-11 v1.8.0)
+
+| Elemento | Valor |
+|---|---|
+| Clave | `sga:resumen:v1:g{generacion}:{usuario_id}` |
+| Valor | JSON con **solo enteros**: `esperan_mi_firma`, `firmadas`, `rechazadas`, `totales_por_estado` (estado → entero) |
+| Vencimiento | 30 s (`RESUMEN_CACHE_SEGUNDOS`, entre 30 y 60) |
+| Generación | `sga:resumen:generacion` (entero; `INCR` en cada invalidación) |
+| Prohibido | códigos, ids o datos de solicitudes, firmas o stock (DV-11) |
+
+`estado_de_mi_nivel` y `total` se calculan al responder, no se guardan.
+
+## 6. Decisión del autoescalador (US4, log JSON Lines)
+
+| Campo | Tipo | Regla |
+|---|---|---|
+| `fecha` | texto ISO 8601 con zona | momento de la decisión |
+| `accion` | enum | `SUBIR`, `BAJAR`, `MANTENER_EN_MAXIMO`, `MANTENER_EN_MINIMO`, `SIN_METRICAS`, `ERROR_ESCALADO`, `LATIDO` |
+| `cpu_promedio` | decimal (1 decimal) o nulo | promedio de `cpu_por_replica`; nulo si `SIN_METRICAS` |
+| `cpu_por_replica` | objeto nombre → decimal | réplicas medidas en el ciclo |
+| `replicas_antes` / `replicas_despues` | entero | `MIN ≤ valor ≤ MAX`; iguales salvo en `SUBIR`/`BAJAR` |
+| `motivo` | texto | p. ej. "CPU > 70 % durante 60 s" |
+
+## 7. Política del autoescalador (variables de entorno)
+
+| Variable | Defecto | Validación |
+|---|---|---|
+| `AUTOESCALADO_ACTIVO` | `true` | booleano; `false` solo registra un latido |
+| `INTERVALO_SEGUNDOS` | 15 | entero ≥ 5 |
+| `UMBRAL_SUBIDA` / `UMBRAL_BAJADA` | 70 / 30 | 0 < bajada < subida ≤ 100 |
+| `VENTANA_SUBIDA_SEGUNDOS` / `VENTANA_BAJADA_SEGUNDOS` | 60 / 300 | múltiplos del intervalo, ≥ intervalo |
+| `REPLICAS_MIN` / `REPLICAS_MAX` | 2 / 4 | 1 ≤ min ≤ max |
+| `PROYECTO_DIR`, `PROYECTO_NOMBRE`, `COMPOSE_ARCHIVO` | `/opt/sga/tecnologia`, `sga`, `docker-compose.despliegue.yml` | la carpeta se monta de solo lectura en la misma ruta |
+
+Una configuración inválida detiene el autoescalador con un error claro (la API sigue igual).
