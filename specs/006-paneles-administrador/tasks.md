@@ -1,160 +1,192 @@
 ---
-description: "Tareas del incremento 006: paneles y administrador general"
+description: "Tareas del incremento 006: paneles, administrador general, autoescalado, balanceo y caché del resumen"
 ---
 
-# Tasks: Paneles y administrador general
+# Tasks: Paneles, administrador general, autoescalado y balanceo
 
 **Input**: `specs/006-paneles-administrador/` (plan.md, spec.md, research.md, data-model.md,
-contracts/api.md, quickstart.md)
+contracts/api.md, contracts/operacion.md, quickstart.md)
 
-**Tests**: pedidos por la spec (FR-018 a FR-020): pytest + EQ-01, Jest de la lógica nueva,
-1 Playwright, 1 Supertest, Postman y k6 del panel.
+**Tests**: pedidos por la spec (FR-018 a FR-020, FR-035, FR-036): pytest + EQ-01, pytest de la
+política del autoescalador, Jest de la lógica nueva, 1 Playwright, 1 Supertest, Postman, k6 del
+panel y k6 del autoescalado.
 
-**Rutas**: backend `tecnologia/backend/`, frontend `tecnologia/frontend/`, pruebas externas
-`tecnologia/pruebas/`. Cada fase termina con su commit (Conventional Commits en español).
+**Reglas de la autora**: todas las pruebas se ejecutan en **local**. Ninguna tarea ejecuta pruebas
+contra producción ni fusiona a `main` sin su confirmación. Cada fase termina con su commit
+(Conventional Commits en español).
+
+**Rutas**: backend `tecnologia/backend/`, autoescalador `tecnologia/autoescalador/`, frontend
+`tecnologia/frontend/`, Nginx `tecnologia/nginx/`, pruebas externas `tecnologia/pruebas/`.
 
 ## Phase 1: Foundational — rol, migración y datos de prueba (fase 1 del plan)
 
-**Purpose**: bloquea las tres historias: rol ADMINISTRADOR, umbral en `stock`, índices y seed.
+**Purpose**: bloquea US1–US3 y US6.
 
 - [ ] T001 Agregar `ADMINISTRADOR` al enum `Rol` en tecnologia/backend/app/modules/identity/dominio/rol.py (research R6)
-- [ ] T002 Crear la migración tecnologia/backend/migrations/versions/0006_reportes_umbral_administrador.py: valor de enum `rol` en bloque autocommit, columna `stock.umbral` e índices `ix_historial_usuario_accion` e `ix_historial_accion_ocurrido`, con downgrade (data-model.md §1: `stock.umbral`, `historial_requerimiento` índices)
+- [ ] T002 Crear tecnologia/backend/migrations/versions/0006_reportes_umbral_administrador.py: valor `ADMINISTRADOR` del enum `rol` en bloque autocommit, columna `stock.umbral` e índices `ix_historial_usuario_accion` e `ix_historial_accion_ocurrido`, con downgrade (data-model.md §1: `stock.umbral`, índices de `historial_requerimiento`)
 - [ ] T003 Agregar `umbral` a `StockModelo` en tecnologia/backend/app/modules/inventory/infraestructura/modelos.py y los índices a `HistorialRequerimientoModelo` en tecnologia/backend/app/modules/requests/infraestructura/modelos.py (data-model.md §1)
-- [ ] T004 Agregar al seed el órgano DITELE, el usuario `admin` y los umbrales por fila de stock, idempotentes, con al menos un producto bajo umbral y uno igual al umbral por almacén, en tecnologia/backend/seeds/cargar.py (data-model.md §2)
-- [ ] T005 [P] Prueba de integración: el seed cargado dos veces no duplica órgano, usuario ni umbrales; `admin` inicia sesión y `/auth/me` devuelve ADMINISTRADOR y DITELE, en tecnologia/backend/tests/integracion/test_administrador.py
-- [ ] T006 [P] Prueba: `GET /requerimientos` como `admin` devuelve lista vacía (FR-014) en tecnologia/backend/tests/integracion/test_administrador.py
-- [ ] T007 Ejecutar `ruff check` y `pytest`; commit `feat(identidad): agregar rol administrador, umbral de stock y datos de prueba`
+- [ ] T004 Agregar al seed el órgano DITELE, el usuario `admin` y un umbral por fila de stock (al menos uno bajo umbral y uno igual al umbral por almacén), idempotentes, en tecnologia/backend/seeds/cargar.py (data-model.md §2)
+- [ ] T005 [P] Pruebas: seed cargado dos veces sin duplicados; `admin` inicia sesión con rol ADMINISTRADOR y órgano DITELE; `GET /requerimientos` como `admin` devuelve lista vacía, en tecnologia/backend/tests/integracion/test_administrador.py
+- [ ] T006 `ruff check .` y `pytest` en local; commit `feat(identidad): agregar rol administrador, umbral de stock y datos de prueba`
 
 **Checkpoint**: la base migra, el seed es idempotente y los ocho roles inician sesión.
 
 ---
 
-## Phase 2: User Story 1 — Panel del almacenero (P1) 🎯 MVP (fases 2–3 del plan)
+## Phase 2: User Story 1 — Panel del almacenero (P1) 🎯 MVP (fase 2 del plan)
 
 **Goal**: `GET /api/v1/reportes/panel-almacen` con stock, alertas, por despachar y últimos 10 despachos.
 
-**Independent Test**: `almacenero.sinte` ve solo datos de SINTE; las alertas coinciden con el seed;
-otros roles reciben 403 (quickstart §2).
+**Independent Test**: quickstart §2.
 
-### Pruebas US1
-
-- [ ] T008 [P] [US1] Pruebas unitarias de la regla de alerta (`cantidad < umbral`, igual no alerta, stock 0 alerta) y del orden de las secciones con dobles de los puertos en tecnologia/backend/tests/unitarias/test_reportes_panel.py
-- [ ] T009 [P] [US1] Pruebas de integración del panel: secciones, aislamiento SINTE/SMGE, almacenero sin almacén (200 vacío), despacho que mueve la solicitud a "recientes" y baja el stock, en tecnologia/backend/tests/integracion/test_reportes_panel.py
-
-### Implementación US1
-
-- [ ] T010 [P] [US1] Caso de uso `stock_con_umbral(almacen_id)` (todas las filas, ordenadas por código de ítem vía catálogo en el adaptador) en tecnologia/backend/app/modules/inventory/aplicacion/servicio_despacho.py y su consulta en tecnologia/backend/app/modules/inventory/infraestructura/repositorio_postgres.py
-- [ ] T011 [P] [US1] Caso de uso `despachos_recientes(almacen_id, limite=10)` desde el historial con acción DESPACHAR, en tecnologia/backend/app/modules/requests/aplicacion/consultar_requerimientos.py y el repositorio tecnologia/backend/app/modules/requests/infraestructura/repositorio_postgres.py (research R4)
-- [ ] T012 [P] [US1] Caso de uso `por_despachar(actor)`: todas las APROBADA del almacén sin paginar, de la más antigua a la más nueva, en tecnologia/backend/app/modules/requests/aplicacion/consultar_requerimientos.py
-- [ ] T013 [US1] Crear el módulo tecnologia/backend/app/modules/reports/ con `dominio/vistas.py` (PanelAlmacen, regla de alerta) y `dominio/puertos.py` (LecturaRequerimientos, LecturaInventario, LecturaCatalogo) (data-model.md §3 PanelAlmacen)
-- [ ] T014 [US1] Caso de uso `ConsultarPanelAlmacen` en tecnologia/backend/app/modules/reports/aplicacion/consultar_panel_almacen.py
-- [ ] T015 [US1] Adaptadores que llaman los casos de uso de requests, inventory, catalog e identity (nombre del que despachó), y su armado, en tecnologia/backend/app/modules/reports/infraestructura/adaptadores.py y dependencias.py
-- [ ] T016 [US1] Endpoint `GET /api/v1/reportes/panel-almacen` (solo ALMACENERO) con `documentar(...)`, y registro del router en la lista `ROUTERS` de la app, en tecnologia/backend/app/modules/reports/presentacion/router.py (contracts/api.md)
-- [ ] T017 [US1] Commit `feat(reportes): panel del almacenero con stock, alertas y despachos`
-
-**Checkpoint**: el panel responde y sus pruebas están en verde.
+- [ ] T007 [P] [US1] Pruebas unitarias de la regla de alerta (menor alerta, igual no, 0 alerta) y del orden de las secciones con dobles de los puertos, en tecnologia/backend/tests/unitarias/test_reportes_panel.py
+- [ ] T008 [P] [US1] Pruebas de integración: secciones, aislamiento SINTE/SMGE, almacenero sin almacén (200 vacío), despacho que mueve la solicitud a "recientes" y baja el stock, en tecnologia/backend/tests/integracion/test_reportes_panel.py
+- [ ] T009 [P] [US1] Caso de uso `stock_con_umbral(almacen_id)` en tecnologia/backend/app/modules/inventory/aplicacion/servicio_despacho.py y su consulta en tecnologia/backend/app/modules/inventory/infraestructura/repositorio_postgres.py
+- [ ] T010 [P] [US1] Casos de uso `despachos_recientes(almacen_id, limite=10)` (historial con acción DESPACHAR) y `por_despachar(actor)` (todas las APROBADA, de la más antigua a la más nueva) en tecnologia/backend/app/modules/requests/aplicacion/consultar_requerimientos.py y tecnologia/backend/app/modules/requests/infraestructura/repositorio_postgres.py (research R4)
+- [ ] T011 [US1] Crear tecnologia/backend/app/modules/reports/ con `dominio/vistas.py` (PanelAlmacen y regla de alerta) y `dominio/puertos.py` (LecturaRequerimientos, LecturaInventario, LecturaCatalogo) (data-model.md §3 PanelAlmacen)
+- [ ] T012 [US1] Caso de uso tecnologia/backend/app/modules/reports/aplicacion/consultar_panel_almacen.py
+- [ ] T013 [US1] Adaptadores sobre los casos de uso de requests, inventory, catalog e identity, y su armado, en tecnologia/backend/app/modules/reports/infraestructura/adaptadores.py y dependencias.py
+- [ ] T014 [US1] Endpoint `GET /api/v1/reportes/panel-almacen` (solo ALMACENERO, sin caché) con `documentar(...)` y registro en `ROUTERS`, en tecnologia/backend/app/modules/reports/presentacion/router.py (contracts/api.md)
+- [ ] T015 [US1] `pytest` en local; commit `feat(reportes): panel del almacenero con stock, alertas y despachos`
 
 ---
 
-## Phase 3: User Story 2 — Resumen de mis solicitudes (P2) (fase 4 del plan)
+## Phase 3: User Story 2 — Resumen de mis solicitudes (P2) (fase 3 del plan)
 
 **Goal**: `GET /api/v1/reportes/resumen` con esperan mi firma, respondidas y total por estado.
 
-**Independent Test**: los números de `cmdte.bim11`, `jlog.1de` y `jalm.sinte` coinciden con el conteo
-de su bandeja con más de una página (quickstart §3).
+**Independent Test**: quickstart §3.
 
-### Pruebas US2
-
-- [ ] T018 [P] [US2] Pruebas unitarias del mapa rol → estado de su nivel y del armado del resumen en tecnologia/backend/tests/unitarias/test_reportes_resumen.py
-- [ ] T019 [P] [US2] Pruebas de integración: 25 solicitudes (más de una página), firmadas y rechazadas por el comandante, aislamiento entre 1.ª y 2.ª DE, aprobación automática que no cuenta para `jalm.sinte`, oficial con actas pendientes, en tecnologia/backend/tests/integracion/test_reportes_resumen.py
-
-### Implementación US2
-
-- [ ] T020 [US2] Caso de uso `resumen_por_usuario(actor)` en requests: `totales_por_estado` sobre todas las visibles y `COUNT(DISTINCT)` de FIRMAR/FIRMAR_ACTA y RECHAZAR del usuario con el mismo filtro de visibilidad, en tecnologia/backend/app/modules/requests/aplicacion/consultar_requerimientos.py y repositorio_postgres.py (research R3)
-- [ ] T021 [US2] Vista `ResumenSolicitudes` y mapa `estado_de_mi_nivel` en tecnologia/backend/app/modules/reports/dominio/vistas.py; caso de uso en tecnologia/backend/app/modules/reports/aplicacion/consultar_resumen.py (data-model.md §3 ResumenSolicitudes)
-- [ ] T022 [US2] Endpoint `GET /api/v1/reportes/resumen` (cinco roles firmantes) en tecnologia/backend/app/modules/reports/presentacion/router.py (contracts/api.md)
-- [ ] T023 [US2] Commit `feat(reportes): resumen de solicitudes por usuario`
+- [ ] T016 [P] [US2] Pruebas unitarias del mapa rol → estado de su nivel y del armado del resumen en tecnologia/backend/tests/unitarias/test_reportes_resumen.py
+- [ ] T017 [P] [US2] Pruebas de integración: 25 solicitudes (más de una página), firmadas y rechazadas por el comandante, aislamiento 1.ª/2.ª DE, aprobación automática que no cuenta para `jalm.sinte`, oficial con actas pendientes, 403 para almacenero, auditor y administrador, en tecnologia/backend/tests/integracion/test_reportes_resumen.py
+- [ ] T018 [US2] Caso de uso `resumen_por_usuario(actor)` en requests (totales por estado sobre todas las visibles y `COUNT(DISTINCT)` de FIRMAR/FIRMAR_ACTA y RECHAZAR del usuario con el mismo filtro de visibilidad) en tecnologia/backend/app/modules/requests/aplicacion/consultar_requerimientos.py y repositorio_postgres.py (research R3)
+- [ ] T019 [US2] Vista `ResumenSolicitudes` y mapa `estado_de_mi_nivel` en tecnologia/backend/app/modules/reports/dominio/vistas.py y caso de uso en tecnologia/backend/app/modules/reports/aplicacion/consultar_resumen.py (data-model.md §3 ResumenSolicitudes)
+- [ ] T020 [US2] Endpoint `GET /api/v1/reportes/resumen` (cinco roles firmantes) en tecnologia/backend/app/modules/reports/presentacion/router.py (contracts/api.md)
+- [ ] T021 [US2] `pytest` en local; commit `feat(reportes): resumen de solicitudes por usuario`
 
 ---
 
-## Phase 4: User Story 3 — Gestión de ítems del administrador (P3) (fase 5 del plan)
+## Phase 4: User Story 3 — Gestión de ítems del administrador (P3) (fase 4 del plan)
 
-**Goal**: alta, edición y desactivación de ítems, solo para ADMINISTRADOR, auditadas.
+**Goal**: alta, edición y desactivación de ítems, solo ADMINISTRADOR, auditadas.
 
-**Independent Test**: quickstart §1.
+**Independent Test**: quickstart §1. **Recorte P8 (tercero)**: si falta tiempo, se quita solo la
+edición (T025 parcial) y se declara no implementada.
 
-### Pruebas US3
-
-- [ ] T024 [P] [US3] Pruebas unitarias de validación (código, nombre, unidad, valor, campos no editables) en tecnologia/backend/tests/unitarias/test_gestionar_items.py (data-model.md §4 Ítem.codigo, Ítem.nombre, Ítem.categoria, Ítem.unidad_medida, Ítem.valor_unitario, Ítem.activo)
-- [ ] T025 [P] [US3] Pruebas de integración: 201, 409 `CODIGO_DUPLICADO`, 422 `CAMPO_NO_EDITABLE`, desactivación (deja de listarse, sigue en solicitudes pasadas, 409 `ITEM_INACTIVO` al repetir), evento de auditoría en la misma transacción y caché invalidada, en tecnologia/backend/tests/integracion/test_items_admin.py
-
-### Implementación US3
-
-- [ ] T026 [US3] Caso de uso `GestionarItems` (registrar, editar, desactivar) con `RegistroAuditoria` y errores de dominio en tecnologia/backend/app/modules/catalog/aplicacion/gestionar_items.py (data-model.md §4 Ítem.codigo, Ítem.nombre, Ítem.categoria, Ítem.unidad_medida, Ítem.valor_unitario, Ítem.activo)
-- [ ] T027 [US3] Métodos de escritura en el repositorio tecnologia/backend/app/modules/catalog/infraestructura/repositorio_postgres.py e invalidación de la caché tras el commit con tecnologia/backend/app/modules/catalog/infraestructura/invalidar_cache.py
-- [ ] T028 [US3] Endpoints `POST /catalogo/items`, `PATCH /catalogo/items/{id}`, `POST /catalogo/items/{id}/desactivar` y `?incluir_inactivos=true` para el administrador en tecnologia/backend/app/modules/catalog/presentacion/router.py (contracts/api.md)
-- [ ] T029 [US3] Commit `feat(catalogo): alta, edición y desactivación de ítems por el administrador`
+- [ ] T022 [P] [US3] Pruebas unitarias de validación en tecnologia/backend/tests/unitarias/test_gestionar_items.py (data-model.md §4 Ítem.codigo, Ítem.nombre, Ítem.categoria, Ítem.unidad_medida, Ítem.valor_unitario, Ítem.activo)
+- [ ] T023 [P] [US3] Pruebas de integración: 201, 409 `CODIGO_DUPLICADO`, 422 `CAMPO_NO_EDITABLE`, desactivación (deja de listarse, sigue en solicitudes pasadas, 409 `ITEM_INACTIVO`), auditoría en la misma transacción y caché del catálogo invalidada, en tecnologia/backend/tests/integracion/test_items_admin.py
+- [ ] T024 [US3] Caso de uso `GestionarItems` (registrar, editar, desactivar) con `RegistroAuditoria` en tecnologia/backend/app/modules/catalog/aplicacion/gestionar_items.py (data-model.md §4 Ítem.codigo, Ítem.nombre, Ítem.categoria, Ítem.unidad_medida, Ítem.valor_unitario, Ítem.activo)
+- [ ] T025 [US3] Escritura en tecnologia/backend/app/modules/catalog/infraestructura/repositorio_postgres.py, invalidación de la caché tras el commit con invalidar_cache.py y endpoints `POST /catalogo/items`, `PATCH /catalogo/items/{id}`, `POST /catalogo/items/{id}/desactivar` y `?incluir_inactivos=true` en tecnologia/backend/app/modules/catalog/presentacion/router.py (contracts/api.md)
+- [ ] T026 [US3] `pytest` en local; commit `feat(catalogo): alta, edición y desactivación de ítems por el administrador`
 
 ---
 
-## Phase 5: EQ-01 de los endpoints nuevos (cierre del backend)
+## Phase 5: User Story 5 — Balanceo visible y tolerante a fallas (P5) (fase 5 del plan)
 
-- [ ] T030 Ampliar tecnologia/backend/tests/integracion/test_eq01_control_acceso.py con la matriz de contracts/api.md (5 endpoints × sin sesión, almacenero, 5 firmantes, auditor, administrador)
-- [ ] T031 Ejecutar `ruff check .` y `pytest --cov`; confirmar ≥ 60 % en los módulos críticos; commit `test(eq01): control de acceso de reportes y gestión de ítems`
+**Goal**: `X-Instancia` en toda respuesta y Nginx con `upstream` (`least_conn`, `resolve`, reintentos
+solo idempotentes). Va antes de US4 porque el autoescalador depende de que Nginx descubra réplicas.
 
----
+**Independent Test**: quickstart §5. **Recorte P8 (segundo)**: si `resolve` no está disponible o
+falta tiempo, se deja `proxy_pass` con variable (T030) y se documenta; `X-Instancia` nunca se recorta.
 
-## Phase 6: Frontend (fase 6 del plan)
-
-- [ ] T032 [P] [US1] Cliente `obtenerPanelAlmacen` y tipos en tecnologia/frontend/src/api/reportes.ts y src/api/tipos.ts
-- [ ] T033 [P] [US1] Lógica pura del panel (textos de alerta, vacíos) en tecnologia/frontend/src/logica/panel.ts
-- [ ] T034 [US1] Página tecnologia/frontend/src/paginas/PanelAlmacen.tsx (4 secciones, carga, vacío, error, botón Actualizar, enlace al detalle) y ruta `/panel` en src/App.tsx
-- [ ] T035 [P] [US2] Cliente `obtenerResumen` en tecnologia/frontend/src/api/reportes.ts y lógica de tarjetas → filtro de la bandeja en tecnologia/frontend/src/logica/resumen.ts
-- [ ] T036 [US2] Componente tecnologia/frontend/src/componentes/ResumenTarjetas.tsx arriba de la bandeja en src/paginas/Bandeja.tsx; tocar una tarjeta aplica el filtro `estado`
-- [ ] T037 [P] [US3] Cliente de ítems en tecnologia/frontend/src/api/items.ts y validación en tecnologia/frontend/src/logica/validacionItem.ts (data-model.md §4 Ítem.codigo, Ítem.nombre, Ítem.unidad_medida, Ítem.valor_unitario)
-- [ ] T038 [US3] Página tecnologia/frontend/src/paginas/GestionItems.tsx (lista con inactivos, alta, edición, desactivación con confirmación) y ruta `/items`
-- [ ] T039 Pantalla inicial por rol (ALMACENERO → `/panel`, ADMINISTRADOR → `/items`, resto → bandeja) y etiqueta del rol en tecnologia/frontend/src/logica/navegacion.ts y src/logica/formato.ts (research R8)
-- [ ] T040 [P] Pruebas Jest: tecnologia/frontend/tests/logica/panel.test.ts, resumen.test.ts, validacionItem.test.ts, navegacion por rol, tests/api/reportes.test.ts e items.test.ts, tests/paginas/PanelAlmacen.test.tsx, GestionItems.test.tsx y ResumenTarjetas en Bandeja.test.tsx
-- [ ] T041 Ejecutar `npm run lint` y `npm test -- --coverage` (≥ 60 % en la lógica); commit `feat(frontend): panel del almacenero, resumen de solicitudes y gestión de ítems`
+- [ ] T027 [P] [US5] Middleware `X-Instancia` (hostname del contenedor) registrado en `crear_app`, también en respuestas de error, en tecnologia/backend/app/core/instancia.py y tecnologia/backend/app/main.py (contracts/operacion.md §4)
+- [ ] T028 [P] [US5] Pruebas: `X-Instancia` presente en 200, 401, 403, 404, 422 y `/health`, en tecnologia/backend/tests/integracion/test_instancia.py
+- [ ] T029 [US5] Fijar `FROM nginx:1.28-alpine` en tecnologia/frontend/Dockerfile y verificar en local `docker run --rm nginx:1.28-alpine nginx -v` (≥ 1.27.3) (research R15)
+- [ ] T030 [US5] `upstream api_sga` (zone, least_conn, `server api:8000 resolve`) en tecnologia/nginx/default.conf.template y `proxy_pass http://api_sga;` con `proxy_next_upstream error timeout http_502 http_503`, 2 intentos y 5 s, sin `non_idempotent`, en tecnologia/nginx/rutas.conf; validar con `nginx -t` en local (contracts/operacion.md §3)
+- [ ] T031 [US5] Documentar `X-Instancia` y el balanceo en la portada de Swagger (tecnologia/backend/app/core/documentacion.py)
+- [ ] T032 [US5] Verificación local con 2 réplicas (quickstart §5: ≥ 2 valores de `X-Instancia`, réplica detenida sin errores de lectura); commit `feat(balanceo): cabecera X-Instancia y upstream con least_conn`
 
 ---
 
-## Phase 7: Pruebas externas y evidencias (fase 7 del plan)
+## Phase 6: User Story 4 — Autoescalado de la API (P4) (fase 6 del plan)
 
-- [ ] T042 [P] [US1] Recorrido Playwright del almacenero (ingresa, ve alertas, despacha una APROBADA, la ve en recientes) en tecnologia/pruebas/e2e/pruebas/panel-almacenero.spec.ts
-- [ ] T043 [P] Caso Supertest de control de acceso de `/reportes/*` e ítems (401/403/200) en tecnologia/pruebas/jest-api/pruebas/reportes.test.ts
-- [ ] T044 [P] Carpeta "006 Reportes" (panel, resumen, alta de ítem, 403) en tecnologia/pruebas/postman/sga-001.postman_collection.json
-- [ ] T045 [P] Escenario k6 tecnologia/pruebas/k6/eq04_panel.js (20 VU, 5 min, 50 % panel / 50 % resumen, `p(95)<2000`, errores < 1 %) (research R9)
-- [ ] T046 Ejecutar las suites contra Docker Compose y guardar evidencias en evidencias/EQ-01/, evidencias/EQ-04/006-panel/, evidencias/E2E/ y evidencias/NEWMAN/; commit `test(006): E2E, Supertest, Postman y EQ-04 del panel`
+**Goal**: autoescalador 2–4 réplicas por CPU, con proxy del socket de permisos mínimos y log de
+decisiones (DV-12). **Nunca se recorta** (P8).
+
+**Independent Test**: quickstart §6, en local.
+
+- [ ] T033 [P] [US4] Pruebas de la política sin Docker: subir tras 60 s sobre 70 %, no subir de 4, bajar tras 300 s bajo 30 %, no bajar de 2, pico corto sin cambio, zona intermedia sin cambio, ventanas reiniciadas tras un cambio, ciclo sin métricas, en tecnologia/autoescalador/tests/test_politica.py (data-model.md §7)
+- [ ] T034 [P] [US4] Pruebas de configuración (valores por defecto, inválidos que detienen con error claro) y del registro JSON Lines, en tecnologia/autoescalador/tests/test_configuracion.py y test_registro.py (data-model.md §6 Decisión.fecha, Decisión.accion, Decisión.cpu_promedio, Decisión.cpu_por_replica, Decisión.replicas_antes, Decisión.replicas_despues, Decisión.motivo; §7 todas las variables)
+- [ ] T035 [US4] Política pura `decidir(...)` en tecnologia/autoescalador/autoescalador/politica.py y configuración por entorno en tecnologia/autoescalador/autoescalador/configuracion.py (research R10; data-model.md §7)
+- [ ] T036 [US4] Registro de decisiones (archivo y salida estándar, latido cada 5 min) en tecnologia/autoescalador/autoescalador/registro.py (research R12; data-model.md §6)
+- [ ] T037 [US4] Adaptadores `MedidorDocker` (`docker stats` por etiqueta del servicio) y `EscaladorCompose` (`docker compose ... up -d --no-build --no-deps --no-recreate --scale api=N api`), bucle principal y subida al mínimo al arrancar, en tecnologia/autoescalador/autoescalador/docker_cli.py y principal.py (research R10, R13)
+- [ ] T038 [US4] tecnologia/autoescalador/Dockerfile (`docker:27-cli` + python3, usuario sin privilegios), pyproject.toml con Ruff y pytest
+- [ ] T039 [US4] En tecnologia/docker-compose.despliegue.yml: quitar `replicas: 2`, agregar `deploy.resources.limits.cpus: ${API_CPUS:-1.0}` a `api`, servicios `proxy-docker` (wollomatic/socket-proxy con las listas de research R11) y `autoescalador`, red `red_docker` interna y volumen `registro_autoescalador`, sin puertos (contracts/operacion.md §1)
+- [ ] T040 [US4] Actualizar tecnologia/despliegue/desplegar.sh (`up -d --scale api=${REPLICAS_MIN:-2}`) y las variables nuevas en tecnologia/despliegue/generar-env-produccion.sh (sin ejecutar en producción)
+- [ ] T041 [US4] Verificar en local que `docker compose up --scale` funciona a través del proxy y que el proxy rechaza `exec` (quickstart §6.1). Si no funciona, aplicar la opción B (socket con `network_mode: none`) y registrar motivo y riesgo en .specify/memory/constitution.md (PATCH) y en plan.md (Complexity Tracking)
+- [ ] T042 [US4] Agregar Ruff y pytest de tecnologia/autoescalador/ al pipeline en .github/workflows/ci.yml
+- [ ] T043 [US4] Commit `feat(despliegue): autoescalador de la API con proxy del socket`
 
 ---
 
-## Phase 8: Cierre (fase 8 del plan)
+## Phase 7: User Story 6 — Caché de los contadores del resumen (P6) (fase 7 del plan)
 
-- [ ] T047 Verificar en `/docs` (Swagger) los 5 endpoints nuevos con roles, errores y trazabilidad
-- [ ] T048 Recorrer quickstart.md completo y marcar los resultados
-- [ ] T049 Escribir la lista de lo **no implementado** del Sprint 2, con su HU/RF: HU13/RF12 (panel de control), HU10 (edición de umbrales por el jefe de almacén), notificaciones de alertas, RF10 (usuarios, órganos, unidades, almacenes, reglas; reactivación de ítems), en specs/006-paneles-administrador/cierre.md y evidencias/README.md
-- [ ] T050 Commit `docs(006): cierre del incremento y lista de lo no implementado`
+**Goal**: contadores del resumen en Redis (TTL 30 s, generación), invalidados al escribir; el panel
+sin caché (DV-11 v1.8.0). **Recorte P8 (primero)**: si falta tiempo, se omite toda esta fase y se
+declara no implementada.
+
+**Independent Test**: quickstart §7.
+
+- [ ] T044 [US6] Mover `crear_cliente` a tecnologia/backend/app/core/redis_cliente.py y re-exportarlo desde tecnologia/backend/app/modules/catalog/infraestructura/cache_redis.py (research R16)
+- [ ] T045 [P] [US6] Pruebas unitarias del decorador `ResumenConCache` (acierto, fallo, generación nueva, Redis caído → PostgreSQL, valor con solo enteros) en tecnologia/backend/tests/unitarias/test_cache_resumen.py (data-model.md §5)
+- [ ] T046 [US6] Puerto `CacheContadores`, `CacheContadoresRedis`, `SinCache` y decorador `ResumenConCache` en tecnologia/backend/app/modules/reports/dominio/puertos.py, tecnologia/backend/app/modules/reports/infraestructura/cache_resumen.py y tecnologia/backend/app/modules/reports/aplicacion/consultar_resumen.py; variables `RESUMEN_CACHE_ACTIVA` y `RESUMEN_CACHE_SEGUNDOS` en tecnologia/backend/app/core/config.py (data-model.md §5)
+- [ ] T047 [US6] Caso de uso `InvalidarResumen` en Reportes, invocado tras el commit de enviar, firmar/rechazar (incluida la aprobación automática), despachar, firmar el acta y anular, en tecnologia/backend/app/modules/requests/presentacion/router.py (contracts/operacion.md §5)
+- [ ] T048 [US6] Pruebas de integración con Redis real (como test_cache_redis_real.py): firma → siguiente resumen actualizado; panel sin claves en Redis; Redis detenido → 200, en tecnologia/backend/tests/integracion/test_cache_resumen_redis.py
+- [ ] T049 [US6] `pytest` en local; commit `feat(reportes): caché de los contadores del resumen en Redis`
+
+---
+
+## Phase 8: EQ-01 y frontend (fase 8 del plan)
+
+- [ ] T050 Ampliar tecnologia/backend/tests/integracion/test_eq01_control_acceso.py con la matriz de contracts/api.md; `ruff check .` y `pytest --cov` (≥ 60 % en módulos críticos); commit `test(eq01): control de acceso de reportes y gestión de ítems`
+- [ ] T051 [P] [US1] Cliente `obtenerPanelAlmacen` y tipos en tecnologia/frontend/src/api/reportes.ts y src/api/tipos.ts; lógica en src/logica/panel.ts; página src/paginas/PanelAlmacen.tsx (4 secciones, carga, vacío, error, Actualizar) y ruta `/panel` en src/App.tsx
+- [ ] T052 [P] [US2] Cliente `obtenerResumen`, lógica de tarjetas → filtro en tecnologia/frontend/src/logica/resumen.ts y componente src/componentes/ResumenTarjetas.tsx arriba de src/paginas/Bandeja.tsx
+- [ ] T053 [P] [US3] Cliente tecnologia/frontend/src/api/items.ts, validación src/logica/validacionItem.ts y página src/paginas/GestionItems.tsx con ruta `/items` (data-model.md §4 Ítem.codigo, Ítem.nombre, Ítem.unidad_medida, Ítem.valor_unitario)
+- [ ] T054 Pantalla inicial por rol y etiqueta del rol ADMINISTRADOR en tecnologia/frontend/src/logica/navegacion.ts y src/logica/formato.ts (research R8)
+- [ ] T055 Pruebas Jest de T051–T054 en tecnologia/frontend/tests/{logica,api,paginas,componentes}/; `npm run lint` y `npm test -- --coverage` (≥ 60 % en la lógica); commit `feat(frontend): panel del almacenero, resumen de solicitudes y gestión de ítems`
+
+---
+
+## Phase 9: Pruebas externas y evidencias locales (fase 9 del plan)
+
+Todas contra el Docker Compose **local**; nada contra producción sin confirmación de la autora.
+
+- [ ] T056 [P] [US1] Recorrido Playwright del almacenero en tecnologia/pruebas/e2e/pruebas/panel-almacenero.spec.ts
+- [ ] T057 [P] Caso Supertest de control de acceso de `/reportes/*` e ítems y de `X-Instancia` en tecnologia/pruebas/jest-api/pruebas/reportes.test.ts
+- [ ] T058 [P] Carpeta "006 Reportes" (panel, resumen, alta de ítem, 403) en tecnologia/pruebas/postman/sga-001.postman_collection.json (recortable con P8 si falta tiempo)
+- [ ] T059 [P] Escenario k6 tecnologia/pruebas/k6/eq04_panel.js (20 VU, 5 min, 50 % panel / 50 % resumen, p95 < 2 s, errores < 1 %), con y sin caché del resumen (research R9)
+- [ ] T060 [P] [US4] Script k6 tecnologia/pruebas/k6/eq09_autoescalado.js (tramos de research R17) y tecnologia/pruebas/autoescalado/linea-de-tiempo.sh (log + k6 → csv y json)
+- [ ] T061 Ejecutar en local T056–T060 y la prueba EQ-09 de `docs/` (autoescalador apagado); guardar evidencias en evidencias/EQ-01/, evidencias/EQ-04/006-panel/, evidencias/EQ-09/autoescalado/, evidencias/E2E/ y evidencias/NEWMAN/; commit `test(006): E2E, Supertest, Postman, EQ-04 del panel y autoescalado en local`
+
+---
+
+## Phase 10: Cierre (fase 10 del plan)
+
+- [ ] T062 Verificar en `/docs` (Swagger local) los 5 endpoints nuevos y la nota de `X-Instancia`
+- [ ] T063 Recorrer quickstart.md §1–§7 en local y marcar los resultados
+- [ ] T064 Escribir specs/006-paneles-administrador/cierre.md y actualizar evidencias/README.md con lo **no implementado** del Sprint 2 y su HU/RF: HU13/RF12, HU10 (edición de umbrales), notificaciones de alertas, RF10 (usuarios, órganos, unidades, almacenes, reglas; reactivación de ítems) y todo lo recortado por P8
+- [ ] T065 Commit `docs(006): cierre del incremento y lista de lo no implementado`. **Pedir confirmación a la autora** antes de: desplegar en producción, correr el autoescalado o k6 contra producción, y abrir o fusionar el PR a `main`
 
 ---
 
 ## Dependencies & Execution Order
 
-- Phase 1 bloquea todo.
-- US1 (Phase 2), US2 (Phase 3) y US3 (Phase 4) dependen solo de Phase 1. US2 reutiliza el módulo
-  `reports` que crea US1 (T013): hacer US1 primero.
-- Phase 5 después de las tres historias. Phase 6 necesita los endpoints de su historia. Phase 7
-  necesita backend y frontend. Phase 8 al final.
+- Phase 1 bloquea todo lo funcional.
+- US1 → US2 (US2 reutiliza el módulo `reports` de T011). US3 solo depende de Phase 1.
+- US5 no depende de US1–US3; va antes de US4 porque el autoescalador necesita que Nginx descubra
+  réplicas (T030), aunque US4 funciona también con el `proxy_pass` actual.
+- US6 depende de US2 y de los endpoints de escritura existentes; es la primera en recortarse.
+- Phase 8 necesita los endpoints de su historia; Phase 9 necesita backend, frontend y compose;
+  Phase 10 al final.
 
 ### Parallel Opportunities
 
-- T005/T006; T008/T009/T010/T011/T012; T018/T019; T024/T025; T032/T033/T035/T037/T040;
-  T042–T045.
+- T007/T008/T009/T010; T016/T017; T022/T023; T027/T028; T033/T034; T045; T051/T052/T053;
+  T056–T060.
 
 ## Implementation Strategy
 
-- **Día 1**: Phase 1, US1 (MVP: el panel del almacenero funcionando y probado) y US2.
-- **Día 2**: US3, EQ-01, frontend, pruebas externas, evidencias y cierre.
-- Si falta tiempo, se recorta en este orden y se agrega a la lista de no implementado: Postman
-  (T044), luego la edición de ítems (dejando alta y desactivación). Nunca se recortan EQ-01 ni las
-  pruebas pytest.
+- **Día 1**: Phase 1, US1 (MVP), US2, US3, US5.
+- **Día 2**: US4, EQ-01, frontend, pruebas externas locales, US6 si queda tiempo, cierre.
+- **Orden de recorte (P8)**: 1) Phase 7 completa (US6); 2) T030 (se mantiene `proxy_pass`);
+  3) la edición de ítems; luego Postman (T058). Nunca: autoescalador, `X-Instancia`, EQ-01, pytest.
