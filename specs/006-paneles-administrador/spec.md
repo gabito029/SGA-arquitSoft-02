@@ -21,6 +21,25 @@ de uso, nunca de sus tablas. Incluir criterios de aceptación verificables, prue
 E2E, y el impacto en EQ-01 (control de acceso de los nuevos endpoints) y EQ-04 (rendimiento del
 panel)."
 
+**Input (ampliación, 2026-12-15)**: "(4) Autoescalado horizontal de la API según la demanda: un
+servicio 'autoescalador' en docker-compose.despliegue.yml que cada 15 s mide el CPU de las réplicas
+de la API (docker stats por el socket de Docker, montado de solo lectura salvo lo necesario para
+escalar) y ejecuta docker compose up --scale api=N. Política: si el CPU promedio > 70 % durante
+1 min, sube 1 réplica (máximo 4); si < 30 % durante 5 min, baja 1 (mínimo 2). Umbrales, mínimo,
+máximo e intervalos en variables de entorno. Cada decisión se registra en un log con fecha, CPU
+medido y réplicas antes y después. Si el autoescalador falla, la API sigue con las réplicas que
+tenga. (5) Cabecera X-Instancia en cada respuesta de la API (el hostname del contenedor), para
+demostrar el balanceo. (6) Nginx con un upstream explícito: least_conn, server api:8000 resolve (con
+zone y el resolver de Docker), y reintento en otra réplica si una falla (proxy_next_upstream).
+Verifica que la versión de Nginx soporte 'resolve' en upstream; si no, mantén proxy_pass con
+variable y documenta por qué. (7) Caché de los paneles de HU14 y HU15 en Redis con TTL de 30 a
+60 s, invalidada al firmar, rechazar o despachar. Pruebas y evidencia: un script k6 que sube la
+carga para que el autoescalador pase de 2 a 4 réplicas y luego la baja, guardando la línea de
+tiempo de réplicas y el p95 en evidencias/EQ-09/autoescalado/. La sustitución del valor fijo
+replicas: 2 por un mínimo autoescalado es una desviación de docs/ (C4 nivel 2): regístrala en la
+constitución con /speckit-constitution (versión MINOR), con su motivo." Trazado a ADR-012, ADR-013,
+DA09 y EQ-09.
+
 ## Fuente de verdad y conflictos con el pedido
 
 Según la constitución (principio I), `docs/` prevalece; los conflictos se reportan aquí.
@@ -33,6 +52,11 @@ Según la constitución (principio I), `docs/` prevalece; los conflictos se repo
 | C4 | Módulo Reportes con los paneles | ADR-001 y C4 nivel 3 (`backend/app/modules/reports/`): "panel de control" (RF12). El C4 no menciona aún RF13 ni RF14 | RF13 y RF14 se ubican en Reportes, coherente con su responsabilidad ("consulta de información"). El panel del jefe de logística y del jefe de almacén (HU13, RF12) queda fuera de este incremento |
 | C5 | Reportes lee de otros módulos | Principio V: un módulo nunca usa las tablas ni el repositorio de otro | Reportes solo llama casos de uso de Requerimientos, Inventario y Catálogo; no tiene tablas propias |
 | C6 | Rendimiento del panel (EQ-04) | EQ-04 fija la mezcla 60 % lista, 30 % detalle, 10 % registro con 20 usuarios y p95 < 2 s | La mezcla de `docs/` no cambia. El panel y el resumen se miden en un escenario k6 adicional con la misma medida (p95 < 2 s, 20 usuarios) y se reportan aparte |
+| C7 | Autoescalado de 2 a 4 réplicas | ADR-012 y C4 nivel 2: varias instancias de la API detrás de Nginx; EQ-09: se escala a mano (`--scale api=2`); el despliegue de 004 fija `replicas: 2`. `docs/` no define autoescalado ni un contenedor "autoescalador" | **Desviación DV-12, aprobada en la constitución v1.7.0** (commit 71418a6): el número fijo se reemplaza por un mínimo de 2 y un máximo de 4 que ajusta el autoescalador. El mínimo conserva lo que pide `docs/` (2 instancias); el contenedor nuevo se reporta según los principios I y VIII |
+| C8 | Socket de Docker "de solo lectura salvo lo necesario para escalar" | Principio X: mínimo privilegio. Montar `/var/run/docker.sock`, aun con `:ro`, da control total del motor de Docker (el `:ro` no limita las llamadas a la API) | Riesgo de seguridad. Ver la sección Clarifications (pendiente): proxy del socket que solo permite las llamadas necesarias, o montaje directo aceptado como riesgo documentado |
+| C9 | Caché de los paneles de HU14 y HU15 en Redis | DV-11 (principio VIII): Redis solo para el catálogo; **NO PUEDE** guardar solicitudes, firmas ni stock | El panel contiene stock y solicitudes, así que el pedido contradice DV-11. Ver la sección Clarifications (pendiente): ampliar DV-11 en la misma enmienda o no cachear los paneles |
+| C10 | Nginx `upstream` con `server api:8000 resolve` | ADR-012: Nginx reparte entre las instancias. Desde 003 se usa `proxy_pass` con variable y `resolver 127.0.0.11` para que Nginx vea réplicas nuevas | `resolve` en `upstream` existe en Nginx de código abierto desde la 1.27.3. Se fija una imagen ≥ 1.27.3 y se verifica con `nginx -v`; si no está disponible, se mantiene `proxy_pass` con variable y se documenta el motivo |
+| C11 | EQ-09 con autoescalado | EQ-09: 40 usuarios con 2 instancias, p95 < 2 s, comparando 1 frente a 2 instancias | La medida de `docs/` se conserva y se ejecuta como hasta ahora. La prueba de autoescalado (2 → 4 → 2) es una evidencia adicional en `evidencias/EQ-09/autoescalado/` |
 
 ## Clarifications
 
@@ -168,6 +192,87 @@ que no ve solicitudes ni paneles de otros roles.
 
 ---
 
+### User Story 4 - Autoescalado de la API según la demanda (ADR-012, ADR-013, DA09, EQ-09) (Priority: P4)
+
+Cuando la carga sube, el sistema agrega réplicas de la API sin intervención; cuando baja, las quita,
+sin bajar nunca de 2 ni subir de 4. Cada decisión queda registrada para demostrar el comportamiento.
+
+**Why this priority**: muestra la escalabilidad de DA09 con datos; no cambia las funciones de
+negocio, así que va después de las historias funcionales.
+
+**Independent Test**: en el despliegue, con el script k6 de autoescalado, comprobar en el log que
+las réplicas pasan de 2 a 4 con la carga alta y vuelven a 2 cuando la carga baja.
+
+**Acceptance Scenarios**:
+
+1. **Given** 2 réplicas y un CPU promedio mayor que 70 % durante 1 minuto, **When** el autoescalador
+   mide, **Then** sube a 3 réplicas y registra la fecha, el CPU medido y las réplicas antes (2) y
+   después (3).
+2. **Given** 4 réplicas y CPU alto sostenido, **When** mide, **Then** no sube más y registra que está
+   en el máximo.
+3. **Given** 3 réplicas y un CPU promedio menor que 30 % durante 5 minutos, **When** mide, **Then**
+   baja a 2 y lo registra; con 2 réplicas no baja más.
+4. **Given** un CPU entre 30 % y 70 %, o un pico más corto que la ventana, **When** mide, **Then** no
+   cambia las réplicas.
+5. **Given** que se cambian los umbrales, el mínimo, el máximo o los intervalos en las variables de
+   entorno, **When** se reinicia el autoescalador, **Then** aplica los valores nuevos sin cambiar el
+   código.
+6. **Given** que el autoescalador se detiene o falla, **When** llegan peticiones, **Then** la API
+   sigue atendiendo con las réplicas que tenga y `/health` responde.
+7. **Given** la carga del script k6 de autoescalado, **When** termina, **Then** en
+   `evidencias/EQ-09/autoescalado/` quedan la línea de tiempo de réplicas y el p95 de cada tramo.
+
+---
+
+### User Story 5 - Balanceo visible y tolerante a fallas (ADR-012) (Priority: P5)
+
+Cada respuesta de la API dice qué réplica la atendió, y Nginx reparte las peticiones a la réplica con
+menos conexiones y reintenta en otra si una falla.
+
+**Why this priority**: hace demostrable el balanceo que ya existe y lo hace más robusto ante el alta
+y baja de réplicas que trae US4.
+
+**Independent Test**: con 2 o más réplicas, 20 peticiones seguidas a `/health` muestran al menos dos
+valores distintos de `X-Instancia`; al detener una réplica, las peticiones de lectura siguen
+respondiendo 200.
+
+**Acceptance Scenarios**:
+
+1. **Given** cualquier respuesta de la API (incluidos los errores 401/403/404 y `/health`), **When**
+   se revisan sus cabeceras, **Then** trae `X-Instancia` con el nombre del contenedor que respondió.
+2. **Given** 2 réplicas, **When** se envían 20 peticiones, **Then** aparecen al menos 2 valores
+   distintos de `X-Instancia`.
+3. **Given** el autoescalador agrega una réplica, **When** pasan unos segundos, **Then** Nginx
+   empieza a enviarle peticiones sin reiniciarse.
+4. **Given** una réplica que se detiene o no responde, **When** llega una petición de lectura,
+   **Then** Nginx la reintenta en otra réplica y el usuario recibe la respuesta correcta.
+
+---
+
+### User Story 6 - Paneles más rápidos con caché (EQ-04) (Priority: P6)
+
+El panel del almacenero y el resumen de solicitudes se sirven desde una caché compartida por unos
+segundos, sin mostrar datos viejos después de una firma, un rechazo o un despacho.
+
+**Why this priority**: mejora el rendimiento de las vistas nuevas; depende de US1 y US2 y de la
+decisión sobre DV-11 (C9).
+
+**Independent Test**: medir el panel con y sin caché en el escenario k6 del panel; firmar o despachar
+y comprobar que la siguiente consulta ya refleja el cambio.
+
+**Acceptance Scenarios**:
+
+1. **Given** el panel recién consultado, **When** se consulta otra vez dentro del TTL y sin cambios,
+   **Then** se responde desde la caché.
+2. **Given** una firma, un rechazo o un despacho, **When** el usuario afectado consulta su resumen o
+   su panel, **Then** ve los números actualizados, sin esperar el TTL.
+3. **Given** que la caché no está disponible, **When** se consulta el panel o el resumen, **Then** se
+   responde leyendo de la base de datos, sin error.
+4. **Given** dos usuarios distintos, **When** consultan, **Then** ninguno recibe el panel o el
+   resumen del otro.
+
+---
+
 ### Edge Cases
 
 - Almacenero sin almacén asignado: el panel responde vacío, sin error, como hoy la lista de stock.
@@ -183,6 +288,14 @@ que no ve solicitudes ni paneles de otros roles.
   bandeja (los borradores, solo el oficial de su unidad).
 - Auditor y almacenero: no firman niveles del conducto regular; su resumen no tiene "Esperan mi
   firma" ni "Respondidas" (el almacenero tiene su panel; el auditor, su bandeja).
+- Una réplica se quita mientras atiende una petición que escribe (firmar, despachar): Nginx no
+  reintenta peticiones que no son idempotentes, para no firmar ni despachar dos veces; el usuario
+  recibe un error y puede reintentar (el 409 `ESTADO_CAMBIADO` evita el doble efecto).
+- El autoescalador no puede leer las métricas de una réplica en un ciclo: ese ciclo no decide y lo
+  registra.
+- Alguien escala a mano (por ejemplo, la prueba EQ-09 con 1 instancia): el autoescalador puede
+  desactivarse con una variable de entorno para no interferir.
+- Redis cae entre una escritura y la invalidación: al volver, ninguna entrada vive más que el TTL.
 
 ## Requirements *(mandatory)*
 
@@ -257,6 +370,55 @@ que no ve solicitudes ni paneles de otros roles.
 - **FR-020**: EQ-04 DEBE medir el panel y el resumen con 20 usuarios simultáneos, sin cambiar la
   mezcla de operaciones de `docs/`.
 
+**Autoescalado (ADR-012, ADR-013, DA09, EQ-09)**
+
+- **FR-021**: El despliegue DEBE incluir un servicio autoescalador que, cada intervalo configurable
+  (15 s por defecto), mida el CPU de cada réplica de la API y calcule el promedio.
+- **FR-022**: Si el CPU promedio supera el umbral alto (70 % por defecto) durante toda la ventana de
+  subida (1 min), el autoescalador DEBE subir 1 réplica, sin pasar del máximo (4).
+- **FR-023**: Si el CPU promedio está por debajo del umbral bajo (30 %) durante toda la ventana de
+  bajada (5 min), DEBE bajar 1 réplica, sin bajar del mínimo (2). Después de cada cambio, las
+  ventanas empiezan de nuevo.
+- **FR-024**: Umbrales, mínimo, máximo, intervalo, ventanas y un interruptor para activarlo o
+  desactivarlo DEBEN leerse de variables de entorno, con los valores anteriores por defecto.
+- **FR-025**: Cada decisión (subir, bajar o mantener en el límite) DEBE registrarse con fecha y hora,
+  CPU medido, réplicas antes y después y motivo, en un log persistente y en la salida del
+  contenedor.
+- **FR-026**: Una falla o detención del autoescalador NO DEBE afectar a la API: las réplicas
+  existentes siguen atendiendo y se reinician solas como hasta ahora (ADR-013).
+- **FR-027**: El acceso del autoescalador al motor de Docker DEBE limitarse a lo necesario para
+  medir y escalar (principio X); ver la aclaración pendiente C8.
+
+**Balanceo (ADR-012)**
+
+- **FR-028**: Toda respuesta de la API DEBE incluir la cabecera `X-Instancia` con el nombre del
+  contenedor que la atendió.
+- **FR-029**: Nginx DEBE repartir las peticiones a la API con un grupo de servidores que elige la
+  réplica con menos conexiones y descubre las réplicas nuevas o quitadas sin reiniciarse.
+- **FR-030**: Si una réplica falla o no responde, Nginx DEBE reintentar las peticiones idempotentes
+  en otra réplica; las que escriben NO DEBEN reintentarse.
+- **FR-031**: La versión de Nginx DEBE fijarse en una que soporte el descubrimiento de réplicas en
+  el grupo de servidores; si no es posible, se mantiene el mecanismo actual y se documenta el
+  motivo (C10).
+
+**Caché de los paneles (EQ-04)**
+
+- **FR-032**: El panel del almacenero y el resumen de solicitudes PUEDEN servirse desde la caché
+  compartida con un TTL configurable entre 30 y 60 s, con una entrada por almacén (panel) y por
+  usuario (resumen); ver la aclaración pendiente C9.
+- **FR-033**: Firmar, rechazar, aprobar automáticamente, despachar, confirmar el acta y anular DEBEN
+  invalidar las entradas afectadas antes de responder, de modo que la siguiente consulta refleje el
+  cambio.
+- **FR-034**: Si la caché falla, el panel y el resumen DEBEN responder leyendo de la base de datos.
+
+**Pruebas del autoescalado**
+
+- **FR-035**: Un script de carga DEBE subir la carga hasta que el autoescalador llegue a 4 réplicas y
+  luego bajarla hasta que vuelva a 2, y guardar en `evidencias/EQ-09/autoescalado/` la línea de
+  tiempo de réplicas (desde el log) y el p95 de cada tramo.
+- **FR-036**: La política del autoescalador (subir, bajar, límites, ventanas, ciclo sin métricas)
+  DEBE tener pruebas automatizadas que no necesiten Docker.
+
 ### Key Entities
 
 - **Umbral de stock**: cantidad mínima de un producto en un almacén por debajo de la cual se genera
@@ -269,6 +431,10 @@ que no ve solicitudes ni paneles de otros roles.
   estado.
 - **Usuario / Rol**: se agrega el rol "Administrador general".
 - **Órgano**: se agrega la Dirección de Telemática y Estadística.
+- **Decisión de escalado**: fecha y hora, CPU promedio medido, réplicas antes y después, motivo.
+- **Política de escalado**: umbral alto y bajo, ventanas de subida y bajada, intervalo, mínimo y
+  máximo de réplicas, activo o no.
+- **Entrada de caché de un panel**: clave por almacén o por usuario, contenido y vencimiento.
 
 ## Success Criteria *(mandatory)*
 
@@ -287,6 +453,15 @@ que no ve solicitudes ni paneles de otros roles.
 - **SC-006**: Los datos de prueba permiten iniciar sesión con los ocho roles de `docs/`.
 - **SC-007**: El administrador registra, edita y desactiva un ítem en menos de 1 minuto cada uno, y un
   ítem desactivado no aparece en el formulario de una solicitud nueva.
+- **SC-008**: Con la carga del script de autoescalado, las réplicas pasan de 2 a 4 y vuelven a 2 sin
+  intervención, y el 100 % de las decisiones queda registrado con CPU y réplicas.
+- **SC-009**: Durante la prueba de autoescalado, menos del 1 % de las peticiones falla y el p95 de
+  cada tramo se reporta; con 4 réplicas, el p95 es menor que con 2 bajo la misma carga.
+- **SC-010**: Al detener una réplica, el 100 % de las peticiones de lectura sigue respondiendo bien.
+- **SC-011**: Después de una firma o un despacho, la siguiente consulta del panel o del resumen
+  refleja el cambio en el 100 % de los casos probados.
+- **SC-012**: La medida de EQ-09 de `docs/` (40 usuarios, 2 instancias, p95 < 2 s) se sigue
+  cumpliendo.
 
 ## Assumptions
 
@@ -296,6 +471,10 @@ que no ve solicitudes ni paneles de otros roles.
 - El código del órgano de la Dirección de Telemática y Estadística es `DITELE` y el usuario semilla
   es `admin` (nombre "Administrador general"); su contraseña es la de demo, por variable de entorno.
 - La base de producción se reinicia con los datos de prueba si el incremento se publica.
+- El autoescalador solo corre en el despliegue (`docker-compose.despliegue.yml`); el entorno local
+  sigue sin él. Escala con las imágenes ya construidas, sin reconstruir.
+- El servidor de producción tiene CPU suficiente para 4 réplicas; si no la tiene, el máximo se baja
+  por variable de entorno y se documenta.
 - 006 es el último incremento y tiene un plazo de dos días. Lo que queda fuera se declara como **no
   implementado** en el cierre del Sprint 2, no como pospuesto: el panel de control de HU13/RF12
   (jefe de logística y jefe de almacén), la edición de umbrales por el jefe de almacén (HU10), las
