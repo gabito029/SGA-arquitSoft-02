@@ -17,9 +17,9 @@ Se espera la línea `Modelo … entrenado con ~450 líneas`, o `ya existe` en la
 1. Inicia sesión como `oficial.bim11` y registra y envía una solicitud de **400** raciones
    (INT-001). Lo habitual para la BIM-11 son unas 40.
 2. Abre el detalle como `oficial.bim11`: **no** hay aviso (aclaración Q2).
-3. Abre el detalle como `cmdt.bim11`: hay un aviso general y, en la ración, el motivo "Pide 10
+3. Abre el detalle como `cmdte.bim11`: hay un aviso general y, en la ración, el motivo "Pide 10
    veces más que el promedio de su unidad…".
-4. Firma como `cmdt.bim11`: se acepta igual que sin aviso (FR-005).
+4. Firma como `cmdte.bim11`: se acepta igual que sin aviso (FR-005).
 
 ## 3. Pedido habitual
 
