@@ -124,19 +124,19 @@ la precisión queda medida.
 
 **Independent Test**: quickstart §5 y §6.
 
-- [ ] T022 [US3] Implementar `LecturaPedidosAprobados` en Requerimientos, en
+- [X] T022 [US3] Implementar `LecturaPedidosAprobados` en Requerimientos, en
   `BE/app/modules/requests/infraestructura/repositorio_postgres.py`: líneas de solicitudes
   `APROBADA` o posteriores, sin rechazadas ni anuladas (aclaración Q3). El comando `entrenar` las
   agrega a `historial_pedido` con `origen = 'SOLICITUD'` sin duplicarlas (data-model.md
   HistorialPedido.requerimiento_id, unicidad parcial)
-- [ ] T023 [US3] Escribir el comando de evaluación `BE/app/modules/rules/evaluar.py`
+- [X] T023 [US3] Escribir el comando de evaluación `BE/app/modules/rules/evaluar.py`
   (contracts/comandos-ia.md, Evaluar): entrena en memoria con el historial generado, evalúa el
   conjunto etiquetado y escribe `metricas.json` e `informe.md`
-- [ ] T024 [US3] Escribir las pruebas en `BE/tests/integracion/test_entrenar_detector.py` (el
+- [X] T024 [US3] Escribir las pruebas en `BE/tests/integracion/test_entrenar_detector.py` (el
   comando guarda el modelo, toma las aprobadas y no las rechazadas, no duplica al repetir y sale
   con código 2 con poco historial) y en `BE/tests/unitarias/test_evaluacion_detector.py`
   (precisión ≥ 0,80, SC-003)
-- [ ] T025 [US3] Generar la evidencia en `evidencias/IA/` (`metricas.json` e `informe.md`) y
+- [X] T025 [US3] Generar la evidencia en `evidencias/IA/` (`metricas.json` e `informe.md`) y
   agregar la sección "IA" en `evidencias/README.md`
 
 ## Phase 6: Frontend
