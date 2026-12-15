@@ -17,3 +17,4 @@
 | HU13 | Reportes | Como jefe de logística o jefe de almacén, quiero un panel de control con el estado de los requerimientos y del stock, para conocer el estado del abastecimiento. |
 | HU14 | Reportes | Como almacenero, quiero un panel de mi almacén con el stock de cada producto, las alertas de stock bajo, los requerimientos aprobados por despachar y los despachos recientes, para organizar mi trabajo diario. |
 | HU15 | Reportes | Como usuario que participa en el conducto regular, quiero ver cuántos requerimientos esperan mi firma, cuántos ya respondí y cuántos hay en cada estado, para saber qué tengo pendiente. |
+| HU16 | Reglas | Como firmante del conducto regular, quiero que el sistema me avise cuando un requerimiento pide cantidades o montos inusuales frente a los anteriores, con el motivo, para revisarlo con más cuidado antes de firmar. |

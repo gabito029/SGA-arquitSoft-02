@@ -18,6 +18,7 @@
 | RF12 | El sistema debe mostrar un panel de control con el estado de los requerimientos y del stock. |
 | RF13 | El sistema debe mostrar al almacenero un panel de su almacén con el stock por producto, las alertas de stock bajo, los requerimientos aprobados por despachar y los despachos recientes. |
 | RF14 | El sistema debe mostrar a cada usuario un resumen de sus requerimientos: los pendientes de su firma, los que ya respondió (firmó o rechazó) y el total por estado. |
+| RF15 | El sistema debe detectar con un modelo de aprendizaje automático los requerimientos inusuales (cantidades o montos fuera de lo habitual para la unidad y el ítem) y mostrar al firmante un aviso con su motivo; el aviso no bloquea ni reemplaza la decisión del firmante. |
 
 ---
 
@@ -40,3 +41,4 @@
 | HU13 Panel de control | RF12 |
 | HU14 Panel del almacenero | RF09, RF13 |
 | HU15 Resumen de solicitudes por usuario | RF14 |
+| HU16 Aviso de requerimiento inusual | RF15 |
