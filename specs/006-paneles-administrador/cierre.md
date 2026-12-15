@@ -34,6 +34,12 @@ Nada de lo planificado se recortó con P8.
 
 El detalle y los archivos están en [evidencias/README.md](../../evidencias/README.md#incremento-006-paneles-administrador-y-autoescalado).
 
+**Autoescalado en producción (SC-008, 2026-12-15).** Hubo dos corridas con carga solo de lectura.
+Con 60 VU no escaló. Con 400 VU subió de 2 a 3 réplicas en 3,4 min y volvió a 2 en 5,2 min, con 1
+error en 69 107 peticiones. SC-008 se redefinió porque el servidor de 2 vCPU no tiene capacidad
+para una cuarta réplica (ver spec.md, "Revisión de SC-008"); con el criterio nuevo, **cumple**.
+Evidencia en [evidencias/EQ-09/autoescalado/](../../evidencias/EQ-09/autoescalado/README.md).
+
 **Lo que no se pudo medir en local.** La corrida de tramos del autoescalador con el SGA completo
 (SC-008, `pruebas/autoescalado/linea-de-tiempo.sh`) necesita `docker-compose.despliegue.yml`, que no
 se levanta en Windows porque el autoescalador monta el proyecto en la misma ruta dentro de su

@@ -485,8 +485,9 @@ despachar y comprobar que la siguiente consulta ya refleja el cambio.
 - **SC-006**: Los datos de prueba permiten iniciar sesión con los ocho roles de `docs/`.
 - **SC-007**: El administrador registra, edita y desactiva un ítem en menos de 1 minuto cada uno, y un
   ítem desactivado no aparece en el formulario de una solicitud nueva.
-- **SC-008**: Con la carga del script de autoescalado, las réplicas pasan de 2 a 4 en 5 minutos como
-  máximo y vuelven a 2 en 15 minutos como máximo después de bajar la carga, sin intervención, y el
+- **SC-008** (redefinido el 2026-12-15; ver [Revisión de SC-008](#revisión-de-sc-008-2026-12-15)):
+  El autoescalador sube réplicas cuando el CPU promedio supera el umbral durante la ventana de
+  subida, vuelve al mínimo en ≤ 15 min sin carga y no escala sin necesidad, sin intervención, y el
   100 % de las decisiones queda registrado con CPU y réplicas.
 - **SC-009**: Durante la prueba de autoescalado, menos del 1 % de las peticiones falla y el p95 de
   cada tramo se reporta; con 4 réplicas, el p95 es menor que con 2 bajo la misma carga.
@@ -495,6 +496,33 @@ despachar y comprobar que la siguiente consulta ya refleja el cambio.
   consulta del panel o del resumen refleja el cambio en el 100 % de los casos probados.
 - **SC-012**: La medida de EQ-09 de `docs/` (40 usuarios, 2 instancias, p95 < 2 s) se sigue
   cumpliendo.
+
+### Revisión de SC-008 (2026-12-15)
+
+**Criterio original:** "Con la carga del script de autoescalado, las réplicas pasan de 2 a 4 en 5
+minutos como máximo y vuelven a 2 en 15 minutos como máximo después de bajar la carga, sin
+intervención, y el 100 % de las decisiones queda registrado con CPU y réplicas."
+
+**Por qué cambió:** el servidor de producción tiene 2 vCPU, compartidos por la API, PostgreSQL,
+Redis y Nginx. En la corrida 2 (400 VU, solo lectura), el autoescalador subió de 2 a 3 réplicas en
+3,4 min, con el CPU en 74,6 %. Con 3 réplicas la carga se repartió y cada una quedó en ~50 %: no
+hay capacidad para una cuarta. Para subir de 3 a 4, el promedio de 3 réplicas tendría que pasar del
+70 %, o sea 2,1 CPU, más de lo que tiene la máquina. Además, con 3 réplicas el servidor ya no
+atendía más peticiones: unas 185 por segundo con 2 réplicas y unas 180 con 3, con una carga del
+sistema de 19. Con este hardware, una cuarta réplica no agrega capacidad.
+
+La autora eligió **redefinir el criterio**. Las otras opciones eran bajar `UMBRAL_SUBIDA` o pasar a
+una instancia con más vCPU. No se cambiaron los umbrales ni el tipo de instancia.
+
+**Evidencia** (en [evidencias/EQ-09/autoescalado/](../../evidencias/EQ-09/autoescalado/README.md)):
+
+| Corrida | Carga | Resultado |
+|---|---|---|
+| 1 | 60 VU, 22 min | CPU de 14 %, siempre 2 réplicas: no escala sin necesidad |
+| 2 | 400 VU durante 5,5 min y 17 min sin carga | Sube de 2 a 3 en 3,4 min y vuelve a 2 en 5,2 min |
+
+En las dos: 1 error en 83 173 peticiones y 0 filas nuevas en la base. **Con el criterio redefinido,
+SC-008 cumple.**
 
 ## Assumptions
 

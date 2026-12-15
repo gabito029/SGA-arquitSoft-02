@@ -264,4 +264,7 @@ Hallazgos de la implementación:
   Newman), §3 resumen (pytest, Supertest), §4 EQ-01 (896/896), §5 balanceo (T032 y 4 valores de
   `X-Instancia` al escalar a 4), §6 autoescalado (T041; la corrida de tramos queda para el
   servidor), §7 caché del resumen (pytest con Redis real y EQ-04 con y sin caché).
-
+- **SC-008 en producción (2026-12-15)**: hubo dos corridas con carga solo de lectura. Con 60 VU no
+  escaló (CPU de 14 %). Con 400 VU subió de 2 a 3 en 3,4 min y volvió a 2 en 5,2 min. Con 2 vCPU no
+  hay capacidad para una cuarta réplica, así que la autora redefinió SC-008 (ver spec.md, "Revisión
+  de SC-008"). Con el criterio nuevo, **cumple**. Evidencia en `evidencias/EQ-09/autoescalado/`.

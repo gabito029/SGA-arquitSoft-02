@@ -37,7 +37,7 @@ Jest + Supertest; Postman/Newman; k6
 detrás de Cloudflare; entorno local con `docker-compose.yml` (sin autoescalador)
 **Project Type**: aplicación web (backend + frontend) + servicio de operación (autoescalador)
 **Performance Goals**: panel y resumen p95 < 2 s con 20 usuarios (EQ-04); EQ-09 de `docs/` sin
-cambios; autoescalado 2 → 4 en ≤ 5 min y 4 → 2 en ≤ 15 min con < 1 % de errores (SC-008, SC-009)
+cambios; autoescalado que sube con el CPU sobre el umbral y vuelve al mínimo en ≤ 15 min, con < 1 % de errores (SC-008 redefinido el 2026-12-15, SC-009)
 **Constraints**: dos días; Reportes no lee tablas ajenas (V); nada se borra (IX); mínimo privilegio
 en Docker (X, DV-12); Redis solo con contadores agregados (DV-11 v1.8.0); sin pruebas contra
 producción ni fusión a `main` sin confirmación de la autora

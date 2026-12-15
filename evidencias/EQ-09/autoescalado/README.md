@@ -7,7 +7,26 @@ Hice dos corridas en producción el 2026-12-15, las dos con carga **solo de lect
 
 En ninguna se cambiaron los umbrales ni el tipo de instancia, y ninguna creó datos.
 
-## Resultado frente a SC-008
+## Veredicto: SC-008 cumple (criterio redefinido)
+
+El 2026-12-15 la autora redefinió SC-008 (ver
+[spec.md, "Revisión de SC-008"](../../../specs/006-paneles-administrador/spec.md#revisión-de-sc-008-2026-12-15)).
+El criterio nuevo dice: "el autoescalador sube réplicas cuando el CPU promedio supera el umbral
+durante la ventana de subida, vuelve al mínimo en ≤ 15 min sin carga y no escala sin necesidad".
+
+| Criterio (SC-008 redefinido) | Evidencia | Cumple |
+|---|---|---|
+| Sube réplicas cuando el CPU promedio supera el umbral durante la ventana de subida | Corrida 2: el CPU pasó de 70 % durante 60 s y subió de 2 a 3 en 3,4 min (74,6 %) | **Sí** |
+| Vuelve al mínimo en ≤ 15 min sin carga | Corrida 2: de 3 a 2 en 5,2 min | **Sí** |
+| No escala sin necesidad | Corrida 1: CPU de 14 % y 2 réplicas durante los 22 min | **Sí** |
+| Todas las decisiones quedan registradas con CPU y réplicas | `autoescalador-log.jsonl` de cada corrida | **Sí** |
+| Errores HTTP < 1 % | 0 de 14 066 y 1 de 69 107 | **Sí** |
+| No crear datos en producción | 0 filas nuevas en las dos corridas | **Sí** |
+
+**Criterio original:** "las réplicas pasan de 2 a 4 en 5 minutos como máximo y vuelven a 2 en 15
+minutos como máximo". Con ese criterio no cumplía la subida a 4, por lo que se explica abajo.
+
+## Resultado frente al criterio original de SC-008
 
 | Criterio (SC-008) | Esperado | Corrida 1 (60 VU) | Corrida 2 (400 VU) | Cumple |
 |---|---|---|---|---|
@@ -35,7 +54,7 @@ Con este tipo de instancia y `UMBRAL_SUBIDA=70`, **la cuarta réplica es inalcan
 la carga. No es un defecto del autoescalador: sus decisiones fueron correctas en las dos corridas.
 El techo lo pone el hardware. Más réplicas en la misma máquina tampoco darían más capacidad.
 
-Para cumplir SC-008 tal como está escrito hay tres caminos, y los tres son decisiones de la autora:
+Las opciones eran tres. La autora eligió la tercera:
 
 - una instancia con 4 vCPU o más;
 - bajar `UMBRAL_SUBIDA` (por ejemplo a 45 %);
