@@ -11,9 +11,11 @@ from functools import lru_cache
 from sqlalchemy.orm import Session
 
 from app.core.config import obtener_configuracion
+from app.modules.audit.infraestructura.dependencias import construir_registro_auditoria
 from app.modules.catalog.aplicacion.cache import CacheCatalogo, MemoriaDePeticion
 from app.modules.catalog.aplicacion.cache_ttl import CacheTTL
 from app.modules.catalog.aplicacion.consultar_catalogo import SEGUNDOS_CACHE, ConsultarCatalogo
+from app.modules.catalog.aplicacion.gestionar_items import GestionarItems
 from app.modules.catalog.infraestructura.cache_redis import CacheRedis, crear_cliente
 from app.modules.catalog.infraestructura.repositorio_postgres import RepositorioCatalogoPostgres
 
@@ -53,3 +55,19 @@ def construir_consulta_catalogo(sesion: Session) -> ConsultarCatalogo:
     if cache is not None:
         cache = MemoriaDePeticion(cache)
     return ConsultarCatalogo(RepositorioCatalogoPostgres(sesion), cache)
+
+
+def construir_gestionar_items(sesion: Session) -> GestionarItems:
+    return GestionarItems(RepositorioCatalogoPostgres(sesion), construir_registro_auditoria(sesion))
+
+
+def invalidar_cache_catalogo() -> None:
+    """Invalida la caché del catálogo tras un cambio (006). Si Redis falla, el cambio ya está
+    guardado y la caché vence sola a los 300 s: se registra y no se responde con error."""
+    cache = cache_configurada()
+    if cache is None:
+        return
+    try:
+        cache.invalidar()
+    except Exception:  # noqa: BLE001 - la caché nunca debe tumbar una escritura confirmada
+        registro.warning("No se pudo invalidar la caché del catálogo; vence sola.", exc_info=True)
