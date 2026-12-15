@@ -6,7 +6,7 @@ from datetime import UTC, datetime
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
-from app.modules.inventory.dominio.puertos import Movimiento, SaldoStock
+from app.modules.inventory.dominio.puertos import Movimiento, SaldoConUmbral, SaldoStock
 from app.modules.inventory.infraestructura.modelos import MovimientoModelo, StockModelo
 
 
@@ -60,3 +60,13 @@ class RepositorioStockPostgres:
             .limit(size)
         )
         return [SaldoStock(item_id=f.item_id, cantidad=f.cantidad) for f in filas], total or 0
+
+    def listar_con_umbral(self, almacen_id: uuid.UUID) -> list[SaldoConUmbral]:
+        filas = self._sesion.execute(
+            select(StockModelo.item_id, StockModelo.cantidad, StockModelo.umbral)
+            .where(StockModelo.almacen_id == almacen_id)
+            .order_by(StockModelo.item_id)
+        )
+        return [
+            SaldoConUmbral(item_id=f.item_id, cantidad=f.cantidad, umbral=f.umbral) for f in filas
+        ]

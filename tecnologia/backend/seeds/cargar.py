@@ -43,6 +43,8 @@ ORGANOS: list[tuple[str, str, TipoOrgano, str | None]] = [
     ("SMGE", "Servicio de Material de Guerra del Ejército", TipoOrgano.SERVICIO, "COLOGE"),
     # Órgano del auditor (solo consulta y verificación).
     ("IGE", "Inspectoría General del Ejército", TipoOrgano.SERVICIO, None),
+    # Órgano del administrador general (incremento 006, HU11).
+    ("DITELE", "Dirección de Telemática y Estadística", TipoOrgano.SERVICIO, None),
     ("1DE", "1.ª División de Ejército", TipoOrgano.GRAN_UNIDAD, None),
     ("2DE", "2.ª División de Ejército", TipoOrgano.GRAN_UNIDAD, None),
     ("BIM-11", "Batallón de Infantería Motorizado N.° 11", TipoOrgano.UNIDAD, "1DE"),
@@ -120,7 +122,22 @@ USUARIOS: list[UsuarioSemilla] = [
         "almacenero.smge", "Almacenero de Material de Guerra", Rol.ALMACENERO, "SMGE", "SMGE"
     ),
     UsuarioSemilla("auditor", "Auditor de la Inspectoría", Rol.AUDITOR, "IGE"),
+    UsuarioSemilla("admin", "Administrador general", Rol.ADMINISTRADOR, "DITELE"),
 ]
+
+# Umbral de stock por producto en su almacén (incremento 006, RF09; data-model.md §2). Cada almacén
+# tiene un producto bajo su umbral (alerta) y otro exactamente en su umbral (sin alerta, caso
+# borde). El resto, un 10 % del stock inicial (mínimo 5).
+UMBRALES_ESPECIALES: dict[str, int] = {
+    "INT-010": 20,  # stock 10 < 20: alerta
+    "INT-008": 60,  # stock 60 = 60: sin alerta
+    "MG-004": 25,  # stock 20 < 25: alerta
+    "MG-003": 25,  # stock 25 = 25: sin alerta
+}
+
+
+def umbral_de(codigo: str, cantidad_inicial: int) -> int:
+    return UMBRALES_ESPECIALES.get(codigo, max(5, cantidad_inicial // 10))
 
 
 def _cargar_catalogo(sesion: Session) -> None:
@@ -212,10 +229,18 @@ def _cargar_inventario(sesion: Session) -> None:
             )
             .on_conflict_do_nothing()
         )
+        umbral = umbral_de(codigo, cantidad)
+        consulta = insert(StockModelo).values(
+            almacen_id=almacen_id, item_id=item_id, cantidad=cantidad, umbral=umbral
+        )
+        # Una base ya cargada antes de 006 tiene umbral 0: se fija el de los seeds solo entonces,
+        # sin tocar la cantidad ni un umbral que ya se haya cambiado.
         sesion.execute(
-            insert(StockModelo)
-            .values(almacen_id=almacen_id, item_id=item_id, cantidad=cantidad)
-            .on_conflict_do_nothing()
+            consulta.on_conflict_do_update(
+                index_elements=[StockModelo.almacen_id, StockModelo.item_id],
+                set_={"umbral": consulta.excluded.umbral},
+                where=StockModelo.umbral == 0,
+            )
         )
 
 

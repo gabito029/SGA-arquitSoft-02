@@ -12,10 +12,18 @@ map $scheme $sga_hsts {
     default "";
 }
 
-# DNS interno de Docker: "api" se resuelve en cada petición (caché de 10 s), así una instancia
-# recreada o escalada (--scale api=2) no provoca 502.
+# DNS interno de Docker: "api" se vuelve a resolver cada 10 s, así una instancia recreada o
+# escalada (--scale, o el autoescalador del incremento 006) entra al balanceo sin reiniciar Nginx.
 resolver 127.0.0.11 valid=10s ipv6=off;
 resolver_timeout 5s;
+
+# Réplicas de la API (006, US5): "resolve" sigue el DNS de Docker (nginx >= 1.27.3) y
+# least_conn manda cada petición a la réplica con menos conexiones abiertas.
+upstream api_sga {
+    zone api_sga 64k;
+    least_conn;
+    server api:8000 resolve;
+}
 
 server {
     listen 80;

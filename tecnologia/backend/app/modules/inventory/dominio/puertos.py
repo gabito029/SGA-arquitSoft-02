@@ -29,6 +29,19 @@ class SaldoStock:
     cantidad: int
 
 
+@dataclass(frozen=True)
+class SaldoConUmbral:
+    """Saldo de un ítem con su umbral de alerta (incremento 006, RF09)."""
+
+    item_id: uuid.UUID
+    cantidad: int
+    umbral: int
+
+    @property
+    def bajo_umbral(self) -> bool:
+        return self.cantidad < self.umbral
+
+
 class RepositorioStock(Protocol):
     def bloquear(self, almacen_id: uuid.UUID, item_ids: list[uuid.UUID]) -> dict[uuid.UUID, int]:
         """Bloquea (``FOR UPDATE``) las filas de stock **en el orden dado** y devuelve su cantidad.
@@ -43,4 +56,8 @@ class RepositorioStock(Protocol):
 
     def listar(self, almacen_id: uuid.UUID, page: int, size: int) -> tuple[list[SaldoStock], int]:
         """Página de saldos del almacén y el total de filas."""
+        ...
+
+    def listar_con_umbral(self, almacen_id: uuid.UUID) -> list[SaldoConUmbral]:
+        """Todos los saldos del almacén con su umbral, sin paginar (panel del almacenero)."""
         ...

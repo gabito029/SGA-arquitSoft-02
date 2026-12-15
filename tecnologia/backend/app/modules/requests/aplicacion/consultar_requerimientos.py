@@ -21,6 +21,8 @@ from app.modules.requests.aplicacion.politica_acceso import (
 from app.modules.requests.dominio.estado import EstadoRequerimiento
 from app.modules.requests.dominio.puertos import (
     ConsultaCatalogo,
+    ConteosUsuario,
+    DespachoRegistrado,
     ItemCatalogo,
     RepositorioRequerimientos,
 )
@@ -62,6 +64,17 @@ class VistaRequerimiento:
 
 
 @dataclass(frozen=True)
+class VistaDespacho:
+    """Un despacho reciente del almacén con la unidad ya resuelta (panel del almacenero, 006)."""
+
+    id: uuid.UUID
+    codigo: str
+    unidad: Resumen
+    usuario_id: uuid.UUID
+    despachado_en: datetime
+
+
+@dataclass(frozen=True)
 class PaginaVistas:
     items: list[VistaRequerimiento]
     total: int
@@ -76,9 +89,11 @@ class ConstructorVistas:
     def __init__(self, catalogo: ConsultaCatalogo) -> None:
         self._catalogo = catalogo
 
-    def _organo(self, organo_id: uuid.UUID) -> Resumen | None:
+    def organo(self, organo_id: uuid.UUID) -> Resumen | None:
         o = self._catalogo.organo(organo_id)
         return Resumen(o.id, o.codigo, o.nombre) if o else None
+
+    _organo = organo
 
     def _almacen(self, almacen_id: uuid.UUID) -> Resumen | None:
         a = self._catalogo.almacen(almacen_id)
@@ -144,6 +159,47 @@ class ConsultarRequerimientos:
             size=pagina.size,
             totales_por_estado=pagina.totales_por_estado,
         )
+
+    def por_despachar(self, actor: Actor) -> list[VistaRequerimiento]:
+        """Todas las APROBADA visibles para el actor, de la más antigua a la más nueva (006).
+
+        Recorre todas las páginas: el panel no se pagina y un almacén tiene pocas aprobadas.
+        """
+        filtro = filtro_visibilidad(actor)
+        reqs: list[Requerimiento] = []
+        page = 1
+        while True:
+            pagina = self._repositorio.listar_paginado(
+                filtro, EstadoRequerimiento.APROBADA, page, TAMANO_MAXIMO_PAGINA
+            )
+            reqs.extend(pagina.elementos)
+            if not pagina.elementos or len(reqs) >= pagina.total:
+                break
+            page += 1
+        vistas = self._vistas.construir(actor, reqs)
+        return sorted(vistas, key=lambda v: (v.actualizado_en is None, v.actualizado_en, v.codigo))
+
+    def resumen_por_usuario(self, actor: Actor) -> ConteosUsuario:
+        """Conteos del resumen del usuario, con el mismo filtro de visibilidad que su bandeja."""
+        return self._repositorio.conteos_de_usuario(filtro_visibilidad(actor), actor.id)
+
+    def despachos_recientes(self, actor: Actor, limite: int = 10) -> list[VistaDespacho]:
+        """Los últimos despachos del almacén del actor; vacío si no tiene almacén (006)."""
+        if actor.almacen_id is None:
+            return []
+        despachos: list[DespachoRegistrado] = self._repositorio.despachos_recientes(
+            actor.almacen_id, limite
+        )
+        return [
+            VistaDespacho(
+                id=d.requerimiento_id,
+                codigo=d.codigo,
+                unidad=self._vistas.organo(d.unidad_id) or Resumen(d.unidad_id, "", ""),
+                usuario_id=d.usuario_id,
+                despachado_en=d.ocurrido_en,
+            )
+            for d in despachos
+        ]
 
     def detalle(self, actor: Actor, requerimiento_id: uuid.UUID) -> VistaRequerimiento:
         return self._vistas.una(actor, cargar_visible(self._repositorio, actor, requerimiento_id))

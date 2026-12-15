@@ -1272,3 +1272,42 @@ button:disabled,
     text-align: right;
   }
 }
+
+/* Panel del almacenero (006): alertas de stock y filas bajo umbral. */
+.lista-alertas,
+.lista-despachos {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+.lista-alertas li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #8a1c1c;
+}
+.fila--alerta td {
+  background: #fdecec;
+  font-weight: 600;
+}
+
+/* Resumen personal arriba de la bandeja (006, HU15). */
+.mi-resumen {
+  padding-bottom: 0;
+}
+
+/* Tarjetas del resumen que filtran la bandeja (006, research R8). */
+.resumen__enlace {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.resumen__enlace:hover .resumen__etiqueta,
+.resumen__enlace:focus-visible .resumen__etiqueta {
+  text-decoration: underline;
+}

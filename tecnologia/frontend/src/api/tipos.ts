@@ -7,7 +7,8 @@ export type Rol =
   | 'JEFE_LOGISTICA_COLOGE'
   | 'JEFE_ALMACEN'
   | 'ALMACENERO'
-  | 'AUDITOR';
+  | 'AUDITOR'
+  | 'ADMINISTRADOR';
 
 export type Categoria = 'INTENDENCIA' | 'MATERIAL_GUERRA';
 
@@ -84,6 +85,8 @@ export interface Item {
   unidad_medida: string;
   /** Decimal como texto, p. ej. "35.50". */
   valor_unitario: string;
+  /** Solo lo envía la vista del administrador (006); el catálogo normal lista solo activos. */
+  activo?: boolean;
 }
 
 /** La categoría y el almacén los deduce la API a partir de los ítems. */

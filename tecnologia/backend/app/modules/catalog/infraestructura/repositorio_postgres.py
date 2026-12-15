@@ -30,6 +30,38 @@ class RepositorioCatalogoPostgres:
     def __init__(self, sesion: Session) -> None:
         self._sesion = sesion
 
+    # --- Escritura (gestión de ítems del administrador, incremento 006) ---
+
+    def obtener_para_actualizar(self, item_id: uuid.UUID) -> Item | None:
+        modelo = self._sesion.scalar(
+            select(ItemModelo).where(ItemModelo.id == item_id).with_for_update()
+        )
+        return _item(modelo) if modelo else None
+
+    def existe_codigo(self, codigo: str) -> bool:
+        consulta = select(ItemModelo.id).where(ItemModelo.codigo == codigo)
+        return self._sesion.scalar(consulta) is not None
+
+    def guardar(self, item: Item) -> None:
+        modelo = self._sesion.get(ItemModelo, item.id)
+        if modelo is None:
+            modelo = ItemModelo(id=item.id)
+            self._sesion.add(modelo)
+        modelo.codigo = item.codigo
+        modelo.nombre = item.nombre
+        modelo.categoria = item.categoria
+        modelo.unidad_medida = item.unidad_medida
+        modelo.valor_unitario = item.valor_unitario
+        modelo.activo = item.activo
+        self._sesion.flush()
+
+    def listar_items(self, categoria: Categoria | None) -> list[Item]:
+        """Todos los ítems, activos o no (vista del administrador)."""
+        consulta = select(ItemModelo)
+        if categoria is not None:
+            consulta = consulta.where(ItemModelo.categoria == categoria)
+        return [_item(m) for m in self._sesion.scalars(consulta.order_by(ItemModelo.codigo))]
+
     def listar_items_activos(self, categoria: Categoria | None) -> list[Item]:
         consulta = select(ItemModelo).where(ItemModelo.activo.is_(True))
         if categoria is not None:

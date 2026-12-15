@@ -48,11 +48,14 @@ function leerRetorno(): Retorno | null {
   }
 }
 
-/** Destino al iniciar sesión: la ruta de retorno si es de este usuario; si no, la bandeja. */
-export function destinoTrasIngreso(usuarioId: string): string {
+/**
+ * Destino al iniciar sesión: la ruta de retorno si es de este usuario; si no, la pantalla inicial
+ * de su rol (`inicio`, por defecto la bandeja).
+ */
+export function destinoTrasIngreso(usuarioId: string, inicio: string = RUTA_BANDEJA): string {
   const retorno = leerRetorno();
   borrarRetorno(); // se usa una sola vez
   return retorno && retorno.usuarioId === usuarioId && esRutaInterna(retorno.ruta)
     ? retorno.ruta
-    : RUTA_BANDEJA;
+    : inicio;
 }

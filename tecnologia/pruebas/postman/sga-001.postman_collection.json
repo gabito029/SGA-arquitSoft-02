@@ -2194,6 +2194,463 @@
           ]
         }
       ]
+    },
+    {
+      "name": "6. Reportes y administración (006)",
+      "description": "Incremento 006: panel del almacenero (HU14), resumen de solicitudes (HU15), gestión de ítems del administrador (HU11) y la cabecera X-Instancia del balanceo. Usa los tokens de la carpeta 0 y agrega el del administrador.",
+      "item": [
+        {
+          "name": "Login admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/login",
+              "host": [
+                "{{base_url}}/api/v1/auth/login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuario\": \"admin\",\n  \"contrasena\": \"{{contrasena}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('rol ADMINISTRADOR', () => pm.expect(pm.response.json().usuario.rol).to.eql('ADMINISTRADOR'));",
+                  "pm.collectionVariables.set('t_admin', pm.response.json().access_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Panel del almacén (almacenero.sinte)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{t_almacenero}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/reportes/panel-almacen",
+              "host": [
+                "{{base_url}}/api/v1/reportes/panel-almacen"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "const panel = pm.response.json();",
+                  "pm.test('es su almacén', () => pm.expect(panel.almacen.codigo).to.eql('SINTE'));",
+                  "pm.test('trae las cuatro secciones', () => ['stock', 'alertas', 'por_despachar', 'despachos_recientes'].forEach((s) => pm.expect(panel[s]).to.be.an('array')));",
+                  "pm.test('una alerta por cada fila bajo su umbral', () => pm.expect(panel.alertas.length).to.eql(panel.stock.filter((s) => s.bajo_umbral).length));",
+                  "pm.test('trae X-Instancia', () => pm.expect(pm.response.headers.get('X-Instancia')).to.be.a('string').and.not.empty);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Resumen de mis solicitudes (cmdte.bim11)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{t_cmdte}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/reportes/resumen",
+              "host": [
+                "{{base_url}}/api/v1/reportes/resumen"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "pm.test('su nivel es el visto bueno', () => pm.expect(r.estado_de_mi_nivel).to.eql('PENDIENTE_VB_UNIDAD'));",
+                  "pm.test('respondidas = firmadas + rechazadas', () => pm.expect(r.respondidas).to.eql(r.firmadas + r.rechazadas));",
+                  "pm.test('el total suma los estados', () => pm.expect(r.total).to.eql(Object.values(r.totales_por_estado).reduce((a, b) => a + b, 0)));",
+                  "pm.test('trae X-Instancia', () => pm.expect(pm.response.headers.get('X-Instancia')).to.be.a('string').and.not.empty);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "403 resumen para el almacenero",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{t_almacenero}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/reportes/resumen",
+              "host": [
+                "{{base_url}}/api/v1/reportes/resumen"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 403', () => pm.response.to.have.status(403));",
+                  "pm.test('trae X-Instancia', () => pm.expect(pm.response.headers.get('X-Instancia')).to.be.a('string').and.not.empty);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "403 panel para el auditor",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{t_auditor}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/reportes/panel-almacen",
+              "host": [
+                "{{base_url}}/api/v1/reportes/panel-almacen"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "403 alta de ítem por el oficial",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{t_oficial}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/catalogo/items",
+              "host": [
+                "{{base_url}}/api/v1/catalogo/items"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"{{codigo_nuevo}}\",\n  \"nombre\": \"Ítem de prueba Postman\",\n  \"categoria\": \"INTENDENCIA\",\n  \"unidad_medida\": \"unidad\",\n  \"valor_unitario\": \"12.50\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('codigo_nuevo', ('PM-' + Date.now().toString(36)).toUpperCase().slice(0, 20));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Alta de ítem (admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{t_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/catalogo/items",
+              "host": [
+                "{{base_url}}/api/v1/catalogo/items"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"{{codigo_nuevo}}\",\n  \"nombre\": \"Ítem de prueba Postman\",\n  \"categoria\": \"INTENDENCIA\",\n  \"unidad_medida\": \"unidad\",\n  \"valor_unitario\": \"12.50\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 201', () => pm.response.to.have.status(201));",
+                  "pm.test('queda activo', () => pm.expect(pm.response.json().activo).to.eql(true));",
+                  "pm.collectionVariables.set('item_nuevo', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "409 CODIGO_DUPLICADO (admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{t_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/catalogo/items",
+              "host": [
+                "{{base_url}}/api/v1/catalogo/items"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"{{codigo_nuevo}}\",\n  \"nombre\": \"Ítem de prueba Postman\",\n  \"categoria\": \"INTENDENCIA\",\n  \"unidad_medida\": \"unidad\",\n  \"valor_unitario\": \"12.50\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 409', () => pm.response.to.have.status(409));",
+                  "pm.test('CODIGO_DUPLICADO', () => pm.expect(pm.response.json().codigo).to.eql('CODIGO_DUPLICADO'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "422 el código no se edita (admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{t_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/catalogo/items/{{item_nuevo}}",
+              "host": [
+                "{{base_url}}/api/v1/catalogo/items/{{item_nuevo}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"OTRO-001\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 422', () => pm.response.to.have.status(422));",
+                  "pm.test('CAMPO_NO_EDITABLE', () => pm.expect(pm.response.json().codigo).to.eql('CAMPO_NO_EDITABLE'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Editar el valor (admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{t_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/catalogo/items/{{item_nuevo}}",
+              "host": [
+                "{{base_url}}/api/v1/catalogo/items/{{item_nuevo}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"valor_unitario\": \"13.00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('valor nuevo', () => pm.expect(pm.response.json().valor_unitario).to.eql('13.00'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Desactivar (admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{t_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/catalogo/items/{{item_nuevo}}/desactivar",
+              "host": [
+                "{{base_url}}/api/v1/catalogo/items/{{item_nuevo}}/desactivar"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('queda desactivado', () => pm.expect(pm.response.json().activo).to.eql(false));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "El ítem desactivado ya no se lista (oficial.bim11)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{t_oficial}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/catalogo/items?categoria=INTENDENCIA",
+              "host": [
+                "{{base_url}}/api/v1/catalogo/items?categoria=INTENDENCIA"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('no aparece', () => pm.expect(pm.response.json().map((i) => i.codigo)).to.not.include(pm.collectionVariables.get('codigo_nuevo')));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
     }
   ],
   "variable": [
@@ -2271,6 +2728,18 @@
     },
     {
       "key": "req_auto",
+      "value": ""
+    },
+    {
+      "key": "t_admin",
+      "value": ""
+    },
+    {
+      "key": "codigo_nuevo",
+      "value": ""
+    },
+    {
+      "key": "item_nuevo",
       "value": ""
     }
   ]

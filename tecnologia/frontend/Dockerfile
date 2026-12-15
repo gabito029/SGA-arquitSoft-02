@@ -9,7 +9,8 @@ RUN npm ci --no-audit --no-fund
 COPY frontend/ ./
 RUN npm run build
 
-FROM nginx:alpine
+# Versión fijada (006): 1.28 trae "resolve" en upstream (desde 1.27.3), que usa nginx/.
+FROM nginx:1.28-alpine
 # openssl genera el certificado autofirmado si no se monta uno (40-certificado-sga.sh).
 RUN apk add --no-cache openssl && rm -f /etc/nginx/conf.d/default.conf
 COPY nginx/default.conf.template /etc/nginx/templates/default.conf.template

@@ -63,6 +63,8 @@ services:
       REDIS_URL: redis://cache:6379/0
       # false desactiva toda caché del catálogo (EQ-04 sin caché): CATALOGO_CACHE_ACTIVA=false docker compose up -d
       CATALOGO_CACHE_ACTIVA: ${CATALOGO_CACHE_ACTIVA:-true}
+      # Caché de los contadores del resumen (006, US6); false para medir EQ-04 del panel sin ella.
+      RESUMEN_CACHE_ACTIVA: ${RESUMEN_CACHE_ACTIVA:-true}
     volumes:
       - documentos:/datos/documentos
     depends_on:

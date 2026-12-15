@@ -142,4 +142,26 @@ describe('Bandeja', () => {
     renderizar();
     expect(await screen.findByRole('alert')).toHaveTextContent('No se pudo conectar con el servidor');
   });
+
+  it('toma el filtro de la URL, como lo dejan las tarjetas de Mi resumen (006)', async () => {
+    const fetchSimulado = simularFetch(
+      respuesta(200, { items: [], total: 0, page: 1, size: 20, totales_por_estado: {} }),
+    );
+    sessionStorage.setItem('sga.sesion', JSON.stringify(token()));
+    render(
+      <SesionProveedor>
+        <MemoryRouter
+          initialEntries={['/bandeja?estado=APROBADA']}
+          future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
+        >
+          <Bandeja />
+        </MemoryRouter>
+      </SesionProveedor>,
+    );
+    expect(await screen.findByText('No hay solicitudes en este estado.')).toBeInTheDocument();
+    expect(fetchSimulado.mock.calls[0][0]).toBe(
+      '/api/v1/requerimientos?page=1&size=20&estado=APROBADA',
+    );
+    expect(screen.getByLabelText(/Estado/)).toHaveValue('APROBADA');
+  });
 });

@@ -125,7 +125,9 @@ def motor() -> Iterator[Engine]:
     base_datos.obtener_motor().dispose()
 
 
-TABLAS_DE_NEGOCIO = "requerimiento, registro_auditoria, movimiento, stock"
+# ``item`` también (006): el administrador registra y edita ítems, y el seed no pisa filas que ya
+# existen; se reponen desde el seed con los mismos UUID fijos.
+TABLAS_DE_NEGOCIO = "requerimiento, registro_auditoria, movimiento, stock, item"
 
 
 @pytest.fixture(autouse=True)
@@ -137,7 +139,6 @@ def datos_limpios(motor: Engine) -> Iterator[None]:
         # CASCADE vacía también item_requerimiento, historial, firma y acta (claves foráneas).
         conexion.execute(text(f"TRUNCATE {TABLAS_DE_NEGOCIO} RESTART IDENTITY CASCADE"))
         conexion.execute(text("UPDATE usuario SET activo = true WHERE NOT activo"))
-        conexion.execute(text("UPDATE item SET activo = true WHERE NOT activo"))
     _cargar_seeds()
     CACHE_CATALOGO.invalidar()
     yield

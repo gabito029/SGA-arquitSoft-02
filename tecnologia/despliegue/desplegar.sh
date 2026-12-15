@@ -16,6 +16,16 @@ URL_SALUD="${DESPLIEGUE_URL_SALUD:-https://localhost/health}"
 ESPERA="${DESPLIEGUE_ESPERA:-120}"
 COMPOSE=(docker compose -f docker-compose.despliegue.yml)
 
+# Autoescalador (006, DV-12): el despliegue deja la API en el mínimo de réplicas y el autoescalador
+# ajusta desde ahí según el CPU (U1 de tasks.md: tras un despliegue se vuelve al mínimo; si la
+# carga sigue alta, el autoescalador sube otra vez en 1 min). El autoescalador corre con el usuario
+# de despliegue (lee el .env, permisos 600) y el proxy del socket con el grupo dueño del socket.
+REPLICAS_MIN="${REPLICAS_MIN:-2}"
+UID_DESPLIEGUE="$(id -u)"
+GID_DESPLIEGUE="$(id -g)"
+DOCKER_GID="$(stat -c %g /var/run/docker.sock)"
+export UID_DESPLIEGUE GID_DESPLIEGUE DOCKER_GID
+
 registrar() { echo "[desplegar $(date -u +%H:%M:%S)] $*"; }
 
 for archivo in "$TEC/.env" "$TEC/certs/sga.crt" "$TEC/certs/sga.key"; do
@@ -38,7 +48,7 @@ registrar "commit actual ${ANTERIOR:0:12} -> nuevo ${NUEVO:0:12}"
 
 levantar() {
     git checkout --quiet --detach "$1" || return 1
-    (cd "$TEC" && "${COMPOSE[@]}" up -d --build --remove-orphans) || return 1
+    (cd "$TEC" && "${COMPOSE[@]}" up -d --build --remove-orphans --scale "api=$REPLICAS_MIN")         || return 1
 }
 
 responde() {

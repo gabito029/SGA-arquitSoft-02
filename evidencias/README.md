@@ -1,4 +1,4 @@
-# Evidencias de los atributos de calidad — incrementos 001 a 005
+# Evidencias de los atributos de calidad — incrementos 001 a 006
 
 Resultados de los escenarios de calidad de
 [docs/01-analisis-de-sistema/08-escenarios-atributos-calidad.md](../docs/01-analisis-de-sistema/08-escenarios-atributos-calidad.md)
@@ -20,6 +20,10 @@ y conservan el estímulo y las medidas de `docs/`.
 > **Incremento 005 (2026-12-02), en local:** autorización del COLOGE y aprobación automática. EQ-08
 > se mide con el flujo de material de guerra que pide `docs/` y EQ-07 con el cambio de umbrales. Ver
 > [Incremento 005](#incremento-005-cologe-y-aprobación-automática).
+>
+> **Incremento 006 (2026-12-15), en local:** paneles, administrador, balanceo, autoescalado y caché
+> del resumen. Cierre del Sprint 2 con la lista de lo no implementado. Ver
+> [Incremento 006](#incremento-006-paneles-administrador-y-autoescalado).
 
 ## Resumen por escenario
 
@@ -251,3 +255,35 @@ Los JSON de EQ-01, EQ-02, EQ-03 y EQ-08 y el JUnit de Jest (API) se regeneraron 
 La aprobación automática no crea una firma del almacén: el historial y la auditoría guardan la
 regla, el monto y el umbral, e indican que no hay firma de persona. El usuario de esa entrada es
 quien dio la conformidad que activó la regla.
+
+## Incremento 006: paneles, administrador y autoescalado
+
+Medido en local (Docker Compose, Windows 11), el 2026-12-15, en la rama `006-paneles-administrador`,
+con 2 réplicas de la API detrás de Nginx 1.28 (`upstream` con `least_conn` y `resolve`). Nada se
+ejecutó contra producción.
+
+| Prueba | Resultado | Evidencia |
+|---|---|---|
+| **EQ-01** Seguridad, con la matriz de los 5 endpoints nuevos (sin sesión y con cada rol) | 896 de 896 casos (100 %), 45 de ellos de 006 | [resumen-eq01.json](EQ-01/resumen-eq01.json) |
+| **EQ-04** del panel: 20 VU durante 5 min, 50 % panel del almacenero y 50 % resumen | Con la caché del resumen: p95 **53,8 ms** (panel 61,6 ms, resumen 22,1 ms). Sin ella: p95 **49,3 ms** (panel 54,7 ms, resumen 30,8 ms). 0 % de errores en ambas | [con caché](EQ-04/006-panel/k6-con-cache.json) · [sin caché](EQ-04/006-panel/k6-sin-cache.json) |
+| **EQ-09** de `docs/` y SC-009: 40 VU durante 5 min con la mezcla de EQ-04, autoescalador apagado | 2 réplicas: p95 **54,7 ms**, 38,6 req/s. 4 réplicas: p95 **40,5 ms**, 38,9 req/s. 0 % de errores. Con 4 réplicas, Nginx repartió entre las 4 sin reiniciarse | [2 réplicas](EQ-09/autoescalado/k6-constante-2-replicas.json) · [4 réplicas](EQ-09/autoescalado/k6-constante-4-replicas.json) |
+| Balanceo (T032) | `X-Instancia` en toda respuesta; una réplica nueva recibe tráfico a los 16 s sin reiniciar Nginx; con una réplica detenida, 40 de 40 lecturas con 200 | [tasks.md, notas de T029–T032](../specs/006-paneles-administrador/tasks.md) |
+| Autoescalado (SC-008) | Verificado en local con un proyecto de prueba (T041): 2 → 4 con CPU alta y 4 → 2 en reposo; el proxy del socket rechaza `exec` y otras rutas. La corrida de tramos con el SGA completo (`pruebas/autoescalado/linea-de-tiempo.sh`) queda para el servidor | [tasks.md, notas de T037–T041](../specs/006-paneles-administrador/tasks.md) |
+| pytest (backend), con Redis real | 1 418 pruebas pasan, 0 se omiten; cobertura del 97 % | CI, job `backend` |
+| Jest (frontend) | 289 de 289 pruebas; la lógica nueva al 100 % | CI, job `frontend` |
+| Jest + Supertest (API) | 35 de 35 pruebas, con `reportes.test.ts` | [resultados JUnit](EQ-07/jest-api/resultados-junit.xml) |
+| E2E (Playwright, HTTP) | 11 de 11, con `panel-almacenero.spec.ts` | [salida](E2E/resultado-e2e-006.txt) |
+| Postman (Newman) | 138 de 138 aserciones en 69 peticiones, con la carpeta "6. Reportes y administración (006)" | [salida](NEWMAN/newman-006.txt) |
+
+En EQ-04 la caché del resumen baja el p95 del resumen de 30,8 a 22,1 ms; con esta carga y una base
+pequeña ambos quedan muy por debajo de 2 s, así que la caché es un margen para más datos y más
+usuarios, no una necesidad de hoy. El p95 global sin caché salió algo menor porque el panel (sin
+caché en ambas corridas) varió entre corridas.
+
+### Lo no implementado del Sprint 2
+
+Ver [specs/006-paneles-administrador/cierre.md](../specs/006-paneles-administrador/cierre.md): panel
+de control del jefe de logística y del jefe de almacén (HU13, RF12), edición de umbrales (HU10),
+notificaciones de alertas (RF09), gestión de usuarios, órganos, unidades, almacenes y reglas, y
+reactivación de ítems (RF10). La detección de pedidos inusuales con IA (HU16, RF15, ADR-014) es el
+incremento 007. Ninguna parte planificada de 006 se recortó.

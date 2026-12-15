@@ -1,0 +1,53 @@
+
+
+  █ THRESHOLDS 
+
+    http_req_duration{tramo:bajada}
+    ✓ 'p(95)<2000' p(95)=0s
+
+    http_req_duration{tramo:calentamiento}
+    ✓ 'p(95)<2000' p(95)=0s
+
+    http_req_duration{tramo:constante}
+    ✓ 'p(95)<5000' p(95)=40.37ms
+
+    http_req_duration{tramo:subida}
+    ✓ 'p(95)<5000' p(95)=0s
+
+    http_req_failed
+    ✓ 'rate<0.01' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 11747   38.932792/s
+    checks_succeeded...: 100.00% 11747 out of 11747
+    checks_failed......: 0.00%   0 out of 11747
+
+    ✓ login 200
+    ✓ detalle 200
+    ✓ bandeja 200
+    ✓ registro 201
+
+    HTTP
+    http_req_duration..............: avg=22.93ms min=3.77ms med=19.89ms max=461.82ms p(90)=33.29ms p(95)=40.48ms
+      { expected_response:true }...: avg=22.93ms min=3.77ms med=19.89ms max=461.82ms p(90)=33.29ms p(95)=40.48ms
+      { tramo:bajada }.............: avg=0s      min=0s     med=0s      max=0s       p(90)=0s      p(95)=0s     
+      { tramo:calentamiento }......: avg=0s      min=0s     med=0s      max=0s       p(90)=0s      p(95)=0s     
+      { tramo:constante }..........: avg=22.88ms min=3.77ms med=19.89ms max=355.31ms p(90)=33.27ms p(95)=40.37ms
+      { tramo:subida }.............: avg=0s      min=0s     med=0s      max=0s       p(90)=0s      p(95)=0s     
+    http_req_failed................: 0.00%  0 out of 11749
+    http_reqs......................: 11749  38.939421/s
+
+    EXECUTION
+    iteration_duration.............: avg=1.02s   min=1s     med=1.02s   max=1.36s    p(90)=1.03s   p(95)=1.04s  
+    iterations.....................: 11746  38.929478/s
+    vus............................: 29     min=29         max=40
+    vus_max........................: 40     min=40         max=40
+
+    NETWORK
+    data_received..................: 138 MB 457 kB/s
+    data_sent......................: 5.8 MB 19 kB/s
+
+
+

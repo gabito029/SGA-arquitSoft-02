@@ -13,7 +13,14 @@ export function contrasenaDemo(): string {
   return contrasena;
 }
 
-/** Abre un contexto nuevo, inicia sesión con el formulario y espera la bandeja. */
+/** Pantalla inicial de cada usuario de prueba (006, research R8). */
+function pantallaInicial(usuario: string): string {
+  if (usuario.startsWith('almacenero.')) return 'Panel del almacén';
+  if (usuario === 'admin') return 'Gestión de ítems';
+  return 'Bandeja de solicitudes';
+}
+
+/** Abre un contexto nuevo, inicia sesión con el formulario y espera su pantalla inicial. */
 export async function iniciarSesion(browser: Browser, usuario: string): Promise<Page> {
   const contexto = await browser.newContext();
   const pagina = await contexto.newPage();
@@ -21,7 +28,7 @@ export async function iniciarSesion(browser: Browser, usuario: string): Promise<
   await pagina.getByLabel('Usuario').fill(usuario);
   await pagina.getByLabel('Contraseña').fill(contrasenaDemo());
   await pagina.getByRole('button', { name: 'Ingresar' }).click();
-  await expect(pagina.getByRole('heading', { name: 'Bandeja de solicitudes' })).toBeVisible();
+  await expect(pagina.getByRole('heading', { name: pantallaInicial(usuario) })).toBeVisible();
   return pagina;
 }
 

@@ -28,6 +28,10 @@ class ConsultarCatalogo:
             return calcular()
         return list(self._cache.obtener_o_calcular(("items", categoria), calcular))
 
+    def todos_los_items(self, categoria: Categoria | None = None) -> list[Item]:
+        """Activos e inactivos, sin caché (vista del administrador, incremento 006)."""
+        return self._repositorio.listar_items(categoria)
+
     def organo(self, organo_id: uuid.UUID) -> Organo | None:
         def calcular() -> Organo | None:
             return self._repositorio.obtener_organo(organo_id)

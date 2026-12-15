@@ -1,5 +1,6 @@
 import {
   FilePlus,
+  LayoutDashboard,
   Inbox,
   LogOut,
   Shield,
@@ -15,6 +16,7 @@ import { identificacion, menuPorRol } from '../logica/navegacion';
 const ICONOS_MENU: Record<string, LucideIcon> = {
   '/bandeja': Inbox,
   '/solicitudes/nueva': FilePlus,
+  '/panel-almacen': LayoutDashboard,
   '/stock': Warehouse,
   '/verificar': ShieldCheck,
 };

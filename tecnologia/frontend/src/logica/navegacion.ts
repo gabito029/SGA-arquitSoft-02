@@ -8,10 +8,33 @@ export interface OpcionMenu {
 
 export const ROLES_ALMACEN: readonly Rol[] = ['JEFE_ALMACEN', 'ALMACENERO'];
 
+export const RUTA_PANEL = '/panel-almacen';
+export const RUTA_ITEMS = '/items';
+
+/**
+ * Pantalla inicial de cada rol (006, research R8): el almacenero va a su panel, el administrador
+ * a la gestión de ítems y los demás a la bandeja, con su resumen arriba.
+ */
+export function inicioPorRol(rol: Rol | undefined): string {
+  if (rol === 'ALMACENERO') return RUTA_PANEL;
+  if (rol === 'ADMINISTRADOR') return RUTA_ITEMS;
+  return '/bandeja';
+}
+
 export function menuPorRol(rol: Rol): OpcionMenu[] {
+  // El administrador no ve solicitudes (006): su menú empieza por los ítems.
+  if (rol === 'ADMINISTRADOR') {
+    return [
+      { ruta: RUTA_ITEMS, etiqueta: 'Ítems' },
+      { ruta: '/verificar', etiqueta: 'Verificar PDF' },
+    ];
+  }
   const opciones: OpcionMenu[] = [{ ruta: '/bandeja', etiqueta: 'Bandeja' }];
   if (rol === 'OFICIAL_LOGISTICA') {
     opciones.push({ ruta: '/solicitudes/nueva', etiqueta: 'Nueva solicitud' });
+  }
+  if (rol === 'ALMACENERO') {
+    opciones.push({ ruta: RUTA_PANEL, etiqueta: 'Panel' });
   }
   if (ROLES_ALMACEN.includes(rol)) {
     opciones.push({ ruta: '/stock', etiqueta: 'Stock' });

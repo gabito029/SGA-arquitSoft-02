@@ -27,14 +27,17 @@ from typing import Any, get_type_hints
 
 import redis
 
+# El cliente se movió a core (006, research R16); se re-exporta para no romper a quien lo importa.
+from app.core.redis_cliente import TIEMPO_ESPERA_SEGUNDOS, crear_cliente
 from app.modules.catalog.dominio.entidades import Almacen, Item, Organo
 from app.modules.catalog.dominio.tipos import Categoria, TipoOrgano
 
 PREFIJO = "sga:catalogo:v1:"
 PAUSA_TRAS_FALLO = 30.0
-TIEMPO_ESPERA_SEGUNDOS = 0.2
 
 registro = logging.getLogger(__name__)
+
+__all__ = ["TIEMPO_ESPERA_SEGUNDOS", "CacheRedis", "clave_redis", "crear_cliente"]
 
 _ENTIDADES: dict[str, type] = {"Item": Item, "Organo": Organo, "Almacen": Almacen}
 _ENUMS: dict[Any, type[Enum]] = {Categoria: Categoria, TipoOrgano: TipoOrgano}
@@ -92,16 +95,6 @@ def _decodificar(dato: Any) -> Any:
     clase = _ENTIDADES[etiqueta]
     tipos = get_type_hints(clase)
     return clase(**{n: _decodificar_campo(tipos[n], dato[n]) for n in tipos})
-
-
-def crear_cliente(url: str) -> redis.Redis:
-    """Cliente con tiempos de espera cortos: Redis no debe frenar la API si no responde."""
-    return redis.Redis.from_url(
-        url,
-        socket_timeout=TIEMPO_ESPERA_SEGUNDOS,
-        socket_connect_timeout=TIEMPO_ESPERA_SEGUNDOS,
-        health_check_interval=30,
-    )
 
 
 def _en_segundo_plano(tarea: Callable[[], None]) -> None:

@@ -19,6 +19,7 @@ from app.modules.inventory.dominio.puertos import (
     LineaDespacho,
     Movimiento,
     RepositorioStock,
+    SaldoConUmbral,
     SaldoStock,
 )
 from app.modules.inventory.dominio.tipos import TipoMovimiento
@@ -65,3 +66,7 @@ class ServicioDespacho:
 
     def stock(self, almacen_id: uuid.UUID, page: int, size: int) -> tuple[list[SaldoStock], int]:
         return self._repositorio.listar(almacen_id, page, size)
+
+    def stock_con_umbral(self, almacen_id: uuid.UUID) -> list[SaldoConUmbral]:
+        """Todo el stock del almacén con su umbral (panel del almacenero, incremento 006)."""
+        return self._repositorio.listar_con_umbral(almacen_id)

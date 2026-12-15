@@ -95,6 +95,26 @@ class FiltroVisibilidad:
 
 
 @dataclass(frozen=True)
+class DespachoRegistrado:
+    """Un despacho del historial (acción DESPACHAR): para el panel del almacenero (006)."""
+
+    requerimiento_id: uuid.UUID
+    codigo: str
+    unidad_id: uuid.UUID
+    usuario_id: uuid.UUID
+    ocurrido_en: datetime
+
+
+@dataclass(frozen=True)
+class ConteosUsuario:
+    """Lo que el resumen de un usuario necesita contar (incremento 006, HU15)."""
+
+    totales_por_estado: dict[EstadoRequerimiento, int]
+    firmadas: int  # solicitudes visibles que el usuario firmó (incluida el acta)
+    rechazadas: int  # solicitudes visibles que el usuario rechazó
+
+
+@dataclass(frozen=True)
 class Pagina:
     elementos: list[Requerimiento]
     total: int
@@ -169,6 +189,16 @@ class RepositorioRequerimientos(Protocol):
         size: int,
     ) -> Pagina: ...
 
+    def conteos_de_usuario(
+        self, filtro: FiltroVisibilidad, usuario_id: uuid.UUID
+    ) -> ConteosUsuario:
+        """Totales por estado de las visibles y cuántas firmó o rechazó el usuario."""
+        ...
+
+    def despachos_recientes(self, almacen_id: uuid.UUID, limite: int) -> list[DespachoRegistrado]:
+        """Los últimos despachos del almacén, del más nuevo al más antiguo."""
+        ...
+
 
 class ConsultaCatalogo(Protocol):
     """Lo que ``requests`` necesita del catálogo; lo provee el servicio público de ``catalog``."""
@@ -227,3 +257,21 @@ class ConsultaUsuarios(Protocol):
     """Nombres completos de los usuarios; los provee el servicio público de ``identity``."""
 
     def nombres(self, ids: list[uuid.UUID]) -> dict[uuid.UUID, str]: ...
+
+
+class AvisoCambios(Protocol):
+    """Aviso de que las solicitudes cambiaron (006, US6; contracts/operacion.md §5).
+
+    Se llama **después del commit** de registrar, enviar, firmar o rechazar (incluida la aprobación
+    automática), despachar, firmar el acta y anular. Reportes lo implementa para invalidar los
+    contadores del resumen sin que Requerimientos lo importe (inversión de dependencias).
+    """
+
+    def requerimientos_cambiaron(self) -> None: ...
+
+
+class SinAviso:
+    """Adaptador nulo: nadie escucha los cambios (valor por defecto)."""
+
+    def requerimientos_cambiaron(self) -> None:
+        return None

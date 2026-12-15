@@ -10,6 +10,10 @@ from app.modules.catalog.dominio.tipos import Categoria
 class RepositorioCatalogo(Protocol):
     def listar_items_activos(self, categoria: Categoria | None) -> list[Item]: ...
 
+    def listar_items(self, categoria: Categoria | None) -> list[Item]:
+        """Todos los ítems, activos o no (vista del administrador)."""
+        ...
+
     def obtener_organo(self, organo_id: uuid.UUID) -> Organo | None: ...
 
     def obtener_items(self, ids: list[uuid.UUID]) -> list[Item]:

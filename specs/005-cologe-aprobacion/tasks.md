@@ -61,7 +61,7 @@ roles". Solo cambia la documentación y las pruebas; la lógica queda igual.
 - [X] T026 [DOC] Resumen sin códigos internos, roles, estado requerido, errores y trazabilidad en cada endpoint (`app/core/salud.py` y los routers de `app/modules/*/presentacion/`)
 - [X] T027 [DOC] Ejemplos de login, registrar, firmar, despachar, acta y verificación, en `app/modules/requests/presentacion/ejemplos.py` y `app/modules/identity/presentacion/router.py`
 - [X] T028 [DOC] EQ-01 con la autorización del COLOGE y la aprobación automática en `tests/integracion/test_eq01_control_acceso.py`; actualizar `evidencias/`
-- [ ] T029 [DOC] Merge a `main`, despliegue y verificación de `/docs` en producción, solo con el CI en verde antes de las 06:15 de Lima del 2026-12-03
+- [X] T029 [DOC] Merge a `main`, despliegue y verificación de `/docs` en producción, solo con el CI en verde antes de las 06:15 de Lima del 2026-12-03
 
 ## Dependencies
 
