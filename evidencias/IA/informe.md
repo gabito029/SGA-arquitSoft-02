@@ -11,7 +11,7 @@ Criterio: SC-003, precisión ≥ 0.80.
 | Exhaustividad | 1.0000 |
 | F1 | 1.0000 |
 | Casos | 240 (40 inusuales, 200 habituales) |
-| Entrenamiento | 448 líneas en 0.62 s |
+| Entrenamiento | 448 líneas en 0.76 s |
 
 ## Matriz de confusión
 

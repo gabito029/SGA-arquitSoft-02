@@ -152,12 +152,12 @@ la precisión queda medida.
 
 ## Phase 7: Polish & Cross-Cutting
 
-- [ ] T029 Ampliar EQ-01 en `BE/tests/integracion/test_eq01_control_acceso.py`: el aviso no se
+- [X] T029 Ampliar EQ-01 en `BE/tests/integracion/test_eq01_control_acceso.py`: el aviso no se
   expone al oficial de logística y sí a los demás roles que ven el detalle. Regenerar la evidencia
   de EQ-01
-- [ ] T030 [P] Revisar SC-005 (el detector no tiene salida a la red): `grep` de clientes HTTP en
+- [X] T030 [P] Revisar SC-005 (el detector no tiene salida a la red): `grep` de clientes HTTP en
   `BE/app/modules/rules/`. Registrarlo en `specs/007-detector-inusuales/cierre.md`
-- [ ] T033 [P] Ampliar las pruebas externas de la API: `tecnologia/pruebas/jest-api/pruebas/aviso-inusual.test.ts`
+- [X] T033 [P] Ampliar las pruebas externas de la API: `tecnologia/pruebas/jest-api/pruebas/aviso-inusual.test.ts`
   (Supertest: el oficial no ve el aviso y el comandante sí) y una petición con su prueba en
   `tecnologia/pruebas/postman/sga-001.postman_collection.json` (análisis E2)
 - [ ] T031 Ejecutar en local Ruff, pytest completo con cobertura, Jest, ESLint y tsc, y recorrer

@@ -175,9 +175,9 @@ def main(argv: list[str] | None = None) -> int:
     salida.mkdir(parents=True, exist_ok=True)
     metricas = medir()
     (salida / "metricas.json").write_text(
-        json.dumps(metricas, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        json.dumps(metricas, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n"
     )
-    (salida / "informe.md").write_text(informe(metricas), encoding="utf-8")
+    (salida / "informe.md").write_text(informe(metricas), encoding="utf-8", newline="\n")
     print(
         f"Precisión {metricas['precision']:.4f}, exhaustividad {metricas['exhaustividad']:.4f} "
         f"({'cumple' if metricas['cumple'] else 'NO cumple'} SC-003). Salida en {salida}."

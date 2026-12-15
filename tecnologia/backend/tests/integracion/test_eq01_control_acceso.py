@@ -141,7 +141,7 @@ def resumen():
     EVIDENCIA.write_text(
         json.dumps(
             {
-                "escenario": "EQ-01 control de acceso (incrementos 001, 005 y 006)",
+                "escenario": "EQ-01 control de acceso (incrementos 001, 005, 006 y 007)",
                 "generado_en": datetime.now(UTC).isoformat(timespec="seconds"),
                 "casos": len(RESULTADOS),
                 "cumplidos": cumplidos,
@@ -525,4 +525,27 @@ def test_006_reportes_e_items_solo_para_su_rol(cliente, login, endpoint, usuario
         esperado,
         respuesta.status_code,
         respuesta.status_code == esperado,
+    )
+
+
+# --- Incremento 007: el aviso de pedido inusual (aclaración Q2; research R8) ---
+
+# Quién ve el detalle de una solicitud enviada de BIM-11 y si debe ver el aviso.
+VISIBILIDAD_AVISO_007 = {
+    "oficial.bim11": False,  # quien pide nunca ve que su pedido fue marcado
+    "cmdte.bim11": True,
+    "jlog.1de": True,
+    "auditor": True,
+}
+
+
+@pytest.mark.parametrize("usuario", list(VISIBILIDAD_AVISO_007))
+def test_007_el_aviso_inusual_solo_lo_ven_quienes_revisan(cliente, login, modelo_detector, usuario):
+    rid = crear_enviada(cliente, login, cuerpo(("INT-001", 400)))
+    respuesta = cliente.get(f"{URL}/{rid}", headers=login(usuario))
+    assert respuesta.status_code == 200, respuesta.text
+    visible = respuesta.json()["aviso_inusual"] is not None
+    esperado = VISIBILIDAD_AVISO_007[usuario]
+    registrar(
+        "007_aviso", f"aviso_inusual/{usuario}", int(esperado), int(visible), visible == esperado
     )
