@@ -1,0 +1,47 @@
+
+
+  █ THRESHOLDS 
+
+    http_req_duration
+    ✓ 'p(95)<2000' p(95)=53.82ms
+
+      {nombre:panel}
+      ✓ 'p(95)<2000' p(95)=61.56ms
+
+      {nombre:resumen}
+      ✓ 'p(95)<2000' p(95)=22.1ms
+
+    http_req_failed
+    ✓ 'rate<0.01' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 5850    19.202963/s
+    checks_succeeded...: 100.00% 5850 out of 5850
+    checks_failed......: 0.00%   0 out of 5850
+
+    ✓ login 200
+    ✓ resumen 200
+    ✓ panel 200
+
+    HTTP
+    http_req_duration..............: avg=28.05ms min=3.47ms  med=30.24ms max=520.86ms p(90)=45.61ms p(95)=53.82ms
+      { expected_response:true }...: avg=28.05ms min=3.47ms  med=30.24ms max=520.86ms p(90)=45.61ms p(95)=53.82ms
+      { nombre:panel }.............: avg=41.45ms min=26.91ms med=36.96ms max=310.53ms p(90)=52.89ms p(95)=61.56ms
+      { nombre:resumen }...........: avg=13.36ms min=3.47ms  med=11.65ms max=268.61ms p(90)=17.21ms p(95)=22.1ms 
+    http_req_failed................: 0.00%  0 out of 5850
+    http_reqs......................: 5850   19.202963/s
+
+    EXECUTION
+    iteration_duration.............: avg=1.02s   min=1s      med=1.03s   max=1.34s    p(90)=1.04s   p(95)=1.05s  
+    iterations.....................: 5843   19.179986/s
+    vus............................: 13     min=0         max=20
+    vus_max........................: 20     min=20        max=20
+
+    NETWORK
+    data_received..................: 16 MB  51 kB/s
+    data_sent......................: 2.7 MB 8.8 kB/s
+
+
+

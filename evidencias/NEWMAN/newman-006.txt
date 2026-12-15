@@ -1,0 +1,377 @@
+(node:23456) [DEP0176] DeprecationWarning: fs.F_OK is deprecated, use fs.constants.F_OK instead
+(Use `node --trace-deprecation ...` to show where the warning was created)
+newman
+
+SGA 001 — Flujo principal de abastecimiento
+
+□ 0. Inicio de sesión
+└ Login oficial.bim11
+  POST http://localhost:8080/api/v1/auth/login [200 OK, 989B, 569ms]
+  √  responde 200
+  √  entrega un token bearer
+
+└ Login cmdte.bim11
+  POST http://localhost:8080/api/v1/auth/login [200 OK, 976B, 495ms]
+  √  responde 200
+  √  entrega un token bearer
+
+└ Login jlog.1de
+  POST http://localhost:8080/api/v1/auth/login [200 OK, 963B, 509ms]
+  √  responde 200
+  √  entrega un token bearer
+
+└ Login jlog.2de
+  POST http://localhost:8080/api/v1/auth/login [200 OK, 963B, 518ms]
+  √  responde 200
+  √  entrega un token bearer
+
+└ Login jalm.sinte
+  POST http://localhost:8080/api/v1/auth/login [200 OK, 1.05kB, 514ms]
+  √  responde 200
+  √  entrega un token bearer
+
+└ Login almacenero.sinte
+  POST http://localhost:8080/api/v1/auth/login [200 OK, 1.05kB, 502ms]
+  √  responde 200
+  √  entrega un token bearer
+
+└ Login auditor
+  POST http://localhost:8080/api/v1/auth/login [200 OK, 945B, 546ms]
+  √  responde 200
+  √  entrega un token bearer
+
+└ Login oficial.bim21
+  POST http://localhost:8080/api/v1/auth/login [200 OK, 989B, 510ms]
+  √  responde 200
+  √  entrega un token bearer
+
+└ Login jlog.cologe
+  POST http://localhost:8080/api/v1/auth/login [200 OK, 986B, 515ms]
+  √  responde 200
+  √  entrega un token bearer
+
+└ Login jalm.smge
+  POST http://localhost:8080/api/v1/auth/login [200 OK, 1.06kB, 517ms]
+  √  responde 200
+  √  entrega un token bearer
+
+□ 1. Flujo completo
+└ Catálogo de intendencia
+  GET http://localhost:8080/api/v1/catalogo/items?categoria=INTENDENCIA [200 OK, 2.24kB, 17ms]
+  √  responde 200
+  √  incluye INT-001, INT-002 e INT-010
+  √  cabecera Cache-Control
+
+└ 1. Registrar (oficial.bim11)
+  POST http://localhost:8080/api/v1/requerimientos [201 Created, 1.51kB, 56ms]
+  √  responde 201
+  √  estado = BORRADOR
+  √  código REQ-AAAA-NNNNNN
+
+└ 2. Enviar (oficial.bim11)
+  POST http://localhost:8080/api/v1/requerimientos/ad148890-6b0c-46e7-ba21-533be55234c0/enviar [200 OK, 1.55kB, 46ms]
+  √  responde 200
+  √  estado = PENDIENTE_VB_UNIDAD
+
+└ 422 firma sin "He revisado el documento" (cmdte.bim11, 002)
+  POST http://localhost:8080/api/v1/requerimientos/ad148890-6b0c-46e7-ba21-533be55234c0/firmas [422 Unprocessable Entity, 485B, 9ms]
+  √  responde 422
+  √  indica el campo documento_revisado
+
+└ 3. Visto bueno (cmdte.bim11)
+  POST http://localhost:8080/api/v1/requerimientos/ad148890-6b0c-46e7-ba21-533be55234c0/firmas [201 Created, 1.5kB, 47ms]
+  √  responde 201
+  √  estado = PENDIENTE_CONFORMIDAD
+
+└ 4. Conformidad (jlog.1de)
+  POST http://localhost:8080/api/v1/requerimientos/ad148890-6b0c-46e7-ba21-533be55234c0/firmas [201 Created, 1.5kB, 56ms]
+  √  responde 201
+  √  estado = PENDIENTE_APROBACION
+
+└ 5. Aprobación del almacén (jalm.sinte)
+  POST http://localhost:8080/api/v1/requerimientos/ad148890-6b0c-46e7-ba21-533be55234c0/firmas [201 Created, 1.49kB, 52ms]
+  √  responde 201
+  √  estado = APROBADA
+
+└ 6. Despacho (almacenero.sinte)
+  POST http://localhost:8080/api/v1/requerimientos/ad148890-6b0c-46e7-ba21-533be55234c0/despacho [201 Created, 1.49kB, 56ms]
+  √  responde 201
+  √  estado = EN_TRANSITO
+
+└ 7. Acta con una diferencia (oficial.bim11)
+  POST http://localhost:8080/api/v1/requerimientos/ad148890-6b0c-46e7-ba21-533be55234c0/acta [201 Created, 1.46kB, 74ms]
+  √  responde 201
+  √  registra la diferencia
+  √  firma de nivel ACTA_RECEPCION
+
+└ 8. Verificación (auditor)
+  GET http://localhost:8080/api/v1/requerimientos/ad148890-6b0c-46e7-ba21-533be55234c0/verificacion [200 OK, 1.13kB, 24ms]
+  √  responde 200
+  √  resultado = INTEGRA
+  √  verifica las 4 firmas
+
+└ 9. Línea de tiempo (oficial.bim11)
+  GET http://localhost:8080/api/v1/requerimientos/ad148890-6b0c-46e7-ba21-533be55234c0/historial [200 OK, 2.69kB, 30ms]
+  √  responde 200
+  √  los 7 pasos en orden
+  √  cada paso con usuario, órgano y fecha
+
+└ 10. Stock del almacén (jalm.sinte)
+  GET http://localhost:8080/api/v1/inventario/stock?size=50 [200 OK, 2.37kB, 18ms]
+  √  responde 200
+  √  lista el stock
+
+□ 2. Control de acceso (EQ-01)
+└ 401 sin token
+  GET http://localhost:8080/api/v1/requerimientos [401 Unauthorized, 438B, 8ms]
+  √  responde 401
+  √  codigo = NO_AUTENTICADO
+
+└ 403 otro rol registra (cmdte.bim11)
+  POST http://localhost:8080/api/v1/requerimientos [403 Forbidden, 410B, 10ms]
+  √  responde 403
+  √  codigo = SIN_PERMISO
+
+└ 404 otra División (jlog.2de)
+  GET http://localhost:8080/api/v1/requerimientos/ad148890-6b0c-46e7-ba21-533be55234c0 [404 Not Found, 430B, 15ms]
+  √  responde 404
+  √  codigo = NO_ENCONTRADO
+
+└ 404 otra unidad (oficial.bim21)
+  GET http://localhost:8080/api/v1/requerimientos/ad148890-6b0c-46e7-ba21-533be55234c0/historial [404 Not Found, 430B, 18ms]
+  √  responde 404
+
+□ 3. Conflictos 409
+└ 409 NIVEL_YA_FIRMADO (cmdte.bim11 firma de nuevo)
+  POST http://localhost:8080/api/v1/requerimientos/ad148890-6b0c-46e7-ba21-533be55234c0/firmas [409 Conflict, 434B, 21ms]
+  √  responde 409
+  √  codigo = NIVEL_YA_FIRMADO
+
+└ Registrar 500 ponchos (más que el stock)
+  POST http://localhost:8080/api/v1/requerimientos [201 Created, 1.23kB, 44ms]
+  √  responde 201
+
+└ Enviar ponchos
+  POST http://localhost:8080/api/v1/requerimientos/ea27ea89-11ed-4e96-80c0-70882382ac43/enviar [200 OK, 1.22kB, 53ms]
+  √  responde 200
+
+└ VB ponchos
+  POST http://localhost:8080/api/v1/requerimientos/ea27ea89-11ed-4e96-80c0-70882382ac43/firmas [201 Created, 1.23kB, 60ms]
+  √  responde 201
+
+└ Conformidad ponchos
+  POST http://localhost:8080/api/v1/requerimientos/ea27ea89-11ed-4e96-80c0-70882382ac43/firmas [201 Created, 1.23kB, 61ms]
+  √  responde 201
+
+└ Aprobación ponchos
+  POST http://localhost:8080/api/v1/requerimientos/ea27ea89-11ed-4e96-80c0-70882382ac43/firmas [201 Created, 1.21kB, 85ms]
+  √  responde 201
+
+└ 409 STOCK_INSUFICIENTE (despachar 500 ponchos)
+  POST http://localhost:8080/api/v1/requerimientos/ea27ea89-11ed-4e96-80c0-70882382ac43/despacho [409 Conflict, 553B, 25ms]
+  √  responde 409
+  √  codigo = STOCK_INSUFICIENTE
+
+└ El despacho fallido no cambia nada (sigue APROBADA)
+  GET http://localhost:8080/api/v1/requerimientos/ea27ea89-11ed-4e96-80c0-70882382ac43 [200 OK, 1.22kB, 23ms]
+  √  responde 200
+  √  estado = APROBADA
+
+□ 4. Documento y PDF verificable (002)
+└ Documento oficial (oficial.bim11)
+  GET http://localhost:8080/api/v1/requerimientos/ad148890-6b0c-46e7-ba21-533be55234c0/documento [200 OK, 2.51kB, 31ms]
+  √  responde 200
+  √  es el requerimiento con sus tres sellos
+
+└ Descargar el PDF y su código de verificación (auditor)
+  GET http://localhost:8080/api/v1/requerimientos/ad148890-6b0c-46e7-ba21-533be55234c0/documento.pdf [200 OK, 4.13kB, 89ms]
+  √  responde 200 con un PDF
+  √  el cuerpo empieza con la firma %PDF
+  √  trae el código de verificación
+
+└ La segunda descarga devuelve el mismo PDF
+  GET http://localhost:8080/api/v1/requerimientos/ad148890-6b0c-46e7-ba21-533be55234c0/documento.pdf [200 OK, 4.13kB, 35ms]
+  √  responde 200
+  √  mismo código de verificación
+
+└ Documento del acta (oficial.bim11)
+  GET http://localhost:8080/api/v1/requerimientos/ad148890-6b0c-46e7-ba21-533be55234c0/acta/documento [200 OK, 1.7kB, 31ms]
+  √  responde 200
+  √  es el acta con la diferencia
+
+└ PDF del acta con su propio código
+  GET http://localhost:8080/api/v1/requerimientos/ad148890-6b0c-46e7-ba21-533be55234c0/acta/documento.pdf [200 OK, 4.12kB, 84ms]
+  √  responde 200
+  √  código distinto del PDF del requerimiento
+
+└ 404 PDF de otra unidad (oficial.bim21)
+  GET http://localhost:8080/api/v1/requerimientos/ad148890-6b0c-46e7-ba21-533be55234c0/documento.pdf [404 Not Found, 430B, 15ms]
+  √  responde 404
+
+└ 401 PDF sin token
+  GET http://localhost:8080/api/v1/requerimientos/ad148890-6b0c-46e7-ba21-533be55234c0/documento.pdf [401 Unauthorized, 438B, 8ms]
+  √  responde 401
+
+□ 5. Reglas de aprobación (005)
+└ Catálogo de material de guerra
+  GET http://localhost:8080/api/v1/catalogo/items?categoria=MATERIAL_GUERRA [200 OK, 1.09kB, 11ms]
+  √  responde 200
+
+└ Registrar material de guerra
+  POST http://localhost:8080/api/v1/requerimientos [201 Created, 1.24kB, 68ms]
+  √  responde 201
+  √  estado = BORRADOR
+
+└ Enviar material de guerra (ya no se bloquea)
+  POST http://localhost:8080/api/v1/requerimientos/e64f48ef-5f05-46b8-8456-df45d146e69a/enviar [200 OK, 1.23kB, 37ms]
+  √  responde 200
+  √  estado = PENDIENTE_VB_UNIDAD
+
+└ VB material de guerra
+  POST http://localhost:8080/api/v1/requerimientos/e64f48ef-5f05-46b8-8456-df45d146e69a/firmas [201 Created, 1.24kB, 45ms]
+  √  responde 201
+  √  estado = PENDIENTE_CONFORMIDAD
+
+└ 404 el COLOGE aún no lo ve
+  POST http://localhost:8080/api/v1/requerimientos/e64f48ef-5f05-46b8-8456-df45d146e69a/firmas [404 Not Found, 430B, 19ms]
+  √  responde 404
+
+└ Conformidad material de guerra: va al COLOGE (RN03)
+  POST http://localhost:8080/api/v1/requerimientos/e64f48ef-5f05-46b8-8456-df45d146e69a/firmas [201 Created, 1.24kB, 53ms]
+  √  responde 201
+  √  estado = PENDIENTE_AUTORIZACION_COLOGE
+
+└ 422 el COLOGE rechaza sin motivo
+  POST http://localhost:8080/api/v1/requerimientos/e64f48ef-5f05-46b8-8456-df45d146e69a/firmas [422 Unprocessable Entity, 485B, 23ms]
+  √  responde 422
+
+└ Autorización del COLOGE (jlog.cologe)
+  POST http://localhost:8080/api/v1/requerimientos/e64f48ef-5f05-46b8-8456-df45d146e69a/firmas [201 Created, 1.24kB, 51ms]
+  √  responde 201
+  √  estado = PENDIENTE_APROBACION
+
+└ Aprobación del almacén (jalm.smge)
+  POST http://localhost:8080/api/v1/requerimientos/e64f48ef-5f05-46b8-8456-df45d146e69a/firmas [201 Created, 1.22kB, 43ms]
+  √  responde 201
+  √  estado = APROBADA
+
+└ Documento con el sello del COLOGE
+  GET http://localhost:8080/api/v1/requerimientos/e64f48ef-5f05-46b8-8456-df45d146e69a/documento [200 OK, 2.74kB, 30ms]
+  √  responde 200
+  √  cuatro sellos en orden
+
+└ Registrar intendencia de monto bajo
+  POST http://localhost:8080/api/v1/requerimientos [201 Created, 1.23kB, 42ms]
+  √  responde 201
+  √  estado = BORRADOR
+
+└ Enviar monto bajo
+  POST http://localhost:8080/api/v1/requerimientos/05272c89-45e3-43ca-b270-c19ca44033eb/enviar [200 OK, 1.22kB, 41ms]
+  √  responde 200
+  √  estado = PENDIENTE_VB_UNIDAD
+
+└ VB monto bajo
+  POST http://localhost:8080/api/v1/requerimientos/05272c89-45e3-43ca-b270-c19ca44033eb/firmas [201 Created, 1.22kB, 46ms]
+  √  responde 201
+  √  estado = PENDIENTE_CONFORMIDAD
+
+└ Conformidad monto bajo: aprobación automática (RN04)
+  POST http://localhost:8080/api/v1/requerimientos/05272c89-45e3-43ca-b270-c19ca44033eb/firmas [201 Created, 1.21kB, 53ms]
+  √  responde 201
+  √  estado = APROBADA
+
+└ El historial explica la regla
+  GET http://localhost:8080/api/v1/requerimientos/05272c89-45e3-43ca-b270-c19ca44033eb/historial [200 OK, 2.2kB, 24ms]
+  √  responde 200
+  √  accion = APROBACION_AUTOMATICA
+  √  indica que no hay firma de persona
+
+└ Despacho automática (almacenero.sinte)
+  POST http://localhost:8080/api/v1/requerimientos/05272c89-45e3-43ca-b270-c19ca44033eb/despacho [201 Created, 1.21kB, 54ms]
+  √  responde 201
+  √  estado = EN_TRANSITO
+
+□ 6. Reportes y administración (006)
+└ Login admin
+  POST http://localhost:8080/api/v1/auth/login [200 OK, 961B, 504ms]
+  √  responde 200
+  √  rol ADMINISTRADOR
+
+└ Panel del almacén (almacenero.sinte)
+  GET http://localhost:8080/api/v1/reportes/panel-almacen [200 OK, 6.64kB, 50ms]
+  √  responde 200
+  √  es su almacén
+  √  trae las cuatro secciones
+  √  una alerta por cada fila bajo su umbral
+  √  trae X-Instancia
+
+└ Resumen de mis solicitudes (cmdte.bim11)
+  GET http://localhost:8080/api/v1/reportes/resumen [200 OK, 581B, 23ms]
+  √  responde 200
+  √  su nivel es el visto bueno
+  √  respondidas = firmadas + rechazadas
+  √  el total suma los estados
+  √  trae X-Instancia
+
+└ 403 resumen para el almacenero
+  GET http://localhost:8080/api/v1/reportes/resumen [403 Forbidden, 410B, 8ms]
+  √  responde 403
+  √  trae X-Instancia
+
+└ 403 panel para el auditor
+  GET http://localhost:8080/api/v1/reportes/panel-almacen [403 Forbidden, 410B, 9ms]
+  √  responde 403
+
+└ 403 alta de ítem por el oficial
+  POST http://localhost:8080/api/v1/catalogo/items [403 Forbidden, 410B, 9ms]
+  √  responde 403
+
+└ Alta de ítem (admin)
+  POST http://localhost:8080/api/v1/catalogo/items [201 Created, 511B, 27ms]
+  √  responde 201
+  √  queda activo
+
+└ 409 CODIGO_DUPLICADO (admin)
+  POST http://localhost:8080/api/v1/catalogo/items [409 Conflict, 463B, 14ms]
+  √  responde 409
+  √  CODIGO_DUPLICADO
+
+└ 422 el código no se edita (admin)
+  PATCH http://localhost:8080/api/v1/catalogo/items/bc60ae63-97d1-46fb-9dbb-6d1671dfa4ad [422 Unprocessable Entity, 510B, 9ms]
+  √  responde 422
+  √  CAMPO_NO_EDITABLE
+
+└ Editar el valor (admin)
+  PATCH http://localhost:8080/api/v1/catalogo/items/bc60ae63-97d1-46fb-9dbb-6d1671dfa4ad [200 OK, 506B, 27ms]
+  √  responde 200
+  √  valor nuevo
+
+└ Desactivar (admin)
+  POST http://localhost:8080/api/v1/catalogo/items/bc60ae63-97d1-46fb-9dbb-6d1671dfa4ad/desactivar [200 OK, 507B, 24ms]
+  √  responde 200
+  √  queda desactivado
+
+└ El ítem desactivado ya no se lista (oficial.bim11)
+  GET http://localhost:8080/api/v1/catalogo/items?categoria=INTENDENCIA [200 OK, 2.24kB, 17ms]
+  √  responde 200
+  √  no aparece
+
+┌─────────────────────────┬────────────────────┬───────────────────┐
+│                         │           executed │            failed │
+├─────────────────────────┼────────────────────┼───────────────────┤
+│              iterations │                  1 │                 0 │
+├─────────────────────────┼────────────────────┼───────────────────┤
+│                requests │                 69 │                 0 │
+├─────────────────────────┼────────────────────┼───────────────────┤
+│            test-scripts │                 69 │                 0 │
+├─────────────────────────┼────────────────────┼───────────────────┤
+│      prerequest-scripts │                  1 │                 0 │
+├─────────────────────────┼────────────────────┼───────────────────┤
+│              assertions │                138 │                 0 │
+├─────────────────────────┴────────────────────┴───────────────────┤
+│ total run duration: 13s                                          │
+├──────────────────────────────────────────────────────────────────┤
+│ total data received: 68.67kB (approx)                            │
+├──────────────────────────────────────────────────────────────────┤
+│ average response time: 112ms [min: 8ms, max: 569ms, s.d.: 177ms] │
+└──────────────────────────────────────────────────────────────────┘
