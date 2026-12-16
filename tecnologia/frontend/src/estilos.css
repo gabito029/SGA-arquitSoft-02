@@ -1092,6 +1092,7 @@ button:disabled,
 .documento__tabla td:last-child {
   font-family: var(--fuente-mono);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 /* --- Stock y Verificar PDF (rediseño Stitch) --- */
