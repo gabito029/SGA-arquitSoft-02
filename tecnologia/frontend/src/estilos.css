@@ -1094,6 +1094,63 @@ button:disabled,
   font-variant-numeric: tabular-nums;
 }
 
+/* --- Stock y Verificar PDF (rediseño Stitch) --- */
+.tabla-contenedor {
+  border-radius: var(--radio-md);
+}
+
+.verificar .formulario {
+  max-width: 680px;
+}
+
+.verificar .verificar__intro {
+  max-width: 680px;
+  margin-bottom: var(--espacio-lg);
+}
+
+.tabla .celda--numero {
+  text-align: right;
+}
+
+.zona-archivo {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 24px 16px;
+  border: 2px dashed var(--color-borde-campo);
+  border-radius: var(--radio-md);
+  background: var(--color-arena-suave);
+  text-align: center;
+}
+
+.zona-archivo svg {
+  color: var(--color-primario);
+}
+
+.zona-archivo p {
+  margin: 0;
+}
+
+.zona-archivo input[type='file'] {
+  max-width: 100%;
+  font: inherit;
+  font-size: 0.875rem;
+}
+
+.verificar__pie {
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-borde);
+}
+
+.verificar__nota {
+  color: var(--color-texto-suave);
+  font-size: 0.8rem;
+}
+
 .boton--peligro {
   border-color: var(--color-error);
   color: var(--color-error);

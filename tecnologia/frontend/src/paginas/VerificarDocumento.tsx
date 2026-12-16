@@ -1,7 +1,7 @@
 // Verificar un PDF (incremento 002, US5: FR-016 a FR-019; EQ-02). El usuario elige el PDF que
 // recibió y el sistema responde si es Auténtico o Alterado, con el motivo, el código, el
 // requerimiento y los sellos que contiene.
-import { ArrowLeft, ShieldCheck, ShieldExclamationPoint, Upload } from 'lucide-react';
+import { ArrowLeft, FileUp, ShieldCheck, ShieldExclamationPoint, Upload } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ErrorApi } from '../api/cliente';
@@ -89,7 +89,7 @@ export function VerificarDocumento() {
   }
 
   return (
-    <main className="contenedor">
+    <main className="contenedor contenedor--ancho verificar">
       <Link className="volver" to="/bandeja">
         <ArrowLeft size={16} />
         Volver a la bandeja
@@ -99,7 +99,7 @@ export function VerificarDocumento() {
         <ShieldCheck />
         Verificar PDF
       </h2>
-      <p>
+      <p className="barra__subtitulo verificar__intro">
         Suba un PDF emitido por el SGA para comprobar que es auténtico: que no cambió ni un byte
         desde su emisión y que las firmas que contiene siguen íntegras.
       </p>
@@ -107,18 +107,23 @@ export function VerificarDocumento() {
         <label htmlFor="archivo-pdf" className="campo__etiqueta">
           Archivo PDF (máximo 5 MB)
         </label>
-        <input
-          id="archivo-pdf"
-          type="file"
-          accept="application/pdf,.pdf"
-          aria-invalid={error ? true : undefined}
-          onChange={(e) => {
-            setArchivo(e.target.files?.[0] ?? null);
-            setError(null);
-            setVerificacion(null);
-          }}
-        />
-        <div className="formulario__acciones">
+        <div className="zona-archivo">
+          <FileUp size={32} aria-hidden />
+          <p>Seleccione el requerimiento o el acta firmada en formato PDF desde su equipo.</p>
+          <input
+            id="archivo-pdf"
+            type="file"
+            accept="application/pdf,.pdf"
+            aria-invalid={error ? true : undefined}
+            onChange={(e) => {
+              setArchivo(e.target.files?.[0] ?? null);
+              setError(null);
+              setVerificacion(null);
+            }}
+          />
+        </div>
+        <div className="formulario__acciones verificar__pie">
+          <span className="verificar__nota">Se comprueban la huella SHA-256 y cada firma digital.</span>
           <button type="submit" className="boton" disabled={enviando}>
             <Upload size={18} />
             {enviando ? 'Verificando…' : 'Verificar'}

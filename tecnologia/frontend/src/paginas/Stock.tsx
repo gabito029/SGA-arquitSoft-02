@@ -42,7 +42,7 @@ export function Stock() {
   const totalPaginas = datos ? Math.max(1, Math.ceil(datos.total / datos.size)) : 1;
 
   return (
-    <main className="contenedor">
+    <main className="contenedor contenedor--ancho">
       <Link className="volver" to="/bandeja">
         <ArrowLeft size={16} />
         Volver a la bandeja
@@ -54,6 +54,7 @@ export function Stock() {
             <Warehouse size={24} />
             <h2>Stock del almacén</h2>
           </div>
+          <p className="barra__subtitulo">Existencias registradas de cada ítem en su almacén.</p>
         </div>
       </div>
       {error ? <Mensaje tipo="error">{error}</Mensaje> : null}
@@ -61,20 +62,24 @@ export function Stock() {
       {datos && datos.items.length === 0 ? <p>El almacén no tiene stock registrado.</p> : null}
       {datos && datos.items.length > 0 ? (
         <div className="tabla-contenedor">
-          <table className="tabla">
+          <table className="tabla tabla--inventario">
             <thead>
               <tr>
                 <th scope="col">Código</th>
                 <th scope="col">Ítem</th>
-                <th scope="col">Cantidad</th>
+                <th scope="col" className="celda--numero">
+                  Cantidad
+                </th>
               </tr>
             </thead>
             <tbody>
               {datos.items.map((s) => (
                 <tr key={s.item.id}>
-                  <td>{s.item.codigo}</td>
+                  <td className="celda--codigo">{s.item.codigo}</td>
                   <td>{s.item.nombre}</td>
-                  <td>{cantidadConUnidad(s.cantidad, s.item.unidad_medida)}</td>
+                  <td className="celda--numero">
+                    {cantidadConUnidad(s.cantidad, s.item.unidad_medida)}
+                  </td>
                 </tr>
               ))}
             </tbody>
