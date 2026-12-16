@@ -28,9 +28,14 @@ test('el almacenero ve lo aprobado en su panel, lo despacha y lo ve en sus despa
   }
 
   const almacenero = await iniciarSesion(browser, 'almacenero.sinte');
-  await expect(almacenero.getByRole('heading', { name: 'Alertas de stock' })).toBeVisible();
+  // Su pantalla inicial es el panel, con PANEL como primera pestaña marcada como activa.
+  const menu = almacenero.getByRole('navigation', { name: 'Menú principal' });
+  await expect(menu.getByRole('link').first()).toHaveText('Panel');
+  await expect(menu.getByRole('link', { name: 'Panel' })).toHaveAttribute('aria-current', 'page');
+  await expect(almacenero.getByRole('list', { name: 'Indicadores del almacén' })).toBeVisible();
+  await expect(almacenero.getByRole('region', { name: 'Stock' })).toBeVisible();
   const porDespachar = almacenero.getByRole('region', { name: 'Por despachar' });
-  await porDespachar.getByRole('link', { name: codigo, exact: true }).click();
+  await porDespachar.getByRole('link', { name: `Ver detalle de ${codigo}`, exact: true }).click();
   await expect(fichaSolicitud(almacenero)).toContainText(codigo);
   await almacenero.getByLabel(/^INT-001 — .*solicitado/).fill('1');
   await almacenero.getByRole('button', { name: 'Confirmar despacho' }).click();
@@ -40,12 +45,14 @@ test('el almacenero ve lo aprobado en su panel, lo despacha y lo ve en sus despa
     .click();
   await expect(fichaSolicitud(almacenero)).toContainText('Despachada');
 
-  await almacenero.getByRole('link', { name: 'Panel' }).click();
+  await menu.getByRole('link', { name: 'Panel' }).click();
   await almacenero.getByRole('button', { name: 'Actualizar' }).click();
   const despachos = almacenero.getByRole('region', { name: 'Despachos recientes' });
   await expect(despachos.getByRole('link', { name: codigo, exact: true })).toBeVisible();
   await expect(
-    almacenero.getByRole('region', { name: 'Por despachar' }).getByRole('link', { name: codigo }),
+    almacenero
+      .getByRole('region', { name: 'Por despachar' })
+      .getByRole('link', { name: `Ver detalle de ${codigo}` }),
   ).toHaveCount(0);
   await cerrar(almacenero);
 });

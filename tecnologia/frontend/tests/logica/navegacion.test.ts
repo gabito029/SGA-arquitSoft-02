@@ -16,10 +16,10 @@ describe('menuPorRol', () => {
     expect(menuPorRol('ADMINISTRADOR').map((o) => o.ruta)).toEqual(['/items', '/verificar']);
   });
 
-  it('el almacenero ve su panel y el stock', () => {
+  it('el almacenero ve su panel como primera pestaña y el stock', () => {
     expect(menuPorRol('ALMACENERO').map((o) => o.ruta)).toEqual([
-      '/bandeja',
       '/panel-almacen',
+      '/bandeja',
       '/stock',
       '/verificar',
     ]);

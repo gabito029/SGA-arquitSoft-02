@@ -29,12 +29,12 @@ export function menuPorRol(rol: Rol): OpcionMenu[] {
       { ruta: '/verificar', etiqueta: 'Verificar PDF' },
     ];
   }
-  const opciones: OpcionMenu[] = [{ ruta: '/bandeja', etiqueta: 'Bandeja' }];
+  // El almacenero tiene su panel como primera pestaña: es su pantalla inicial (HU14).
+  const opciones: OpcionMenu[] =
+    rol === 'ALMACENERO' ? [{ ruta: RUTA_PANEL, etiqueta: 'Panel' }] : [];
+  opciones.push({ ruta: '/bandeja', etiqueta: 'Bandeja' });
   if (rol === 'OFICIAL_LOGISTICA') {
     opciones.push({ ruta: '/solicitudes/nueva', etiqueta: 'Nueva solicitud' });
-  }
-  if (rol === 'ALMACENERO') {
-    opciones.push({ ruta: RUTA_PANEL, etiqueta: 'Panel' });
   }
   if (ROLES_ALMACEN.includes(rol)) {
     opciones.push({ ruta: '/stock', etiqueta: 'Stock' });
