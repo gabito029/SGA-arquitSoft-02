@@ -71,6 +71,18 @@ describe('PanelAlmacen', () => {
     expect(filas[1]).toHaveTextContent('INT-002');
     expect(filas[1]).not.toHaveClass('fila--alerta');
     expect(within(filas[1]).queryByText('Stock bajo')).not.toBeInTheDocument();
+    // Justo en el umbral: aviso visual "En el umbral" (no es stock bajo, RF09).
+    expect(filas[1]).toHaveClass('fila--limite');
+    expect(within(filas[1]).getByText('En el umbral')).toBeInTheDocument();
+
+    // Aviso de stock bajo arriba, con los datos reales de las alertas.
+    expect(screen.getByText('Stock bajo el umbral:').closest('.aviso-critico')).toHaveTextContent(
+      'INT-001 Ración de campaña (quedan 4 unidades; umbral 10)',
+    );
+    const inventario = screen.getByRole('region', { name: 'Estado del inventario' });
+    expect(inventario).toHaveTextContent('Óptimo0 ítems (0 %)');
+    expect(inventario).toHaveTextContent('En el umbral1 ítem (50 %)');
+    expect(inventario).toHaveTextContent('Bajo umbral1 ítem (50 %)');
 
     const porDespachar = screen.getByRole('region', { name: 'Por despachar' });
     expect(porDespachar).toHaveTextContent('REQ-2026-000012');
@@ -103,6 +115,10 @@ describe('PanelAlmacen', () => {
     ).toBeInTheDocument();
     expect(screen.getByText('Todavía no hay despachos.')).toBeInTheDocument();
     expect(screen.getByText('ningún material en alerta')).toBeInTheDocument();
+    expect(document.querySelector('.aviso-critico')).toBeNull();
+    expect(screen.getByRole('region', { name: 'Estado del inventario' })).toHaveTextContent(
+      'En el umbral1 ítem (100 %)',
+    );
     const tarjetas = within(
       screen.getByRole('list', { name: 'Indicadores del almacén' }),
     ).getAllByRole('listitem');
@@ -119,8 +135,8 @@ describe('PanelAlmacen', () => {
     );
     renderizar();
     const porDespachar = await screen.findByRole('region', { name: 'Por despachar' });
-    expect(porDespachar).toHaveTextContent('BIM-11 · —');
-    expect(porDespachar).toHaveTextContent('Aprobada —');
+    expect(porDespachar.querySelector('.pendientes__monto')).toHaveTextContent('—');
+    expect(porDespachar).toHaveTextContent('Unidad BIM-11 · Aprobada —');
   });
 
   it('avisa si el almacenero no tiene almacén', async () => {

@@ -40,3 +40,22 @@ export function despachosDeHoy(
     );
   }).length;
 }
+
+export type NivelStock = 'bajo' | 'limite' | 'optimo';
+
+/**
+ * Nivel visual de una línea: "bajo" lo decide el backend (RF09: por debajo del umbral); "límite"
+ * es solo un aviso visual cuando la cantidad es justo el umbral; el resto, "óptimo".
+ */
+export function nivelDe(s: LineaStockPanel): NivelStock {
+  if (s.bajo_umbral) return 'bajo';
+  if (s.umbral > 0 && s.cantidad <= s.umbral) return 'limite';
+  return 'optimo';
+}
+
+/** Cuántas líneas hay en cada nivel, para la distribución del inventario. */
+export function distribucionNiveles(stock: readonly LineaStockPanel[]): Record<NivelStock, number> {
+  const cuenta: Record<NivelStock, number> = { bajo: 0, limite: 0, optimo: 0 };
+  for (const s of stock) cuenta[nivelDe(s)] += 1;
+  return cuenta;
+}
