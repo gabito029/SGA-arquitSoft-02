@@ -36,7 +36,9 @@ export function Encabezado() {
         className="encabezado__marca"
         aria-label="SGA: ir a la pantalla inicial"
       >
-        <Shield size={22} />
+        <span className="encabezado__escudo" aria-hidden>
+          <Shield size={20} />
+        </span>
         <strong>SGA</strong>
         <small>Gestión de Almacén</small>
       </Link>
