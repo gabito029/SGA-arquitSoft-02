@@ -614,7 +614,14 @@ button:disabled,
   padding: 32px var(--espacio);
   /* Franja oliva arriba: la identidad queda sobre ella y el formulario la monta a la mitad. */
   background:
-    linear-gradient(180deg, var(--color-primario) 0, var(--color-primario) 240px, transparent 240px),
+    linear-gradient(
+      180deg,
+      var(--color-cabecera) 0,
+      var(--color-cabecera) 238px,
+      var(--color-acento) 238px,
+      var(--color-acento) 240px,
+      transparent 240px
+    ),
     var(--color-fondo);
 }
 
@@ -633,28 +640,54 @@ button:disabled,
 .ingreso__emblema {
   display: inline-grid;
   place-items: center;
-  width: 64px;
-  height: 64px;
+  width: 56px;
+  height: 56px;
   margin-bottom: 8px;
   border: 2px solid var(--color-acento);
   border-radius: 50%;
-  background: var(--color-primario-oscuro);
-  color: var(--color-acento);
+  background: var(--color-primario);
+  color: var(--color-sobre-primario);
 }
 
 .ingreso__identidad h1 {
   margin: 0;
   color: var(--color-sobre-primario);
-  font-size: 1.6rem;
-  letter-spacing: 0.3em;
+  font-size: 1.75rem;
+  letter-spacing: 0.08em;
 }
 
 .ingreso__identidad p {
   margin: 2px 0 0;
   color: var(--color-sobre-primario-suave);
-  font-size: 0.8rem;
-  letter-spacing: 0.12em;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
+}
+
+.ingreso .formulario {
+  border-top-color: var(--color-primario);
+}
+
+.ingreso .formulario__titulo {
+  font-size: 1.25rem;
+}
+
+.ingreso__nota {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 16px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-borde);
+  color: var(--color-texto-suave);
+  font-size: 0.8rem;
+}
+
+.ingreso__nota svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: var(--color-primario);
 }
 
 /* El panel de ingreso es angosto: una sola columna también en escritorio. */
