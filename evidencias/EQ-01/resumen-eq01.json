@@ -1,6 +1,6 @@
 {
   "escenario": "EQ-01 control de acceso (incrementos 001, 005, 006 y 007)",
-  "generado_en": "2026-12-15T23:02:16+00:00",
+  "generado_en": "2026-12-16T11:04:32+00:00",
   "casos": 900,
   "cumplidos": 900,
   "porcentaje": 100.0,
