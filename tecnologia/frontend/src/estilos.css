@@ -767,14 +767,15 @@ button:disabled,
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 10px 12px;
+  padding: 10px 14px;
   border: 1px solid var(--color-borde);
-  border-left: 4px solid currentColor;
-  border-radius: var(--radio);
+  border-left: 3px solid currentColor;
+  border-radius: var(--radio-md);
   background: var(--color-superficie);
 }
 
 .resumen__cantidad {
+  font-family: var(--fuente-titulos);
   font-size: 1.5rem;
   font-weight: 700;
   line-height: 1;
@@ -862,10 +863,47 @@ button:disabled,
 .pendiente {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  font-size: 0.875rem;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: var(--radio);
+  background: var(--color-primario);
+  color: var(--color-sobre-primario);
+  font-size: 0.85rem;
   font-weight: 600;
-  color: var(--color-acento-texto);
+  white-space: nowrap;
+}
+
+/* --- Bandeja (rediseño Stitch): filtros en tarjeta, tabla enmarcada y códigos en mono --- */
+.filtros-tarjeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 16px;
+  margin-bottom: var(--espacio-lg);
+  padding: 16px;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-md);
+  background: var(--color-superficie);
+}
+
+.filtros-tarjeta .filtros {
+  flex: 1 1 220px;
+  margin-bottom: 0;
+}
+
+.bandeja .tabla--bandeja td a {
+  font-family: var(--fuente-mono);
+  font-weight: 500;
+}
+
+.bandeja .tabla--bandeja td:nth-child(3),
+.bandeja .tabla--bandeja td:nth-child(4) {
+  font-family: var(--fuente-mono);
+  font-size: 0.875rem;
+}
+
+.bandeja .tabla--bandeja td::before {
+  font-family: var(--fuente);
 }
 
 /* Bandeja (T101): en celular cada fila es una tarjeta con la etiqueta de cada dato. */
@@ -887,7 +925,7 @@ button:disabled,
   padding: 4px 0;
   border: 1px solid var(--color-borde);
   border-left: 4px solid var(--color-primario);
-  border-radius: var(--radio);
+  border-radius: var(--radio-md);
   background: var(--color-superficie);
   box-shadow: var(--sombra);
 }
@@ -1314,8 +1352,17 @@ button:disabled,
 
 @media (min-width: 768px) {
   .tabla--bandeja {
-    border: 1px solid var(--color-borde);
     background: var(--color-superficie);
+  }
+
+  .tabla-marco {
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-md);
+    overflow: hidden;
+  }
+
+  .tabla-marco .tabla tr:last-child td {
+    border-bottom: 0;
   }
 
   .tabla--bandeja thead {
