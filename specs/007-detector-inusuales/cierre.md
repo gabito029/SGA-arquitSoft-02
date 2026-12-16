@@ -25,7 +25,7 @@ para no perder decimales en los motivos por monto (data-model.md actualizado).
 | SC-001 avisa a los inusuales y no a los habituales | Cumple: 40 de 40 inusuales con aviso, 0 de 200 habituales | `evidencias/IA/informe.md` |
 | SC-002 igual con detector, sin modelo y fallando | Cumple (pruebas de US2) | `tests/integracion/` |
 | SC-003 precisión ≥ 0,80 | **Cumple**: precisión 1,00, exhaustividad 1,00 (240 casos, semilla 4242) | `evidencias/IA/metricas.json` |
-| SC-004 detalle y envío p95 < 2 s con 20 VU | **Pendiente**: el script está listo (`tecnologia/pruebas/k6/eq04_007_detalle.js`), pero no se ejecutó porque necesita la contraseña de demostración y auto mode bloqueó leerla del `.env` | — |
+| SC-004 detalle y envío p95 < 2 s con 20 VU | **Cumple**: p95 343,6 ms (detalle 136,52 ms; envío 232,17 ms), 0 % de errores en 7 497 peticiones; ejecutado por la autora el 2026-12-16 | `evidencias/EQ-04/007-detalle/` |
 | SC-005 sin salida a la red | Cumple: ningún cliente HTTP (`httpx`, `requests`, `urllib`, `aiohttp`, `socket`) en `app/modules/rules/`; la única dependencia nueva es scikit-learn, que no hace llamadas de red | revisión de código |
 | SC-006 reentrena en < 1 min y persiste | Cumple: 462 líneas en 2,3 s; `detector.joblib` siguió en el volumen tras recrear el contenedor; `--si-no-existe` no reentrena si ya hay modelo | quickstart §5 |
 | SC-007 motivos claros con promedio y pedido | Cumple: "Pide 12 veces más que el promedio de su unidad para este ítem (promedio: 11; pedido: 135)." | `evidencias/IA/informe.md` |
@@ -39,12 +39,11 @@ para no perder decimales en los motivos por monto (data-model.md actualizado).
 
 ## Lo no implementado o pendiente
 
-- **SC-004 (k6 local)**: falta ejecutarlo. Con la contraseña de demostración definida:
-  `cd tecnologia/pruebas && k6 run -e CONTRASENA=... --summary-export ../../evidencias/EQ-04/007-detalle/k6-resumen.json k6/eq04_007_detalle.js`
+- Nada del alcance de 007. SC-004 se ejecutó en local el 2026-12-16 (el JSON de resumen no se
+  guardó porque la carpeta no existía; queda la salida de consola en `k6-salida.txt`).
 
 ## Lo que espera a la autora
 
-- Ejecutar SC-004 (arriba).
 - Fusionar `007-detector-inusuales` a `main` y desplegar. La migración 0007 y el volumen
   `modelos_ia` se aplican con el despliegue; el entrypoint entrena el modelo al arrancar si no existe.
 
