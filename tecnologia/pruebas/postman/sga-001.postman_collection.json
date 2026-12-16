@@ -2755,7 +2755,7 @@
                   "pm.test('responde 200', () => pm.response.to.have.status(200));",
                   "const aviso = pm.response.json().aviso_inusual;",
                   "pm.test('trae el aviso', () => pm.expect(aviso).to.be.an('object'));",
-                  "pm.test('marca INT-001 con un motivo en lenguaje claro', () => { pm.expect(aviso.items[0].codigo).to.eql('INT-001'); pm.expect(aviso.items[0].motivo).to.match(/^Pide \\d+ veces más que el promedio de su unidad/); });",
+                  "pm.test('marca INT-001 con un motivo en lenguaje claro', () => { pm.expect(aviso.items[0].codigo).to.eql('INT-001'); pm.expect(aviso.items[0].motivo).to.match(/^Pide [\\d,]+ veces más que el promedio de su unidad/); });",
                   "pm.test('solo informa: puede firmar y rechazar', () => pm.expect(pm.response.json().acciones_disponibles).to.include.members(['FIRMAR','RECHAZAR']));"
                 ]
               }

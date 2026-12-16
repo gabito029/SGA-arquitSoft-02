@@ -14,7 +14,7 @@ import argparse
 import sys
 import time
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert as insert_pg
 from sqlalchemy.orm import Session
 
@@ -55,7 +55,8 @@ def sumar_aprobadas(sesion: Session, lectura: LecturaPedidosAprobados) -> int:
     ]
     if not filas:
         return 0
-    resultado = sesion.execute(
+    antes = _contar(sesion)
+    sesion.execute(
         insert_pg(HistorialPedidoModelo)
         .values(filas)
         .on_conflict_do_nothing(
@@ -63,7 +64,16 @@ def sumar_aprobadas(sesion: Session, lectura: LecturaPedidosAprobados) -> int:
             index_where=HistorialPedidoModelo.requerimiento_id.is_not(None),
         )
     )
-    return resultado.rowcount or 0
+    # rowcount no es fiable con ON CONFLICT en psycopg (devuelve -1): se cuenta antes y después.
+    return _contar(sesion) - antes
+
+
+def _contar(sesion: Session) -> int:
+    return sesion.execute(
+        select(func.count())
+        .select_from(HistorialPedidoModelo)
+        .where(HistorialPedidoModelo.origen == "SOLICITUD")
+    ).scalar_one()
 
 
 def leer_historial(sesion: Session) -> list[LineaPedido]:

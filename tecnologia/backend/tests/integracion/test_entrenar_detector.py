@@ -35,7 +35,9 @@ def test_si_no_existe_no_reentrena(modelo_detector, capsys):
     assert (modelo_detector / NOMBRE_ARCHIVO).stat().st_mtime_ns == antes
 
 
-def test_suma_las_aprobadas_y_no_las_rechazadas_ni_duplica(cliente, login, motor, modelo_detector):
+def test_suma_las_aprobadas_y_no_las_rechazadas_ni_duplica(
+    cliente, login, motor, modelo_detector, capsys
+):
     crear_aprobada(cliente, login, cuerpo(("INT-001", 10), ("INT-002", 5)))
     rechazada = crear_enviada(cliente, login, cuerpo(("INT-003", 7)))
     assert (
@@ -46,7 +48,9 @@ def test_suma_las_aprobadas_y_no_las_rechazadas_ni_duplica(cliente, login, motor
 
     assert entrenar.ejecutar() == 0
     assert lineas(motor, "SOLICITUD") == 2
+    assert "(2 líneas nuevas" in capsys.readouterr().out
     assert entrenar.ejecutar() == 0
+    assert "(0 líneas nuevas" in capsys.readouterr().out
     assert lineas(motor, "SOLICITUD") == 2  # no duplica al repetir
     assert AlmacenModelo(modelo_detector).cargar()["lineas"] == LINEAS_SEMILLA + 2
 

@@ -17,7 +17,7 @@ describe('aviso de pedido inusual (HU16, RF15)', () => {
     const aviso = (await detalle(id, 'cmdte.bim11')).aviso_inusual;
     expect(aviso).not.toBeNull();
     expect(aviso.items[0].codigo).toBe('INT-001');
-    expect(aviso.items[0].motivo).toMatch(/^Pide \d+ veces más que el promedio de su unidad/);
+    expect(aviso.items[0].motivo).toMatch(/^Pide [\d,]+ veces más que el promedio de su unidad/);
     expect((await detalle(id, 'oficial.bim11')).aviso_inusual).toBeNull();
   });
 
