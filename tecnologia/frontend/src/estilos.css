@@ -360,9 +360,10 @@ button:disabled,
   align-items: flex-start;
   gap: 10px;
   margin: 16px 0;
-  padding: 12px 14px;
-  border-radius: var(--radio);
-  border-left: 4px solid var(--color-info);
+  padding: 16px 20px;
+  border: 1px solid var(--color-acento);
+  border-left: 4px solid var(--color-acento);
+  border-radius: var(--radio-md);
   background: var(--color-info-fondo);
   color: var(--color-texto);
 }
@@ -375,7 +376,10 @@ button:disabled,
 
 .aviso-inusual__titulo {
   margin: 0 0 4px;
-  font-size: 1rem;
+  font-family: var(--fuente);
+  font-size: 0.85rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   color: var(--color-info);
 }
 
@@ -995,6 +999,75 @@ button:disabled,
   border: 1px solid var(--color-borde);
   border-radius: var(--radio);
   background: var(--color-arena-suave);
+}
+
+/* --- Detalle (rediseño Stitch): ficha, secciones en tarjeta y códigos en mono --- */
+.detalle .ficha {
+  border-top-width: 4px;
+}
+
+.detalle .ficha__codigo {
+  font-family: var(--fuente-mono);
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.detalle .ficha__datos {
+  padding-top: 12px;
+  border-top: 1px solid var(--color-borde);
+  font-size: 0.9rem;
+}
+
+.detalle .ficha__monto {
+  color: var(--color-texto);
+  font-weight: 600;
+}
+
+.detalle .ficha__monto .mono {
+  font-size: 1.05rem;
+}
+
+.detalle .seccion {
+  padding: var(--espacio-lg);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-md);
+  background: var(--color-superficie);
+}
+
+.detalle .seccion > h3 {
+  font-size: 1.05rem;
+}
+
+.detalle .lista__fila code {
+  font-weight: 500;
+}
+
+.detalle > article > .acciones {
+  margin-top: var(--espacio);
+  padding: 16px var(--espacio-lg);
+  background: var(--color-superficie);
+}
+
+.detalle .seccion .acciones {
+  margin-top: 12px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.documento__tabla td:first-child,
+.documento__tabla td:last-child {
+  font-family: var(--fuente-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.boton--peligro {
+  border-color: var(--color-error);
+  color: var(--color-error);
+}
+
+.boton--peligro:hover:not(:disabled) {
+  background: var(--color-error-fondo);
 }
 
 /* Firmas como sellos: nivel, cargo, fecha, hora y huella abreviada. */

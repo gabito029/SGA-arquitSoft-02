@@ -308,7 +308,7 @@ export function DetalleSolicitud() {
   const tieneActa = firmas.some((f) => f.nivel === 'ACTA_RECEPCION');
 
   return (
-    <main className="contenedor">
+    <main className="contenedor detalle">
       <Link className="volver" to="/bandeja">
         <ArrowLeft size={16} />
         Volver a la bandeja
@@ -322,7 +322,8 @@ export function DetalleSolicitud() {
               Requerimiento · {req.categoria === 'INTENDENCIA' ? 'Intendencia' : 'Material de guerra'}
             </p>
             <h2 className="ficha__titulo">
-              {req.codigo} <EstadoEtiqueta estado={req.estado} />
+              <span className="ficha__codigo">{req.codigo}</span>{' '}
+              <EstadoEtiqueta estado={req.estado} />
             </h2>
             <ul className="ficha__datos">
               <li>
@@ -336,9 +337,9 @@ export function DetalleSolicitud() {
                 </li>
               ) : null}
               {req.monto_total ? (
-                <li>
+                <li className="ficha__monto">
                   <Coins size={16} />
-                  Monto: {formatoSoles(req.monto_total)}
+                  Monto: <span className="mono">{formatoSoles(req.monto_total)}</span>
                 </li>
               ) : null}
             </ul>
@@ -356,9 +357,11 @@ export function DetalleSolicitud() {
                 <li key={i.item.id} className="lista__fila">
                   <span className="item__nombre">
                     <Package size={16} />
-                    {i.item.codigo} — {i.item.nombre}
+                    <code>{i.item.codigo}</code> — {i.item.nombre}
                   </span>
-                  <strong>{cantidadConUnidad(i.cantidad_solicitada, i.item.unidad_medida)}</strong>
+                  <strong className="mono">
+                    {cantidadConUnidad(i.cantidad_solicitada, i.item.unidad_medida)}
+                  </strong>
                   <NotaItemInusual motivo={motivoInusual(req, i.item.id)} />
                   {i.cantidad_despachada != null || i.cantidad_recibida != null || i.observacion ? (
                     <span className="item__detalle">
@@ -402,7 +405,7 @@ export function DetalleSolicitud() {
             {puede(req, 'RECHAZAR') ? (
               <button
                 type="button"
-                className="boton--secundario"
+                className="boton--secundario boton--peligro"
                 disabled={enviando}
                 onClick={() => {
                   setRevisado(false);
