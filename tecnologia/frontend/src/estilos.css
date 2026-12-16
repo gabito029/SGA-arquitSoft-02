@@ -1330,23 +1330,271 @@ button:disabled,
   }
 }
 
-/* Panel del almacenero (006): alertas de stock y filas bajo umbral. */
-.lista-alertas,
-.lista-despachos {
-  list-style: none;
-  padding: 0;
-  display: grid;
-  gap: 0.4rem;
+/* --- Panel del almacenero (006, HU14): tablero con indicadores, stock y despachos --- */
+.contenedor--ancho {
+  max-width: 1200px;
 }
-.lista-alertas li {
+
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0 0 calc(var(--espacio) * 1.5);
+  padding: 0;
+  list-style: none;
+}
+
+.kpi {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    'valor icono'
+    'etiqueta etiqueta'
+    'nota nota';
+  align-items: center;
+  gap: 2px 8px;
+  padding: 14px 16px;
+  border: 1px solid var(--color-borde);
+  border-top: 4px solid var(--kpi-color, var(--color-primario));
+  border-radius: var(--radio);
+  background: var(--color-superficie);
+  box-shadow: var(--sombra);
+}
+
+.kpi__icono {
+  grid-area: icono;
+  display: inline-flex;
+  padding: 8px;
+  border-radius: 50%;
+  background: var(--kpi-fondo, var(--color-primario-suave));
+  color: var(--kpi-color, var(--color-primario));
+}
+
+.kpi__valor {
+  grid-area: valor;
+  color: var(--kpi-color, var(--color-primario));
+  font-size: 2.25rem;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.kpi__etiqueta {
+  grid-area: etiqueta;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.kpi__nota {
+  grid-area: nota;
+  color: var(--color-texto-suave);
+  font-size: 0.8rem;
+}
+
+.kpi--alerta {
+  --kpi-color: var(--color-error);
+  --kpi-fondo: var(--color-error-fondo);
+  background: var(--color-error-fondo);
+}
+
+.kpi--correcto {
+  --kpi-color: var(--color-exito);
+  --kpi-fondo: var(--color-exito-fondo);
+}
+
+.kpi--pendiente {
+  --kpi-color: var(--color-aviso);
+  --kpi-fondo: var(--color-aviso-fondo);
+}
+
+.tablero {
+  display: grid;
+  /* minmax(0, …): la tabla de stock se desplaza dentro de su caja y no ensancha la página. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--espacio) * 1.5);
+}
+
+.tablero__bloque,
+.tablero__lateral {
+  min-width: 0;
+}
+
+.tablero__lateral {
+  display: grid;
+  align-content: start;
+  gap: calc(var(--espacio) * 1.5);
+}
+
+.tablero__bloque h3 {
+  margin: 0 0 10px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--color-acento);
+  font-size: 0.85rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.tablero__nota,
+.tablero__vacio {
+  margin: 8px 0 0;
+  color: var(--color-texto-suave);
+  font-size: 0.85rem;
+}
+
+.tabla--stock {
+  min-width: 560px;
+}
+
+.tabla--stock td {
+  vertical-align: middle;
+}
+
+.celda--codigo {
+  white-space: nowrap;
+  font-family: var(--fuente-mono);
+  font-size: 0.9rem;
+}
+
+.celda--numero {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.etiqueta-alerta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 8px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--color-error);
+  color: var(--color-sobre-primario);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.fila--alerta td {
+  background: var(--color-error-fondo);
+}
+
+.nivel {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-width: 96px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--color-arena);
+  overflow: hidden;
+}
+
+.nivel__barra {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--color-primario);
+}
+
+.nivel__barra--bajo {
+  background: var(--color-error);
+}
+
+.nivel__umbral {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  background: var(--color-texto);
+}
+
+.pendientes,
+.despachos {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pendientes__fila {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  color: #8a1c1c;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--color-borde);
+  border-left: 4px solid var(--color-aviso);
+  border-radius: var(--radio);
+  background: var(--color-superficie);
 }
-.fila--alerta td {
-  background: #fdecec;
-  font-weight: 600;
+
+.pendientes__codigo {
+  display: block;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.pendientes__meta {
+  display: block;
+  color: var(--color-texto-suave);
+  font-size: 0.85rem;
+}
+
+.despachos__fila {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 10px;
+  padding: 8px 12px;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  background: var(--color-superficie);
+  font-size: 0.9rem;
+}
+
+.despachos__fila a {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.despachos__meta {
+  grid-column: 1 / -1;
+  color: var(--color-texto-suave);
+  font-size: 0.8rem;
+}
+
+/* Botones compactos: acciones dentro de tablas y listas. */
+.boton--compacto,
+.boton--secundario.boton--compacto {
+  min-height: 36px;
+  padding: 6px 12px;
+  gap: 6px;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+/* Acciones de una fila de tabla (ítems del administrador): en una sola línea, sin desbordar. */
+.acciones-fila {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+}
+
+@media (min-width: 768px) {
+  .kpis {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .tablero {
+    grid-template-columns: minmax(0, 3fr) minmax(280px, 2fr);
+    align-items: start;
+  }
 }
 
 /* Resumen personal arriba de la bandeja (006, HU15). */

@@ -1,5 +1,5 @@
 // 006 (HU14): panel del almacenero.
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { PanelAlmacen } from '../../src/paginas/PanelAlmacen';
@@ -42,29 +42,56 @@ const PANEL = {
 };
 
 describe('PanelAlmacen', () => {
-  it('muestra alertas, por despachar, stock y despachos recientes', async () => {
+  it('muestra los indicadores, el stock con críticos primero y las solicitudes', async () => {
     const fetchSimulado = simularFetch(respuesta(200, PANEL));
     renderizar();
     expect(await screen.findByText('Almacén de Intendencia')).toBeInTheDocument();
     expect(fetchSimulado.mock.calls[0][0]).toBe('/api/v1/reportes/panel-almacen');
-    expect(screen.getByText(/INT-001 Ración de campaña: quedan/)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'REQ-2026-000012' })).toHaveAttribute(
+
+    const indicadores = screen.getByRole('list', { name: 'Indicadores del almacén' });
+    const tarjetas = within(indicadores).getAllByRole('listitem');
+    expect(tarjetas.map((t) => t.querySelector('.kpi__valor')?.textContent)).toEqual([
+      '2',
+      '1',
+      '1',
+      '0',
+    ]);
+    expect(tarjetas[1]).toHaveClass('kpi--alerta');
+    expect(tarjetas[1]).toHaveTextContent('Bajo umbral');
+    expect(tarjetas[2]).toHaveClass('kpi--pendiente');
+    expect(tarjetas[3]).toHaveTextContent('1 recientes en total');
+
+    const stock = screen.getByRole('region', { name: 'Stock' });
+    const filas = within(stock).getAllByRole('row').slice(1);
+    // INT-002 llega primero en la respuesta, pero el crítico (INT-001) va arriba.
+    expect(filas[0]).toHaveTextContent('INT-001');
+    expect(filas[0]).toHaveClass('fila--alerta');
+    expect(within(filas[0]).getByText('Stock bajo')).toBeInTheDocument();
+    expect(filas[0].querySelector('.nivel__barra')).toHaveStyle({ width: '20%' });
+    expect(filas[1]).toHaveTextContent('INT-002');
+    expect(filas[1]).not.toHaveClass('fila--alerta');
+    expect(within(filas[1]).queryByText('Stock bajo')).not.toBeInTheDocument();
+
+    const porDespachar = screen.getByRole('region', { name: 'Por despachar' });
+    expect(porDespachar).toHaveTextContent('REQ-2026-000012');
+    expect(porDespachar).toHaveTextContent(/S\/\s1\s250,00/);
+    expect(
+      within(porDespachar).getByRole('link', { name: 'Ver detalle de REQ-2026-000012' }),
+    ).toHaveAttribute('href', '/solicitudes/r1');
+
+    const despachos = screen.getByRole('region', { name: 'Despachos recientes' });
+    expect(within(despachos).getByRole('link', { name: 'REQ-2026-000010' })).toHaveAttribute(
       'href',
-      '/solicitudes/r1',
+      '/solicitudes/r0',
     );
-    expect(screen.getByRole('cell', { name: '4 unidades' }).closest('tr')).toHaveClass(
-      'fila--alerta',
-    );
-    expect(screen.getByRole('cell', { name: '10 unidades' }).closest('tr')).not.toHaveClass(
-      'fila--alerta',
-    );
-    expect(screen.getByText(/Almacenero de Intendencia/)).toBeInTheDocument();
+    expect(despachos).toHaveTextContent('Almacenero de Intendencia');
   });
 
-  it('indica las secciones vacías', async () => {
+  it('sin alertas ni pendientes, los indicadores no se marcan y las secciones lo dicen', async () => {
     simularFetch(
       respuesta(200, {
         ...PANEL,
+        stock: [{ item: ITEM_INT_2, cantidad: 10, umbral: 10, bajo_umbral: false }],
         alertas: [],
         por_despachar: [],
         despachos_recientes: [],
@@ -72,12 +99,28 @@ describe('PanelAlmacen', () => {
     );
     renderizar();
     expect(
-      await screen.findByText('Ningún material está por debajo de su umbral.'),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText('No hay solicitudes aprobadas esperando despacho.'),
+      await screen.findByText('No hay solicitudes aprobadas esperando despacho.'),
     ).toBeInTheDocument();
     expect(screen.getByText('Todavía no hay despachos.')).toBeInTheDocument();
+    expect(screen.getByText('ningún material en alerta')).toBeInTheDocument();
+    const tarjetas = within(
+      screen.getByRole('list', { name: 'Indicadores del almacén' }),
+    ).getAllByRole('listitem');
+    expect(tarjetas[1]).toHaveClass('kpi--correcto');
+    expect(tarjetas[2]).toHaveClass('kpi--neutral');
+  });
+
+  it('una solicitud aprobada sin monto ni fecha muestra guiones', async () => {
+    simularFetch(
+      respuesta(200, {
+        ...PANEL,
+        por_despachar: [{ ...PANEL.por_despachar[0], monto_total: null, aprobada_en: null }],
+      }),
+    );
+    renderizar();
+    const porDespachar = await screen.findByRole('region', { name: 'Por despachar' });
+    expect(porDespachar).toHaveTextContent('BIM-11 · —');
+    expect(porDespachar).toHaveTextContent('Aprobada —');
   });
 
   it('avisa si el almacenero no tiene almacén', async () => {
@@ -108,14 +151,16 @@ describe('PanelAlmacen', () => {
   it('Actualizar vuelve a pedir el panel (sin caché, DV-11)', async () => {
     const fetchSimulado = simularFetch(
       respuesta(200, PANEL),
-      respuesta(200, { ...PANEL, alertas: [] }),
+      respuesta(200, {
+        ...PANEL,
+        stock: PANEL.stock.map((l) => ({ ...l, bajo_umbral: false })),
+        alertas: [],
+      }),
     );
     renderizar();
-    expect(await screen.findByText('Alertas de stock')).toBeInTheDocument();
+    expect(await screen.findByText('Stock bajo')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: /Actualizar/ }));
-    expect(
-      await screen.findByText('Ningún material está por debajo de su umbral.'),
-    ).toBeInTheDocument();
+    expect(await screen.findByText('ningún material en alerta')).toBeInTheDocument();
     expect(fetchSimulado).toHaveBeenCalledTimes(2);
   });
 });

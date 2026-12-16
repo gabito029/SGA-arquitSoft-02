@@ -42,7 +42,7 @@ describe('menuPorRol', () => {
   it.each<[Rol, string[]]>([
     ['OFICIAL_LOGISTICA', ['Bandeja', 'Nueva solicitud', 'Verificar PDF']],
     ['JEFE_ALMACEN', ['Bandeja', 'Stock', 'Verificar PDF']],
-    ['ALMACENERO', ['Bandeja', 'Panel', 'Stock', 'Verificar PDF']],
+    ['ALMACENERO', ['Panel', 'Bandeja', 'Stock', 'Verificar PDF']],
     ['COMANDANTE_UNIDAD', ['Bandeja', 'Verificar PDF']],
     ['JEFE_LOGISTICA_GU', ['Bandeja', 'Verificar PDF']],
     ['JEFE_LOGISTICA_COLOGE', ['Bandeja', 'Verificar PDF']],
@@ -96,6 +96,25 @@ describe('Encabezado', () => {
       'page',
     );
     expect(within(menu).queryByRole('link', { name: 'Nueva solicitud' })).not.toBeInTheDocument();
+  });
+
+  it('el almacenero ve PANEL como primera pestaña, marcada en su panel, y la marca lleva ahí', () => {
+    renderizar(usuario('ALMACENERO', 'Almacenero de Intendencia', 'SINTE'), '/panel-almacen');
+    const menu = screen.getByRole('navigation', { name: 'Menú principal' });
+    const enlaces = within(menu).getAllByRole('link');
+    expect(enlaces[0]).toHaveTextContent('Panel');
+    expect(enlaces[0]).toHaveAttribute('href', '/panel-almacen');
+    expect(enlaces[0]).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: 'SGA: ir a la pantalla inicial' })).toHaveAttribute(
+      'href',
+      '/panel-almacen',
+    );
+  });
+
+  it('los demás roles no ven PANEL', () => {
+    renderizar(usuario('JEFE_ALMACEN', 'Jefe del almacén de Intendencia', 'SINTE'));
+    const menu = screen.getByRole('navigation', { name: 'Menú principal' });
+    expect(within(menu).queryByRole('link', { name: 'Panel' })).not.toBeInTheDocument();
   });
 
   it('cerrar sesión borra la ruta de retorno guardada (T099)', async () => {

@@ -283,7 +283,7 @@ export function GestionItems() {
                 const activo = i.activo !== false;
                 return (
                   <tr key={i.id}>
-                    <td>{i.codigo}</td>
+                    <td className="celda--codigo">{i.codigo}</td>
                     <td>{i.nombre}</td>
                     <td>{etiquetaCategoria(i.categoria)}</td>
                     <td>{i.unidad_medida}</td>
@@ -291,10 +291,10 @@ export function GestionItems() {
                     <td>{activo ? 'Activo' : 'Desactivado'}</td>
                     <td>
                       {activo ? (
-                        <span className="acciones">
+                        <span className="acciones-fila">
                           <button
                             type="button"
-                            className="boton--secundario"
+                            className="boton--secundario boton--compacto"
                             aria-label={`Editar ${i.codigo}`}
                             onClick={() => abrirEdicion(i)}
                           >
@@ -303,7 +303,7 @@ export function GestionItems() {
                           </button>
                           <button
                             type="button"
-                            className="boton--secundario"
+                            className="boton--secundario boton--compacto"
                             aria-label={`Desactivar ${i.codigo}`}
                             onClick={() => {
                               setAviso(null);

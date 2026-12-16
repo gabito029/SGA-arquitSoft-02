@@ -11,7 +11,7 @@ import {
 import { Link, NavLink } from 'react-router-dom';
 import { useSesion } from '../auth/SesionContexto';
 import { ETIQUETAS_ROL } from '../logica/historial';
-import { identificacion, menuPorRol } from '../logica/navegacion';
+import { identificacion, inicioPorRol, menuPorRol } from '../logica/navegacion';
 
 const ICONOS_MENU: Record<string, LucideIcon> = {
   '/bandeja': Inbox,
@@ -23,15 +23,19 @@ const ICONOS_MENU: Record<string, LucideIcon> = {
 
 /**
  * Cabecera (T102, T109): marca del sistema, quién está conectado (sin repetir la unidad), su rol,
- * el menú según el rol (Bandeja para todos, Nueva solicitud para el oficial de logística y Stock
- * para el almacén, Verificar PDF para todos) y cerrar sesión.
+ * el menú según el rol (Panel primero para el almacenero, Bandeja, Nueva solicitud para el oficial
+ * de logística, Stock para el almacén y Verificar PDF para todos) y cerrar sesión.
  */
 export function Encabezado() {
   const { usuario, cerrarSesion } = useSesion();
   if (!usuario) return null;
   return (
     <header className="encabezado">
-      <Link to="/bandeja" className="encabezado__marca" aria-label="SGA: ir a la bandeja">
+      <Link
+        to={inicioPorRol(usuario.rol)}
+        className="encabezado__marca"
+        aria-label="SGA: ir a la pantalla inicial"
+      >
         <Shield size={22} />
         <strong>SGA</strong>
         <small>Gestión de Almacén</small>
