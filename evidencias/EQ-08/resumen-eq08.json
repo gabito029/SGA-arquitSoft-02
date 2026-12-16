@@ -1,6 +1,6 @@
 {
   "escenario": "EQ-08 trazabilidad del flujo de material de guerra (incremento 005)",
-  "generado_en": "2026-12-15T18:51:16+00:00",
+  "generado_en": "2026-12-16T11:05:15+00:00",
   "pasos": [
     {
       "accion": "ENVIAR",
@@ -9,7 +9,7 @@
       "usuario": "Oficial de logística BIM-11",
       "rol": "OFICIAL_LOGISTICA",
       "organo": "BIM-11",
-      "ocurrido_en": "2026-12-15T18:51:15.204379Z"
+      "ocurrido_en": "2026-12-16T11:05:14.345426Z"
     },
     {
       "accion": "FIRMAR",
@@ -18,7 +18,7 @@
       "usuario": "Comandante BIM-11",
       "rol": "COMANDANTE_UNIDAD",
       "organo": "BIM-11",
-      "ocurrido_en": "2026-12-15T18:51:15.302390Z"
+      "ocurrido_en": "2026-12-16T11:05:14.445956Z"
     },
     {
       "accion": "FIRMAR",
@@ -27,7 +27,7 @@
       "usuario": "Jefe de logística 1.ª DE",
       "rol": "JEFE_LOGISTICA_GU",
       "organo": "1DE",
-      "ocurrido_en": "2026-12-15T18:51:15.411391Z"
+      "ocurrido_en": "2026-12-16T11:05:14.587558Z"
     },
     {
       "accion": "FIRMAR",
@@ -36,7 +36,7 @@
       "usuario": "Jefe de logística del COLOGE",
       "rol": "JEFE_LOGISTICA_COLOGE",
       "organo": "COLOGE",
-      "ocurrido_en": "2026-12-15T18:51:15.522761Z"
+      "ocurrido_en": "2026-12-16T11:05:14.732353Z"
     },
     {
       "accion": "FIRMAR",
@@ -45,7 +45,7 @@
       "usuario": "Jefe del almacén de Material de Guerra",
       "rol": "JEFE_ALMACEN",
       "organo": "SMGE",
-      "ocurrido_en": "2026-12-15T18:51:15.653924Z"
+      "ocurrido_en": "2026-12-16T11:05:14.880870Z"
     },
     {
       "accion": "DESPACHAR",
@@ -54,7 +54,7 @@
       "usuario": "Almacenero de Material de Guerra",
       "rol": "ALMACENERO",
       "organo": "SMGE",
-      "ocurrido_en": "2026-12-15T18:51:15.782391Z"
+      "ocurrido_en": "2026-12-16T11:05:15.010997Z"
     },
     {
       "accion": "FIRMAR_ACTA",
@@ -63,7 +63,7 @@
       "usuario": "Oficial de logística BIM-11",
       "rol": "OFICIAL_LOGISTICA",
       "organo": "BIM-11",
-      "ocurrido_en": "2026-12-15T18:51:15.915329Z"
+      "ocurrido_en": "2026-12-16T11:05:15.142789Z"
     }
   ],
   "pasos_confirmados_por_sql": "7/7",

@@ -1,11 +1,12 @@
 {
-  "escenario": "EQ-01 control de acceso (incrementos 001, 005 y 006)",
-  "generado_en": "2026-12-15T18:50:45+00:00",
-  "casos": 896,
-  "cumplidos": 896,
+  "escenario": "EQ-01 control de acceso (incrementos 001, 005, 006 y 007)",
+  "generado_en": "2026-12-16T11:04:32+00:00",
+  "casos": 900,
+  "cumplidos": 900,
   "porcentaje": 100.0,
   "por_tipo": {
     "006": 45,
+    "007_aviso": 4,
     "accion_denegada": 508,
     "accion_permitida": 12,
     "bandeja_ajena": 42,

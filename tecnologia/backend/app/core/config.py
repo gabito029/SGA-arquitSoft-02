@@ -52,6 +52,14 @@ class Configuracion(BaseSettings):
     # Tamaño máximo de un PDF subido para verificarlo (FR-016).
     pdf_tamano_maximo: int = Field(default=5 * 1024 * 1024, gt=0)
 
+    # Detector de pedidos inusuales (007, ADR-014; data-model.md §5). Apagado: sin avisos.
+    detector_activo: bool = True
+    # Carpeta del modelo entrenado. En Docker es el volumen "modelos_ia".
+    modelos_dir: str = "/datos/modelos"
+    detector_factor_minimo: float = Field(default=3.0, gt=1)
+    detector_minimo_pedidos_unidad: int = Field(default=5, gt=0)
+    detector_minimo_lineas: int = Field(default=200, gt=0)
+
 
 @lru_cache
 def obtener_configuracion() -> Configuracion:

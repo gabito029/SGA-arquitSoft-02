@@ -66,10 +66,14 @@ services:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-sga}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-sga}
       CARGAR_SEEDS: ${CARGAR_SEEDS:-true}
       DOCUMENTOS_DIR: /datos/documentos
+      # Modelo del detector de pedidos inusuales (007, ADR-014), compartido por las réplicas.
+      MODELOS_DIR: /datos/modelos
+      DETECTOR_ACTIVO: ${DETECTOR_ACTIVO:-true}
       CACHE_BACKEND: ${CACHE_BACKEND:-redis}
       REDIS_URL: redis://cache:6379/0
     volumes:
       - documentos:/datos/documentos
+      - modelos_ia:/datos/modelos
     depends_on:
       db:
         condition: service_healthy
@@ -200,6 +204,8 @@ volumes:
   datos_db:
   # PDF firmados en el disco del servidor (ADR-010).
   documentos:
+  # Modelo del detector de pedidos inusuales (007, ADR-014).
+  modelos_ia:
   datos_monitoreo:
   # Decisiones del autoescalador en JSON Lines (research R12).
   registro_autoescalador:

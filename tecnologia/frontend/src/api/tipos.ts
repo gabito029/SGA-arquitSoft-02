@@ -102,6 +102,27 @@ export interface ItemRequerimiento {
   observacion?: string | null;
 }
 
+/** Ítem marcado por el detector de pedidos inusuales (007; contracts/detalle-aviso.md). */
+export interface ItemInusual {
+  item_id: string;
+  codigo: string;
+  nombre: string;
+  variable: 'CANTIDAD' | 'MONTO';
+  pedido: string;
+  promedio: string;
+  factor: string;
+  referencia: 'UNIDAD' | 'GENERAL';
+  motivo: string;
+}
+
+/** Aviso informativo (HU16, RF15): nunca cambia el estado ni las acciones. */
+export interface AvisoInusual {
+  mensaje: string;
+  modelo_version: string;
+  evaluado_en: string | null;
+  items: ItemInusual[];
+}
+
 export interface Requerimiento {
   id: string;
   codigo: string;
@@ -115,6 +136,8 @@ export interface Requerimiento {
   creado_en: string;
   actualizado_en?: string;
   acciones_disponibles: AccionDisponible[];
+  /** 007: null para el oficial de logística, sin evaluar o sin ítems marcados. */
+  aviso_inusual?: AvisoInusual | null;
 }
 
 export interface PaginaRequerimientos {

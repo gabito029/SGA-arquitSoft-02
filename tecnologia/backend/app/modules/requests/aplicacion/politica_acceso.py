@@ -125,6 +125,12 @@ def exigir_visible(
     return req
 
 
+def puede_ver_aviso_inusual(actor: Actor) -> bool:
+    """El aviso de pedido inusual es para quien revisa y firma, nunca para quien pide (007,
+    aclaración Q2; research R8): el oficial de logística no ve que su pedido fue marcado."""
+    return actor.rol is not Rol.OFICIAL_LOGISTICA
+
+
 def acciones_disponibles(actor: Actor, req: Requerimiento) -> list[Accion]:
     """Acciones de data-model.md §6 que este usuario puede ejecutar ahora sobre ``req``."""
     misma_unidad = req.unidad_id == actor.organo_id

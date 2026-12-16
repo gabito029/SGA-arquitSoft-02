@@ -1,4 +1,4 @@
-# Evidencias de los atributos de calidad — incrementos 001 a 006
+# Evidencias de los atributos de calidad — incrementos 001 a 007
 
 Resultados de los escenarios de calidad de
 [docs/01-analisis-de-sistema/08-escenarios-atributos-calidad.md](../docs/01-analisis-de-sistema/08-escenarios-atributos-calidad.md)
@@ -287,3 +287,19 @@ de control del jefe de logística y del jefe de almacén (HU13, RF12), edición 
 notificaciones de alertas (RF09), gestión de usuarios, órganos, unidades, almacenes y reglas, y
 reactivación de ítems (RF10). La detección de pedidos inusuales con IA (HU16, RF15, ADR-014) es el
 incremento 007. Ninguna parte planificada de 006 se recortó.
+
+## Incremento 007: IA — detector de pedidos inusuales
+
+Isolation Forest de scikit-learn dentro del módulo Reglas (HU16, RF15, ADR-014), entrenado con el
+historial ficticio de los seeds. Solo informa: nunca aprueba, rechaza ni bloquea. Medido **en local**
+con `python -m app.modules.rules.evaluar --salida ../../evidencias/IA` (007 no está desplegado).
+
+| Criterio | Cómo se probó | Resultado | ¿Cumple? | Evidencia |
+|---|---|---|---|---|
+| SC-003: precisión ≥ 0,80 sobre un conjunto etiquetado | 240 pedidos generados con otra semilla y nunca usados para entrenar: 200 habituales y 40 inusuales (5 a 15 veces lo habitual) | Precisión **1.00**, exhaustividad **1.00** (VP 40, FP 0, FN 0, VN 200) | ✅ Sí | [metricas.json](IA/metricas.json) · [informe.md](IA/informe.md) |
+| SC-002 / FR-007: sin modelo, con falla o apagado, todo sigue igual | Sin archivo, archivo dañado, otro formato, excepción, error SQL dentro del SAVEPOINT, `DETECTOR_ACTIVO=false` y poco historial | Envío 200, aviso `null` y el mismo recorrido de estados | ✅ Sí | `tests/integracion/test_detector_a_prueba_de_fallas.py` |
+| Visibilidad (aclaración Q2, EQ-01) | El oficial que pide nunca ve el aviso; el comandante y el auditor sí | Aviso `null` para `OFICIAL_LOGISTICA` | ✅ Sí | `tests/integracion/test_aviso_inusual.py` |
+
+La medida es sobre datos ficticios del mismo generador que el historial: muestra que el detector hace
+lo que se diseñó, no cómo se comportará con pedidos reales (ver *Límites* en el informe).
+

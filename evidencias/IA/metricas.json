@@ -1,0 +1,64 @@
+{
+  "precision": 1.0,
+  "exhaustividad": 1.0,
+  "f1": 1.0,
+  "matriz_confusion": {
+    "verdaderos_positivos": 40,
+    "falsos_positivos": 0,
+    "falsos_negativos": 0,
+    "verdaderos_negativos": 200
+  },
+  "casos": {
+    "total": 240,
+    "inusuales": 40,
+    "habituales": 200
+  },
+  "historial_entrenamiento": 448,
+  "segundos_entrenamiento": 0.76,
+  "semillas": {
+    "historial": 2026,
+    "prueba": 4242,
+    "modelo": 7
+  },
+  "modelo": {
+    "algoritmo": "IsolationForest",
+    "n_estimators": 200,
+    "contamination": 0.03,
+    "factor_minimo": 3.0,
+    "minimo_pedidos_unidad": 5,
+    "version": "2026-12-01T00:00:00Z-n448"
+  },
+  "entorno": {
+    "scikit_learn": "1.10.0",
+    "python": "3.13.9"
+  },
+  "precision_minima": 0.8,
+  "cumple": true,
+  "ejemplos_de_motivo": [
+    {
+      "unidad": "BIM-11",
+      "item": "INT-009",
+      "motivo": "Pide 12 veces más que el promedio de su unidad para este ítem (promedio: 11; pedido: 135)."
+    },
+    {
+      "unidad": "BIM-22",
+      "item": "MG-002",
+      "motivo": "Pide 6,4 veces más que el promedio de su unidad para este ítem (promedio: 2; pedido: 12)."
+    },
+    {
+      "unidad": "BIM-21",
+      "item": "MG-004",
+      "motivo": "Pide 17 veces más que el promedio de su unidad para este ítem (promedio: 2; pedido: 34)."
+    },
+    {
+      "unidad": "BIM-12",
+      "item": "INT-004",
+      "motivo": "Pide 10 veces más que el promedio de su unidad para este ítem (promedio: 13; pedido: 139)."
+    },
+    {
+      "unidad": "BIM-11",
+      "item": "INT-001",
+      "motivo": "Pide 3,8 veces más que el promedio de su unidad para este ítem (promedio: 42; pedido: 159)."
+    }
+  ]
+}

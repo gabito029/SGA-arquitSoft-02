@@ -1,6 +1,6 @@
 {
   "escenario": "EQ-03 despachos concurrentes (incremento 001)",
-  "generado_en": "2026-12-15T18:51:14+00:00",
+  "generado_en": "2026-12-16T11:05:13+00:00",
   "estimulo": "2 despachos simultáneos de 7 unidades de INT-010 con stock 10",
   "esperado": "un 201, un 409 STOCK_INSUFICIENTE, stock final 3, 0 diferencias",
   "corridas": [
@@ -17,7 +17,7 @@
         "EN_TRANSITO"
       ],
       "diferencias_invariante": 0,
-      "duracion_s": 0.174
+      "duracion_s": 0.186
     },
     {
       "codigos": [
@@ -32,7 +32,7 @@
         "EN_TRANSITO"
       ],
       "diferencias_invariante": 0,
-      "duracion_s": 0.164
+      "duracion_s": 0.172
     },
     {
       "codigos": [
@@ -47,7 +47,7 @@
         "EN_TRANSITO"
       ],
       "diferencias_invariante": 0,
-      "duracion_s": 0.179
+      "duracion_s": 0.176
     }
   ],
   "cumple": true

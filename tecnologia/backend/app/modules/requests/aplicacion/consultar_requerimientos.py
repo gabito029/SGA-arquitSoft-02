@@ -2,11 +2,12 @@
 
 Arma la *vista* del requerimiento que expone la API (esquema ``Requerimiento`` del contrato):
 datos de la entidad más los nombres de la unidad, la Gran Unidad, el almacén y los ítems, que
-salen del servicio público del catálogo.
+salen del servicio público del catálogo. Desde 007, el detalle agrega el aviso de pedido inusual
+para quien revisa (contracts/detalle-aviso.md).
 """
 
 import uuid
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 from decimal import Decimal
 
@@ -17,12 +18,15 @@ from app.modules.requests.aplicacion.politica_acceso import (
     Actor,
     acciones_disponibles,
     filtro_visibilidad,
+    puede_ver_aviso_inusual,
 )
 from app.modules.requests.dominio.estado import EstadoRequerimiento
 from app.modules.requests.dominio.puertos import (
     ConsultaCatalogo,
     ConteosUsuario,
     DespachoRegistrado,
+    DetectorInusuales,
+    DetectorNulo,
     ItemCatalogo,
     RepositorioRequerimientos,
 )
@@ -48,6 +52,35 @@ class VistaItem:
 
 
 @dataclass(frozen=True)
+class VistaItemInusual:
+    item_id: uuid.UUID
+    codigo: str
+    nombre: str
+    variable: str
+    pedido: Decimal
+    promedio: Decimal
+    factor: Decimal
+    referencia: str
+    motivo: str
+
+
+@dataclass(frozen=True)
+class VistaAvisoInusual:
+    modelo_version: str
+    evaluado_en: datetime | None
+    items: list[VistaItemInusual]
+
+    @property
+    def mensaje(self) -> str:
+        n = len(self.items)
+        cuantos = "1 ítem" if n == 1 else f"{n} ítems"
+        return (
+            f"Esta solicitud pide cantidades inusuales en {cuantos}. "
+            "Revísela con cuidado antes de firmar."
+        )
+
+
+@dataclass(frozen=True)
 class VistaRequerimiento:
     id: uuid.UUID
     codigo: str
@@ -61,6 +94,8 @@ class VistaRequerimiento:
     creado_en: datetime | None
     actualizado_en: datetime | None
     acciones_disponibles: list[Accion]
+    # 007: solo en el detalle y nunca para el oficial de logística (research R8).
+    aviso_inusual: VistaAvisoInusual | None = None
 
 
 @dataclass(frozen=True)
@@ -137,9 +172,16 @@ class ConstructorVistas:
 
 
 class ConsultarRequerimientos:
-    def __init__(self, repositorio: RepositorioRequerimientos, catalogo: ConsultaCatalogo) -> None:
+    def __init__(
+        self,
+        repositorio: RepositorioRequerimientos,
+        catalogo: ConsultaCatalogo,
+        detector: DetectorInusuales | None = None,
+    ) -> None:
         self._repositorio = repositorio
+        self._catalogo = catalogo
         self._vistas = ConstructorVistas(catalogo)
+        self._detector = detector or DetectorNulo()
 
     def bandeja(
         self,
@@ -202,4 +244,31 @@ class ConsultarRequerimientos:
         ]
 
     def detalle(self, actor: Actor, requerimiento_id: uuid.UUID) -> VistaRequerimiento:
-        return self._vistas.una(actor, cargar_visible(self._repositorio, actor, requerimiento_id))
+        vista = self._vistas.una(actor, cargar_visible(self._repositorio, actor, requerimiento_id))
+        if not puede_ver_aviso_inusual(actor):
+            return vista
+        return replace(vista, aviso_inusual=self._aviso(requerimiento_id))
+
+    def _aviso(self, requerimiento_id: uuid.UUID) -> VistaAvisoInusual | None:
+        aviso = self._detector.aviso_de(requerimiento_id)
+        if aviso is None or not aviso.items:
+            return None
+        catalogo = self._catalogo.items([i.item_id for i in aviso.items])
+        return VistaAvisoInusual(
+            modelo_version=aviso.modelo_version,
+            evaluado_en=aviso.evaluado_en,
+            items=[
+                VistaItemInusual(
+                    item_id=i.item_id,
+                    codigo=catalogo[i.item_id].codigo if i.item_id in catalogo else "",
+                    nombre=catalogo[i.item_id].nombre if i.item_id in catalogo else "",
+                    variable=i.variable,
+                    pedido=i.pedido,
+                    promedio=i.promedio,
+                    factor=i.factor,
+                    referencia=i.referencia,
+                    motivo=i.motivo,
+                )
+                for i in aviso.items
+            ],
+        )

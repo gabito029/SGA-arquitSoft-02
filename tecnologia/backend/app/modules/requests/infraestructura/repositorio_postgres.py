@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session, aliased
 
 from app.modules.requests.dominio.estado import AccionHistorial, EstadoRequerimiento
 from app.modules.requests.dominio.puertos import (
+    ConsultaCatalogo,
     ConteosUsuario,
     DespachoRegistrado,
     EntradaHistorial,
@@ -24,6 +25,7 @@ from app.modules.requests.infraestructura.modelos import (
     ItemRequerimientoModelo,
     RequerimientoModelo,
 )
+from app.modules.rules.dominio.puertos import LineaAprobada
 
 # Clave fija del bloqueo consultivo que serializa la generación de códigos.
 CLAVE_BLOQUEO_CODIGO = 488_000_002
@@ -356,4 +358,52 @@ class RepositorioRequerimientosPostgres:
                 # Varias entradas de una misma transacción comparten la hora: decide el id.
                 .order_by(HistorialRequerimientoModelo.ocurrido_en, HistorialRequerimientoModelo.id)
             )
+        ]
+
+
+# --- Incremento 007: pedidos aprobados para reentrenar el detector (aclaración Q3) ---
+
+ESTADOS_APROBADOS = (
+    EstadoRequerimiento.APROBADA,
+    EstadoRequerimiento.EN_TRANSITO,
+    EstadoRequerimiento.CONFIRMADA,
+)
+
+
+class LecturaPedidosAprobadosPostgres:
+    """Implementa ``LecturaPedidosAprobados`` de Reglas: líneas de solicitudes aprobadas o
+    despachadas, nunca rechazadas ni anuladas. El monto usa el valor unitario actual del catálogo,
+    leído por su puerto (ADR-001)."""
+
+    def __init__(self, sesion: Session, catalogo: ConsultaCatalogo) -> None:
+        self._sesion = sesion
+        self._catalogo = catalogo
+
+    def lineas_aprobadas(self) -> list[LineaAprobada]:
+        filas = self._sesion.execute(
+            select(
+                RequerimientoModelo.id,
+                RequerimientoModelo.unidad_id,
+                RequerimientoModelo.creado_en,
+                ItemRequerimientoModelo.item_id,
+                ItemRequerimientoModelo.cantidad_solicitada,
+            )
+            .join(
+                ItemRequerimientoModelo,
+                ItemRequerimientoModelo.requerimiento_id == RequerimientoModelo.id,
+            )
+            .where(RequerimientoModelo.estado.in_(ESTADOS_APROBADOS))
+        ).all()
+        valores = self._catalogo.items(list({f.item_id for f in filas}))
+        return [
+            LineaAprobada(
+                requerimiento_id=f.id,
+                unidad_id=f.unidad_id,
+                item_id=f.item_id,
+                cantidad=f.cantidad_solicitada,
+                monto=valores[f.item_id].valor_unitario * f.cantidad_solicitada,
+                pedido_en=f.creado_en,
+            )
+            for f in filas
+            if f.item_id in valores and f.cantidad_solicitada > 0
         ]

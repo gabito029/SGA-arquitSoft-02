@@ -25,10 +25,15 @@ from app.modules.signing.dominio.tipos import DecisionFirma, NivelFirma
 
 __all__ = [
     "AlmacenResumen",
+    "AvisoItemInusual",
+    "AvisoRequerimientoInusual",
     "ConsultaCatalogo",
     "ConsultaUsuarios",
     "DespachoInventario",
+    "DetectorInusuales",
+    "DetectorNulo",
     "EntradaHistorial",
+    "LineaParaEvaluar",
     "FiltroVisibilidad",
     "FirmasRequerimiento",
     "ItemCatalogo",
@@ -274,4 +279,59 @@ class SinAviso:
     """Adaptador nulo: nadie escucha los cambios (valor por defecto)."""
 
     def requerimientos_cambiaron(self) -> None:
+        return None
+
+
+# --- Detector de pedidos inusuales (007; HU16, RF15, ADR-014) ---
+
+
+@dataclass(frozen=True)
+class LineaParaEvaluar:
+    item_id: uuid.UUID
+    cantidad: int
+    monto: Decimal
+
+
+@dataclass(frozen=True)
+class AvisoItemInusual:
+    item_id: uuid.UUID
+    variable: str  # CANTIDAD | MONTO
+    pedido: Decimal
+    promedio: Decimal
+    factor: Decimal
+    referencia: str  # UNIDAD | GENERAL
+    motivo: str
+
+
+@dataclass(frozen=True)
+class AvisoRequerimientoInusual:
+    modelo_version: str
+    evaluado_en: datetime | None
+    items: list[AvisoItemInusual]
+
+
+class DetectorInusuales(Protocol):
+    """Puerto del detector (plan de 007, Patrones). Reglas lo implementa con Isolation Forest.
+
+    ``evaluar`` se llama al enviar, dentro de la transacción del envío, y guarda el resultado
+    (FR-008). Nunca debe hacer fallar el envío: los adaptadores reales van envueltos en una
+    fachada que atrapa cualquier error (FR-007). Solo informa (FR-005).
+    """
+
+    def evaluar(
+        self, requerimiento_id: uuid.UUID, unidad_id: uuid.UUID, lineas: list[LineaParaEvaluar]
+    ) -> None: ...
+
+    def aviso_de(self, requerimiento_id: uuid.UUID) -> AvisoRequerimientoInusual | None: ...
+
+
+class DetectorNulo:
+    """Adaptador sin detector: nunca evalúa ni avisa (DETECTOR_ACTIVO=false o en pruebas)."""
+
+    def evaluar(
+        self, requerimiento_id: uuid.UUID, unidad_id: uuid.UUID, lineas: list[LineaParaEvaluar]
+    ) -> None:
+        return None
+
+    def aviso_de(self, requerimiento_id: uuid.UUID) -> AvisoRequerimientoInusual | None:
         return None

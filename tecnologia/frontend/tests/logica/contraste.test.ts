@@ -64,6 +64,11 @@ describe('contraste (WCAG AA)', () => {
       ['color-sobre-primario-suave', 'color-primario-oscuro'],
       ['color-error', 'color-superficie'],
       ['color-aviso', 'color-fondo'],
+      // 007: aviso de pedido inusual (título, nota del ítem y texto sobre su fondo).
+      ['color-info', 'color-info-fondo'],
+      ['color-info', 'color-superficie'],
+      ['color-texto', 'color-info-fondo'],
+      ['color-texto-suave', 'color-info-fondo'],
     ];
     for (const [texto, fondo] of pares) {
       expect(contraste(variable(texto), variable(fondo))).toBeGreaterThanOrEqual(4.5);

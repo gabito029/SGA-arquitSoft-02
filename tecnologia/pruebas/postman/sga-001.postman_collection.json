@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "SGA 001 — Flujo principal de abastecimiento",
-    "description": "Colección del incremento 001 (research §13): inicio de sesión por rol, flujo completo de registro a acta y verificación, control de acceso (EQ-01) y conflictos 409. Desde el incremento 005, la autorización del COLOGE (HU04) y la aprobación automática (HU06). Sirve también como demo de respaldo. La contraseña se toma de la variable `contrasena` del entorno (no se versiona).",
+    "description": "Colección del incremento 001 (research §13): inicio de sesión por rol, flujo completo de registro a acta y verificación, control de acceso (EQ-01) y conflictos 409. Desde el incremento 005, la autorización del COLOGE (HU04) y la aprobación automática (HU06). Sirve también como demo de respaldo. La contraseña se toma de la variable `contrasena` del entorno (no se versiona). Desde el incremento 007, la carpeta 7 comprueba el aviso de pedido inusual (HU16, RF15): visible para el comandante y nunca para el oficial que pide.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -2651,6 +2651,118 @@
           ]
         }
       ]
+    },
+    {
+      "name": "7. Detector de pedidos inusuales (007)",
+      "item": [
+        {
+          "name": "Registrar 400 raciones (oficial.bim11)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{t_oficial}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/requerimientos",
+              "host": [
+                "{{base_url}}/api/v1/requerimientos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"item_id\": \"{{item_1}}\",\n      \"cantidad\": 400\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('req_inusual', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Enviar: el oficial no ve el aviso",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{t_oficial}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/requerimientos/{{req_inusual}}/enviar",
+              "host": [
+                "{{base_url}}/api/v1/requerimientos/{{req_inusual}}/enviar"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('estado = PENDIENTE_VB_UNIDAD (el detector no bloquea)', () => pm.expect(pm.response.json().estado).to.eql('PENDIENTE_VB_UNIDAD'));",
+                  "pm.test('aviso_inusual = null para quien pide', () => pm.expect(pm.response.json().aviso_inusual).to.eql(null));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Detalle con el aviso (cmdte.bim11)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{t_cmdte}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/requerimientos/{{req_inusual}}",
+              "host": [
+                "{{base_url}}/api/v1/requerimientos/{{req_inusual}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "const aviso = pm.response.json().aviso_inusual;",
+                  "pm.test('trae el aviso', () => pm.expect(aviso).to.be.an('object'));",
+                  "pm.test('marca INT-001 con un motivo en lenguaje claro', () => { pm.expect(aviso.items[0].codigo).to.eql('INT-001'); pm.expect(aviso.items[0].motivo).to.match(/^Pide [\\d,]+ veces más que el promedio de su unidad/); });",
+                  "pm.test('solo informa: puede firmar y rechazar', () => pm.expect(pm.response.json().acciones_disponibles).to.include.members(['FIRMAR','RECHAZAR']));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
     }
   ],
   "variable": [
@@ -2740,6 +2852,10 @@
     },
     {
       "key": "item_nuevo",
+      "value": ""
+    },
+    {
+      "key": "req_inusual",
       "value": ""
     }
   ]
