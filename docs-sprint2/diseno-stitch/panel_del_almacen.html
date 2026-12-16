@@ -1,0 +1,657 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SGA · Panel del Almacén</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brass-accent': '#8B7325',
+        'on-brass-accent': '#FFFFFF',
+        'success': '#2E6B3E',
+        'on-success': '#FFFFFF',
+        'success-container': '#E3F2E6',
+        'on-success-container': '#1B4326',
+        'warning': '#946200',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FBF1D9',
+        'on-warning-container': '#5C3D00',
+        'light-primary': '#2D3714',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#434E29',
+        'light-on-primary-container': '#E9F7C4',
+        'light-secondary': '#5C604E',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E1E5CD',
+        'light-on-secondary-container': '#2E3222',
+        'light-tertiary': '#452A44',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#5D405B',
+        'light-on-tertiary-container': '#FFD6F8',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FCF9F3',
+        'light-on-background': '#1B1C18',
+        'light-surface': '#FCF9F3',
+        'light-surface-dim': '#DCDAD4',
+        'light-surface-bright': '#FCF9F3',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F6F3ED',
+        'light-surface-container': '#F0EEE8',
+        'light-surface-container-high': '#EAE8E2',
+        'light-surface-container-highest': '#E4E2DD',
+        'light-on-surface': '#1B1C18',
+        'light-surface-variant': '#E3E3D6',
+        'light-on-surface-variant': '#46483E',
+        'light-outline': '#76786D',
+        'light-outline-variant': '#C6C7BA',
+        'light-inverse-surface': '#30312D',
+        'light-inverse-on-surface': '#F3F1EB',
+        'light-inverse-primary': '#BFCC9C',
+        'dark-primary': '#BFCC9C',
+        'dark-on-primary': '#2A3412',
+        'dark-primary-container': '#434E29',
+        'dark-on-primary-container': '#E9F7C4',
+        'dark-secondary': '#C4C9B2',
+        'dark-on-secondary': '#2E3222',
+        'dark-secondary-container': '#444937',
+        'dark-on-secondary-container': '#E1E5CD',
+        'dark-tertiary': '#E1BBDC',
+        'dark-on-tertiary': '#422741',
+        'dark-tertiary-container': '#5D405B',
+        'dark-on-tertiary-container': '#FFD6F8',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#131410',
+        'dark-on-background': '#E4E2DD',
+        'dark-surface': '#131410',
+        'dark-surface-dim': '#131410',
+        'dark-surface-bright': '#393936',
+        'dark-surface-container-lowest': '#0E0E0B',
+        'dark-surface-container-low': '#1B1C18',
+        'dark-surface-container': '#1F201C',
+        'dark-surface-container-high': '#2A2A27',
+        'dark-surface-container-highest': '#353531',
+        'dark-on-surface': '#E4E2DD',
+        'dark-surface-variant': '#46483E',
+        'dark-on-surface-variant': '#C6C7BA',
+        'dark-outline': '#909286',
+        'dark-outline-variant': '#46483E',
+        'dark-inverse-surface': '#E4E2DD',
+        'dark-inverse-on-surface': '#30312D',
+        'dark-inverse-primary': '#57633C',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Display"', 'sans-serif'],
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.6px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '140ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600;700&amp;family=Red+Hat+Display:wght@600;700&amp;family=Red+Hat+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col bg-light-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Institutional Top Navigation Shell -->
+    <header class="sticky top-0 z-30 bg-light-primary-container text-light-on-primary-container border-b-2 border-brass-accent">
+      <div class="max-w-[1360px] mx-auto px-gutter-md lg:px-gutter-lg py-gutter-sm flex flex-wrap items-center justify-between gap-gutter-md">
+
+        <!-- Brand Mark -->
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-9 h-9 rounded bg-light-primary flex items-center justify-center border border-brass-accent">
+            <span class="material-symbols-outlined text-title-lg text-light-on-primary" aria-hidden="true">shield</span>
+          </div>
+          <div class="flex items-baseline gap-gutter-sm">
+            <span data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-primary tracking-wide">SGA</span>
+            <span data-design-text-token="label-sm" class="hidden sm:inline font-label text-label-sm uppercase text-light-on-primary-container">Gestión de Almacén</span>
+          </div>
+        </div>
+
+        <!-- Primary Navigation -->
+        <nav aria-label="Navegación principal" class="flex items-center gap-gutter-xs overflow-x-auto">
+          <a href="#bandeja" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded text-light-on-primary-container hover:bg-light-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">inbox</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">BANDEJA</span>
+          </a>
+          <a href="#panel" aria-current="page" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary border-b-2 border-brass-accent">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">PANEL</span>
+          </a>
+          <a href="#stock" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded text-light-on-primary-container hover:bg-light-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">warehouse</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">STOCK</span>
+          </a>
+          <a href="#verificar" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded text-light-on-primary-container hover:bg-light-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">verified_user</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">VERIFICAR PDF</span>
+          </a>
+        </nav>
+
+        <!-- Authenticated User Identity & Session -->
+        <div class="flex items-center gap-gutter-md">
+          <div class="flex flex-col items-end">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-primary">Almacenero de Intendencia · SINTE</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-primary-container">Almacenero</span>
+          </div>
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded border border-light-on-primary-container text-light-on-primary hover:bg-light-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">logout</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm hidden md:inline">Cerrar sesión</span>
+          </button>
+        </div>
+
+      </div>
+    </header>
+
+    <!-- Main Dashboard Content -->
+    <main class="flex-1 max-w-[1360px] w-full mx-auto px-gutter-md lg:px-gutter-lg py-gutter-lg flex flex-col gap-gutter-lg">
+
+      <!-- Page Header & Quick Actions -->
+      <section class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <span id="role-eyebrow" data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-on-surface-variant">ALMACÉN DE INTENDENCIA · SINTE</span>
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-headline-lg text-light-primary" aria-hidden="true">inventory_2</span>
+            <h1 id="role-heading" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface text-balance">Panel Operativo del Almacén</h1>
+          </div>
+          <p id="role-subtitle" data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+            Control diario de existencias, alertas de umbral y vales aprobados listos para despacho físico.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-gutter-sm">
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-lg hover:bg-light-surface-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">refresh</span>
+            <span data-design-text-token="label-lg">Actualizar</span>
+          </button>
+          <button id="primary-cta" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">local_shipping</span>
+            <span id="primary-cta-label" data-design-text-token="label-lg">Registrar movimiento</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Critical Alert Strip -->
+      <section aria-label="Alerta prioritaria de inventario" class="bg-light-error-container border border-light-error rounded-md px-gutter-md py-gutter-sm flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-title-lg text-light-on-error-container" aria-hidden="true">warning</span>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-error-container">
+            <strong class="font-semibold">Stock crítico detectado:</strong>
+            <span class="font-mono text-mono-md">INT-010</span> Poncho impermeable (10 unidades disponibles; umbral mínimo 20) y
+            <span class="font-mono text-mono-md">INT-008</span> Arroz saco 50 kg en el límite (60/60).
+          </p>
+        </div>
+        <a href="#alertas-stock" data-design-text-token="label-lg" class="shrink-0 font-label text-label-lg text-light-on-error-container underline hover:opacity-80">
+          Revisar reposición
+        </a>
+      </section>
+
+      <!-- KPI Summary Row (4 equal-height cards) -->
+      <section aria-label="Indicadores clave" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md items-stretch">
+
+        <!-- KPI 1: Stock Crítico -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-sm">
+          <header class="flex items-center justify-between gap-gutter-sm">
+            <h2 data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-on-surface-variant">Alertas de umbral</h2>
+            <span class="material-symbols-outlined text-title-md text-light-error" aria-hidden="true">notification_important</span>
+          </header>
+          <div class="flex items-baseline justify-between gap-gutter-sm">
+            <p data-design-text-token="display-lg" class="font-display text-display-lg text-light-on-surface tabular-nums">02</p>
+            <span data-component-id="badge-error" data-component-type="badge" data-component-variant="error" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-error-container text-light-on-error-container">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">1 crítico</span>
+            </span>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">De 10 ítems activos en intendencia</p>
+        </article>
+
+        <!-- KPI 2: Por Despachar -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-sm">
+          <header class="flex items-center justify-between gap-gutter-sm">
+            <h2 data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-on-surface-variant">Vales por despachar</h2>
+            <span class="material-symbols-outlined text-title-md text-success" aria-hidden="true">assignment_turned_in</span>
+          </header>
+          <div class="flex items-baseline justify-between gap-gutter-sm">
+            <p data-design-text-token="display-lg" class="font-display text-display-lg text-light-on-surface tabular-nums">01</p>
+            <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Aprobada</span>
+            </span>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">REQ-2026-000002 · BIM-11 (S/ 35,50)</p>
+        </article>
+
+        <!-- KPI 3: En Trámite -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-sm">
+          <header class="flex items-center justify-between gap-gutter-sm">
+            <h2 data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-on-surface-variant">Solicitudes en trámite</h2>
+            <span class="material-symbols-outlined text-title-md text-warning" aria-hidden="true">pending_actions</span>
+          </header>
+          <div class="flex items-baseline justify-between gap-gutter-sm">
+            <p data-design-text-token="display-lg" class="font-display text-display-lg text-light-on-surface tabular-nums">04</p>
+            <span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-warning-container text-on-warning-container">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Conducto regular</span>
+            </span>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">1 en almacén · 2 unidad · 1 COLOGE</p>
+        </article>
+
+        <!-- KPI 4: Movimientos del Mes -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-sm">
+          <header class="flex items-center justify-between gap-gutter-sm">
+            <h2 data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-on-surface-variant">Movimientos en diciembre</h2>
+            <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">swap_vert</span>
+          </header>
+          <div class="flex items-baseline justify-between gap-gutter-sm">
+            <p data-design-text-token="display-lg" class="font-display text-display-lg text-light-on-surface tabular-nums">148</p>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-success tabular-nums">+12%</span>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">86 ingresos · 62 salidas registradas</p>
+        </article>
+
+      </section>
+
+      <!-- Visual Analytics Row: Monthly Movements Chart + Inventory Health -->
+      <section aria-label="Gráficos operativos" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-md items-stretch">
+
+        <!-- Monthly Movements Bar Chart (8 cols) -->
+        <article data-component-id="card-chart" data-component-type="card" data-component-variant="elevated" class="lg:col-span-8 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md">
+          <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm">
+            <div>
+              <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">Movimientos Mensuales</h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Comparativa de entradas (ingresos) vs. salidas (despachos) · 2do semestre 2026</p>
+            </div>
+            <div class="flex items-center gap-gutter-md">
+              <div class="flex items-center gap-gutter-xs">
+                <span class="w-3 h-3 rounded-sm bg-light-primary inline-block"></span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Entradas</span>
+              </div>
+              <div class="flex items-center gap-gutter-xs">
+                <span class="w-3 h-3 rounded-sm bg-brass-accent inline-block"></span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Salidas</span>
+              </div>
+            </div>
+          </header>
+
+          <!-- Clean Inline SVG Grouped Bar Chart -->
+          <div class="w-full overflow-x-auto">
+            <svg viewBox="0 0 680 220" class="w-full h-auto min-w-[480px]" role="img" aria-label="Gráfico de barras de entradas y salidas de julio a diciembre 2026">
+              <!-- Horizontal Grid Lines -->
+              <line x1="40" y1="20" x2="660" y2="20" stroke="#E4E2DD" stroke-dasharray="3 3"></line>
+              <line x1="40" y1="65" x2="660" y2="65" stroke="#E4E2DD" stroke-dasharray="3 3"></line>
+              <line x1="40" y1="110" x2="660" y2="110" stroke="#E4E2DD" stroke-dasharray="3 3"></line>
+              <line x1="40" y1="155" x2="660" y2="155" stroke="#E4E2DD" stroke-dasharray="3 3"></line>
+              <line x1="40" y1="190" x2="660" y2="190" stroke="#C6C7BA" stroke-width="1.5"></line>
+
+              <!-- Y Axis Labels -->
+              <text x="32" y="24" text-anchor="end" fill="#46483E" font-family="Red Hat Mono, monospace" font-size="11">120</text>
+              <text x="32" y="69" text-anchor="end" fill="#46483E" font-family="Red Hat Mono, monospace" font-size="11">90</text>
+              <text x="32" y="114" text-anchor="end" fill="#46483E" font-family="Red Hat Mono, monospace" font-size="11">60</text>
+              <text x="32" y="159" text-anchor="end" fill="#46483E" font-family="Red Hat Mono, monospace" font-size="11">30</text>
+              <text x="32" y="194" text-anchor="end" fill="#46483E" font-family="Red Hat Mono, monospace" font-size="11">0</text>
+
+              <!-- Jul -->
+              <rect x="70" y="92" width="24" height="98" rx="3" fill="#2D3714"></rect>
+              <rect x="98" y="112" width="24" height="78" rx="3" fill="#8B7325"></rect>
+              <text x="96" y="210" text-anchor="middle" fill="#46483E" font-family="Commissioner, sans-serif" font-size="12" font-weight="600">Jul</text>
+
+              <!-- Ago -->
+              <rect x="172" y="76" width="24" height="114" rx="3" fill="#2D3714"></rect>
+              <rect x="200" y="96" width="24" height="94" rx="3" fill="#8B7325"></rect>
+              <text x="198" y="210" text-anchor="middle" fill="#46483E" font-family="Commissioner, sans-serif" font-size="12" font-weight="600">Ago</text>
+
+              <!-- Sep -->
+              <rect x="274" y="102" width="24" height="88" rx="3" fill="#2D3714"></rect>
+              <rect x="302" y="84" width="24" height="106" rx="3" fill="#8B7325"></rect>
+              <text x="300" y="210" text-anchor="middle" fill="#46483E" font-family="Commissioner, sans-serif" font-size="12" font-weight="600">Sep</text>
+
+              <!-- Oct -->
+              <rect x="376" y="64" width="24" height="126" rx="3" fill="#2D3714"></rect>
+              <rect x="404" y="88" width="24" height="102" rx="3" fill="#8B7325"></rect>
+              <text x="402" y="210" text-anchor="middle" fill="#46483E" font-family="Commissioner, sans-serif" font-size="12" font-weight="600">Oct</text>
+
+              <!-- Nov -->
+              <rect x="478" y="82" width="24" height="108" rx="3" fill="#2D3714"></rect>
+              <rect x="506" y="104" width="24" height="86" rx="3" fill="#8B7325"></rect>
+              <text x="504" y="210" text-anchor="middle" fill="#46483E" font-family="Commissioner, sans-serif" font-size="12" font-weight="600">Nov</text>
+
+              <!-- Dic (Current Month Highlight) -->
+              <rect x="568" y="34" width="76" height="160" rx="6" fill="#F0EEE8"></rect>
+              <rect x="580" y="68" width="24" height="122" rx="3" fill="#2D3714"></rect>
+              <rect x="608" y="102" width="24" height="88" rx="3" fill="#8B7325"></rect>
+              <text x="592" y="60" text-anchor="middle" fill="#2D3714" font-family="Red Hat Mono, monospace" font-size="11" font-weight="700">86</text>
+              <text x="620" y="94" text-anchor="middle" fill="#8B7325" font-family="Red Hat Mono, monospace" font-size="11" font-weight="700">62</text>
+              <text x="606" y="210" text-anchor="middle" fill="#1B1C18" font-family="Commissioner, sans-serif" font-size="12" font-weight="700">Dic</text>
+            </svg>
+          </div>
+        </article>
+
+        <!-- Inventory Health & Capacity (4 cols) -->
+        <article data-component-id="card-health" data-component-type="card" data-component-variant="elevated" class="lg:col-span-4 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md">
+          <header>
+            <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">Estado del Inventario</h2>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Distribución por nivel respecto al umbral mínimo</p>
+          </header>
+
+          <div class="flex flex-col gap-gutter-md">
+            <!-- Optimal -->
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Stock óptimo</span>
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-success tabular-nums">8 ítems (80%)</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-light-surface-container overflow-hidden">
+                <div class="h-full bg-success rounded-full" style="width: 80%"></div>
+              </div>
+            </div>
+
+            <!-- At Threshold -->
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">En el límite (umbral)</span>
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-warning tabular-nums">1 ítem (10%)</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-light-surface-container overflow-hidden">
+                <div class="h-full bg-warning rounded-full" style="width: 10%"></div>
+              </div>
+            </div>
+
+            <!-- Critical -->
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Bajo umbral (crítico)</span>
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-error tabular-nums">1 ítem (10%)</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-light-surface-container overflow-hidden">
+                <div class="h-full bg-light-error rounded-full" style="width: 10%"></div>
+              </div>
+            </div>
+          </div>
+
+          <footer class="pt-gutter-sm border-t border-light-outline-variant flex items-center justify-between gap-gutter-sm">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Total existencias: <strong class="font-mono text-light-on-surface tabular-nums">2,070</strong> u.</span>
+            <a href="#stock" data-design-text-token="label-lg" class="font-label text-label-lg text-light-primary hover:underline">Ver catálogo →</a>
+          </footer>
+        </article>
+
+      </section>
+
+      <!-- Operational Tables Row: Stock Priorities (7 cols) + Dispatch & Pending Queue (5 cols) -->
+      <section aria-label="Operación diaria del almacenero" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-md items-start">
+
+        <!-- Left: Priority Stock Table (7 cols) -->
+        <div id="alertas-stock" class="lg:col-span-7 flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">Control Visual de Stock</h2>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Ordenado por urgencia de reposición</span>
+          </div>
+
+          <!-- COMPONENT: table-standard -->
+          <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="w-full overflow-x-auto bg-light-surface-container-lowest border border-light-outline-variant rounded-md">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-light-surface-container-high border-b border-light-outline-variant">
+                <tr>
+                  <th scope="col" class="px-gutter-md py-gutter-sm">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-on-surface-variant">Código</span>
+                  </th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-on-surface-variant">Ítem</span>
+                  </th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-on-surface-variant">Nivel</span>
+                  </th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm text-right">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-on-surface-variant">Stock / Umbral</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-light-outline-variant">
+                <!-- Critical Row -->
+                <tr class="bg-light-error-container hover:opacity-95 transition-opacity duration-state-change">
+                  <td class="px-gutter-md py-gutter-sm">
+                    <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-error-container">INT-010</span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-sm">
+                    <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-error-container">Poncho impermeable</span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-sm">
+                    <span data-component-id="badge-error" data-component-type="badge" data-component-variant="error" role="status" class="w-max inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-lowest text-light-error">
+                      <span class="material-symbols-outlined text-body-sm" aria-hidden="true">error</span>
+                      <span data-design-text-token="label-sm" class="font-label text-label-sm">Crítico</span>
+                    </span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-sm text-right">
+                    <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-error-container tabular-nums">10 / 20</span>
+                  </td>
+                </tr>
+
+                <!-- Threshold Row -->
+                <tr class="bg-warning-container hover:opacity-95 transition-opacity duration-state-change">
+                  <td class="px-gutter-md py-gutter-sm">
+                    <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-warning-container">INT-008</span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-sm">
+                    <span data-design-text-token="body-md" class="font-body text-body-md text-on-warning-container">Arroz (saco de 50 kg)</span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-sm">
+                    <span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" role="status" class="w-max inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-lowest text-warning">
+                      <span class="material-symbols-outlined text-body-sm" aria-hidden="true">warning</span>
+                      <span data-design-text-token="label-sm" class="font-label text-label-sm">En límite</span>
+                    </span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-sm text-right">
+                    <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-warning-container tabular-nums">60 / 60</span>
+                  </td>
+                </tr>
+
+                <!-- Normal Rows -->
+                <tr class="hover:bg-light-surface-container-low transition-colors duration-state-change">
+                  <td class="px-gutter-md py-gutter-sm">
+                    <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface">INT-001</span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-sm">
+                    <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Ración de campaña</span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-sm">
+                    <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container">
+                      <span class="material-symbols-outlined text-body-sm" aria-hidden="true">check_circle</span>
+                      <span data-design-text-token="label-sm" class="font-label text-label-sm">Óptimo</span>
+                    </span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-sm text-right">
+                    <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface tabular-nums">500 / 50</span>
+                  </td>
+                </tr>
+
+                <tr class="hover:bg-light-surface-container-low transition-colors duration-state-change">
+                  <td class="px-gutter-md py-gutter-sm">
+                    <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface">INT-007</span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-sm">
+                    <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Agua de mesa (bidón 20 L)</span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-sm">
+                    <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container">
+                      <span class="material-symbols-outlined text-body-sm" aria-hidden="true">check_circle</span>
+                      <span data-design-text-token="label-sm" class="font-label text-label-sm">Óptimo</span>
+                    </span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-sm text-right">
+                    <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface tabular-nums">400 / 40</span>
+                  </td>
+                </tr>
+
+                <tr class="hover:bg-light-surface-container-low transition-colors duration-state-change">
+                  <td class="px-gutter-md py-gutter-sm">
+                    <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface">INT-002</span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-sm">
+                    <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Uniforme de campaña</span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-sm">
+                    <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container">
+                      <span class="material-symbols-outlined text-body-sm" aria-hidden="true">check_circle</span>
+                      <span data-design-text-token="label-sm" class="font-label text-label-sm">Óptimo</span>
+                    </span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-sm text-right">
+                    <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface tabular-nums">200 / 20</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Right: Dispatch & Pending Approvals Queue (5 cols) -->
+        <div class="lg:col-span-5 flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">Por Despachar y Trámites</h2>
+            <a href="#bandeja" data-design-text-token="label-lg" class="font-label text-label-lg text-light-primary hover:underline">Ir a bandeja</a>
+          </div>
+
+          <div class="flex flex-col gap-gutter-sm">
+            <!-- Action Card: Ready to Dispatch -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-light-surface-container-lowest border border-light-primary rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+              <header class="flex items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm">
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface">REQ-2026-000002</span>
+                  <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">Por despachar</span>
+                  </span>
+                </div>
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface tabular-nums">S/ 35,50</span>
+              </header>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">
+                Intendencia · Unidad <strong class="text-light-on-surface">BIM-11</strong> · Aprobada el 03/12/2026
+              </p>
+              <footer class="flex items-center justify-end gap-gutter-sm pt-gutter-xs border-t border-light-outline-variant">
+                <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true">local_shipping</span>
+                  <span data-design-text-token="label-lg">Despachar vale</span>
+                </button>
+              </footer>
+            </article>
+
+            <!-- Pending Warehouse Approval -->
+            <article data-component-id="card-queue" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+              <header class="flex items-center justify-between gap-gutter-sm">
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface">REQ-2026-000005</span>
+                <span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-warning-container text-on-warning-container">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm">En aprobación del almacén</span>
+                </span>
+              </header>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">
+                Intendencia · Unidad <strong class="text-light-on-surface">BIM-11</strong> · 03/12/2026
+              </p>
+            </article>
+
+            <!-- Pending Unit Approval -->
+            <article data-component-id="card-queue" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+              <header class="flex items-center justify-between gap-gutter-sm">
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface">REQ-2026-000006</span>
+                <span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-warning-container text-on-warning-container">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm">En visto bueno de la unidad</span>
+                </span>
+              </header>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">
+                Intendencia · Unidad <strong class="text-light-on-surface">BIM-11</strong> · 16/12/2026
+              </p>
+            </article>
+
+            <!-- Pending COLOGE -->
+            <article data-component-id="card-queue" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+              <header class="flex items-center justify-between gap-gutter-sm">
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface">REQ-2026-000003</span>
+                <span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-warning-container text-on-warning-container">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm">En autorización del COLOGE</span>
+                </span>
+              </header>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">
+                Material de guerra · Unidad <strong class="text-light-on-surface">BIM-11</strong> · 03/12/2026
+              </p>
+            </article>
+          </div>
+        </div>
+
+      </section>
+
+    </main>
+  </div>
+
+
+
+</body></html>

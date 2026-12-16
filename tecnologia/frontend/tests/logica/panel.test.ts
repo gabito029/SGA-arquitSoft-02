@@ -1,6 +1,12 @@
 // 006 (HU14): orden del stock, nivel de la barra y despachos del día en el panel del almacenero.
 import type { LineaStockPanel } from '../../src/api/reportes';
-import { despachosDeHoy, nivelStock, ordenarStock } from '../../src/logica/panel';
+import {
+  despachosDeHoy,
+  distribucionNiveles,
+  nivelDe,
+  nivelStock,
+  ordenarStock,
+} from '../../src/logica/panel';
 
 function linea(codigo: string, cantidad: number, umbral: number, bajo: boolean): LineaStockPanel {
   return {
@@ -61,5 +67,25 @@ describe('despachosDeHoy', () => {
 
   it('usa la fecha actual si no se indica', () => {
     expect(despachosDeHoy([{ despachado_en: new Date().toISOString() }])).toBe(1);
+  });
+});
+
+describe('nivelDe y distribucionNiveles', () => {
+  it('bajo lo decide el backend; justo en el umbral es límite; el resto, óptimo', () => {
+    expect(nivelDe(linea('A', 4, 10, true))).toBe('bajo');
+    expect(nivelDe(linea('B', 10, 10, false))).toBe('limite');
+    expect(nivelDe(linea('C', 11, 10, false))).toBe('optimo');
+    expect(nivelDe(linea('D', 0, 0, false))).toBe('optimo');
+  });
+
+  it('cuenta las líneas de cada nivel', () => {
+    expect(
+      distribucionNiveles([
+        linea('A', 4, 10, true),
+        linea('B', 10, 10, false),
+        linea('C', 50, 10, false),
+        linea('D', 30, 10, false),
+      ]),
+    ).toEqual({ bajo: 1, limite: 1, optimo: 2 });
   });
 });

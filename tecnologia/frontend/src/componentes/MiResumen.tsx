@@ -40,7 +40,7 @@ export function MiResumen() {
   if (!aplica || !datos) return null;
   const esOficial = usuario?.rol === 'OFICIAL_LOGISTICA';
   return (
-    <section className="contenedor mi-resumen" aria-labelledby="titulo-mi-resumen">
+    <section className="contenedor contenedor--ancho mi-resumen" aria-labelledby="titulo-mi-resumen">
       <h3 id="titulo-mi-resumen" className="solo-lectores">
         Mi resumen
       </h3>

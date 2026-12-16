@@ -70,7 +70,7 @@ export function Bandeja() {
   const resumen = datos ? resumenPorTono(datos.totales_por_estado) : [];
 
   return (
-    <main className="contenedor">
+    <main className="contenedor contenedor--ancho bandeja">
       <div className="barra">
         <div>
           <p className="antetitulo">Requerimientos</p>
@@ -78,6 +78,9 @@ export function Bandeja() {
             <Inbox size={24} />
             <h2>Bandeja de solicitudes</h2>
           </div>
+          <p className="barra__subtitulo">
+            Todas las solicitudes que su rol puede ver, de la más reciente a la más antigua.
+          </p>
         </div>
         {usuario?.rol === 'OFICIAL_LOGISTICA' ? (
           <Link className="boton" to="/solicitudes/nueva">
@@ -102,27 +105,29 @@ export function Bandeja() {
           <p className="resumen__nota">Totales de todas las solicitudes que puede ver</p>
         </section>
       ) : null}
-      <div className="campo filtros">
-        <label className="campo__etiqueta" htmlFor="filtro-estado">
-          <ListFilter size={16} />
-          Estado
-        </label>
-        <select
-          id="filtro-estado"
-          value={estado}
-          onChange={(e) => {
-            const valor = e.target.value as EstadoRequerimiento | '';
-            setParametros(valor ? { [PARAMETRO_ESTADO]: valor } : {});
-            setPagina(1);
-          }}
-        >
-          <option value="">Todos</option>
-          {filtrables.map((e) => (
-            <option key={e} value={e}>
-              {etiquetaEstado(e)}
-            </option>
-          ))}
-        </select>
+      <div className="filtros-tarjeta">
+        <div className="campo filtros">
+          <label className="campo__etiqueta" htmlFor="filtro-estado">
+            <ListFilter size={16} />
+            Estado
+          </label>
+          <select
+            id="filtro-estado"
+            value={estado}
+            onChange={(e) => {
+              const valor = e.target.value as EstadoRequerimiento | '';
+              setParametros(valor ? { [PARAMETRO_ESTADO]: valor } : {});
+              setPagina(1);
+            }}
+          >
+            <option value="">Todos</option>
+            {filtrables.map((e) => (
+              <option key={e} value={e}>
+                {etiquetaEstado(e)}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
       {error ? <Mensaje tipo="error">{error}</Mensaje> : null}
       {cargando ? <Cargando /> : null}
@@ -130,53 +135,55 @@ export function Bandeja() {
         <p>{estado ? 'No hay solicitudes en este estado.' : 'No hay solicitudes para mostrar.'}</p>
       ) : null}
       {datos && datos.items.length > 0 ? (
-        <table className="tabla tabla--bandeja">
-          <caption className="solo-lectores">
-            Solicitudes visibles para su rol, de la más reciente a la más antigua
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col">Código</th>
-              <th scope="col">Categoría</th>
-              <th scope="col">Unidad</th>
-              <th scope="col">Fecha</th>
-              <th scope="col">Estado</th>
-              <th scope="col">Acción pendiente</th>
-            </tr>
-          </thead>
-          <tbody>
-            {datos.items.map((r) => {
-              const pendiente = accionPendiente(r.acciones_disponibles);
-              return (
-                <tr key={r.id}>
-                  <td data-etiqueta="Código">
-                    <Link to={`/solicitudes/${r.id}`}>{r.codigo}</Link>
-                  </td>
-                  <td data-etiqueta="Categoría">
-                    {r.categoria === 'INTENDENCIA' ? 'Intendencia' : 'Material de guerra'}
-                  </td>
-                  <td data-etiqueta="Unidad">{r.unidad.codigo}</td>
-                  <td data-etiqueta="Fecha">
-                    <time dateTime={r.creado_en}>{fechaCorta(r.creado_en)}</time>
-                  </td>
-                  <td data-etiqueta="Estado">
-                    <EstadoEtiqueta estado={r.estado} />
-                  </td>
-                  <td data-etiqueta="Acción pendiente">
-                    {pendiente ? (
-                      <span className="pendiente">
-                        <CircleArrowRight size={16} />
-                        {pendiente}
-                      </span>
-                    ) : (
-                      '—'
-                    )}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+        <div className="tabla-marco">
+          <table className="tabla tabla--bandeja">
+            <caption className="solo-lectores">
+              Solicitudes visibles para su rol, de la más reciente a la más antigua
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Código</th>
+                <th scope="col">Categoría</th>
+                <th scope="col">Unidad</th>
+                <th scope="col">Fecha</th>
+                <th scope="col">Estado</th>
+                <th scope="col">Acción pendiente</th>
+              </tr>
+            </thead>
+            <tbody>
+              {datos.items.map((r) => {
+                const pendiente = accionPendiente(r.acciones_disponibles);
+                return (
+                  <tr key={r.id}>
+                    <td data-etiqueta="Código">
+                      <Link to={`/solicitudes/${r.id}`}>{r.codigo}</Link>
+                    </td>
+                    <td data-etiqueta="Categoría">
+                      {r.categoria === 'INTENDENCIA' ? 'Intendencia' : 'Material de guerra'}
+                    </td>
+                    <td data-etiqueta="Unidad">{r.unidad.codigo}</td>
+                    <td data-etiqueta="Fecha">
+                      <time dateTime={r.creado_en}>{fechaCorta(r.creado_en)}</time>
+                    </td>
+                    <td data-etiqueta="Estado">
+                      <EstadoEtiqueta estado={r.estado} />
+                    </td>
+                    <td data-etiqueta="Acción pendiente">
+                      {pendiente ? (
+                        <span className="pendiente">
+                          <CircleArrowRight size={16} />
+                          {pendiente}
+                        </span>
+                      ) : (
+                        '—'
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       ) : null}
       {datos && totalPaginas > 1 ? (
         <nav className="paginacion" aria-label="Paginación">

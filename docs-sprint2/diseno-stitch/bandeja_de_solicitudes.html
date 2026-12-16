@@ -1,0 +1,360 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SGA · Bandeja de Solicitudes</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brass-accent': '#8B7325',
+        'on-brass-accent': '#FFFFFF',
+        'success': '#2E6B3E',
+        'on-success': '#FFFFFF',
+        'success-container': '#E3F2E6',
+        'on-success-container': '#1B4326',
+        'warning': '#946200',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FBF1D9',
+        'on-warning-container': '#5C3D00',
+        'light-primary': '#2D3714',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#434E29',
+        'light-on-primary-container': '#E9F7C4',
+        'light-secondary': '#5C604E',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E1E5CD',
+        'light-on-secondary-container': '#2E3222',
+        'light-tertiary': '#452A44',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#5D405B',
+        'light-on-tertiary-container': '#FFD6F8',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FCF9F3',
+        'light-on-background': '#1B1C18',
+        'light-surface': '#FCF9F3',
+        'light-surface-dim': '#DCDAD4',
+        'light-surface-bright': '#FCF9F3',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F6F3ED',
+        'light-surface-container': '#F0EEE8',
+        'light-surface-container-high': '#EAE8E2',
+        'light-surface-container-highest': '#E4E2DD',
+        'light-on-surface': '#1B1C18',
+        'light-surface-variant': '#E3E3D6',
+        'light-on-surface-variant': '#46483E',
+        'light-outline': '#76786D',
+        'light-outline-variant': '#C6C7BA',
+        'light-inverse-surface': '#30312D',
+        'light-inverse-on-surface': '#F3F1EB',
+        'light-inverse-primary': '#BFCC9C',
+        'dark-primary': '#BFCC9C',
+        'dark-on-primary': '#2A3412',
+        'dark-primary-container': '#434E29',
+        'dark-on-primary-container': '#E9F7C4',
+        'dark-secondary': '#C4C9B2',
+        'dark-on-secondary': '#2E3222',
+        'dark-secondary-container': '#444937',
+        'dark-on-secondary-container': '#E1E5CD',
+        'dark-tertiary': '#E1BBDC',
+        'dark-on-tertiary': '#422741',
+        'dark-tertiary-container': '#5D405B',
+        'dark-on-tertiary-container': '#FFD6F8',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#131410',
+        'dark-on-background': '#E4E2DD',
+        'dark-surface': '#131410',
+        'dark-surface-dim': '#131410',
+        'dark-surface-bright': '#393936',
+        'dark-surface-container-lowest': '#0E0E0B',
+        'dark-surface-container-low': '#1B1C18',
+        'dark-surface-container': '#1F201C',
+        'dark-surface-container-high': '#2A2A27',
+        'dark-surface-container-highest': '#353531',
+        'dark-on-surface': '#E4E2DD',
+        'dark-surface-variant': '#46483E',
+        'dark-on-surface-variant': '#C6C7BA',
+        'dark-outline': '#909286',
+        'dark-outline-variant': '#46483E',
+        'dark-inverse-surface': '#E4E2DD',
+        'dark-inverse-on-surface': '#30312D',
+        'dark-inverse-primary': '#57633C',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Display"', 'sans-serif'],
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.6px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '140ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600;700&amp;family=Red+Hat+Display:wght@600;700&amp;family=Red+Hat+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col bg-light-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Institutional Top Navigation Shell (verbatim parity) -->
+    <header class="sticky top-0 z-30 bg-light-primary-container text-light-on-primary-container border-b-2 border-brass-accent">
+      <div class="max-w-[1360px] mx-auto px-gutter-md lg:px-gutter-lg py-gutter-sm flex flex-wrap items-center justify-between gap-gutter-md">
+
+        <!-- Brand Mark -->
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-9 h-9 rounded bg-light-primary flex items-center justify-center border border-brass-accent">
+            <span class="material-symbols-outlined text-title-lg text-light-on-primary" aria-hidden="true">shield</span>
+          </div>
+          <div class="flex items-baseline gap-gutter-sm">
+            <span data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-primary tracking-wide">SGA</span>
+            <span data-design-text-token="label-sm" class="hidden sm:inline font-label text-label-sm uppercase text-light-on-primary-container">Gestión de Almacén</span>
+          </div>
+        </div>
+
+        <!-- Primary Navigation -->
+        <nav aria-label="Navegación principal" class="flex items-center gap-gutter-xs overflow-x-auto">
+          <a href="#bandeja" aria-current="page" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary border-b-2 border-brass-accent">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">inbox</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">BANDEJA</span>
+          </a>
+          <a href="#panel" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded text-light-on-primary-container hover:bg-light-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">PANEL</span>
+          </a>
+          <a href="#stock" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded text-light-on-primary-container hover:bg-light-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">warehouse</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">STOCK</span>
+          </a>
+          <a href="#verificar" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded text-light-on-primary-container hover:bg-light-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">verified_user</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">VERIFICAR PDF</span>
+          </a>
+        </nav>
+
+        <!-- Authenticated User Identity & Session -->
+        <div class="flex items-center gap-gutter-md">
+          <div class="flex flex-col items-end">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-primary">Almacenero de Intendencia · SINTE</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-primary-container">Almacenero</span>
+          </div>
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded border border-light-on-primary-container text-light-on-primary hover:bg-light-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">logout</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm hidden md:inline">Cerrar sesión</span>
+          </button>
+        </div>
+
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-[1360px] w-full mx-auto px-gutter-md lg:px-gutter-lg py-gutter-lg flex flex-col gap-gutter-lg">
+
+      <!-- Page Header -->
+      <section class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-on-surface-variant">REQUERIMIENTOS</span>
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-headline-lg text-light-primary" aria-hidden="true">inbox</span>
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">Bandeja de Solicitudes</h1>
+          </div>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+            Totales de todas las solicitudes visibles según tus privilegios de almacén.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-gutter-sm">
+          <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md px-gutter-md py-gutter-sm border-l-4 border-l-warning flex items-baseline gap-gutter-sm">
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface tabular-nums">1</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-on-surface-variant">En trámite</span>
+          </div>
+          <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md px-gutter-md py-gutter-sm border-l-4 border-l-success flex items-baseline gap-gutter-sm">
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface tabular-nums">1</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-on-surface-variant">Aprobadas</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Filter Bar -->
+      <section aria-label="Filtros de bandeja" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+        <div class="flex flex-wrap items-center gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="filtro-estado" data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-on-surface-variant">Estado</label>
+            <select id="filtro-estado" class="rounded bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-gutter-xs font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+              <option>Todos</option>
+              <option>En aprobación del almacén</option>
+              <option>Aprobada</option>
+            </select>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="filtro-busqueda" data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-on-surface-variant">Buscar código o unidad</label>
+            <input id="filtro-busqueda" type="search" placeholder="REQ-2026..." class="rounded bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-gutter-xs font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+          </div>
+        </div>
+
+        <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-lg hover:bg-light-surface-container transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">refresh</span>
+          <span data-design-text-token="label-lg">Actualizar</span>
+        </button>
+      </section>
+
+      <!-- Requests Table -->
+      <section aria-label="Listado de requerimientos">
+        <!-- COMPONENT: table-standard -->
+        <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="w-full overflow-x-auto bg-light-surface-container-lowest border border-light-outline-variant rounded-md">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-light-surface-container-high border-b border-light-outline-variant">
+              <tr>
+                <th scope="col" class="px-gutter-md py-gutter-sm">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-on-surface-variant">Código</span>
+                </th>
+                <th scope="col" class="px-gutter-md py-gutter-sm">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-on-surface-variant">Categoría</span>
+                </th>
+                <th scope="col" class="px-gutter-md py-gutter-sm">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-on-surface-variant">Unidad</span>
+                </th>
+                <th scope="col" class="px-gutter-md py-gutter-sm">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-on-surface-variant">Fecha</span>
+                </th>
+                <th scope="col" class="px-gutter-md py-gutter-sm">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-on-surface-variant">Estado</span>
+                </th>
+                <th scope="col" class="px-gutter-md py-gutter-sm text-right">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-on-surface-variant">Acción pendiente</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-light-outline-variant">
+              <tr class="hover:bg-light-surface-container-low transition-colors duration-state-change">
+                <td class="px-gutter-md py-gutter-sm">
+                  <a href="#req-5" data-design-text-token="mono-md" class="font-mono text-mono-md text-light-primary underline">REQ-2026-000005</a>
+                </td>
+                <td class="px-gutter-md py-gutter-sm">
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Intendencia</span>
+                </td>
+                <td class="px-gutter-md py-gutter-sm">
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface">BIM-11</span>
+                </td>
+                <td class="px-gutter-md py-gutter-sm">
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface-variant tabular-nums">03/12/2026</span>
+                </td>
+                <td class="px-gutter-md py-gutter-sm">
+                  <span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" role="status" class="w-max inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-warning-container text-on-warning-container">
+                    <span class="material-symbols-outlined text-body-sm" aria-hidden="true">hourglass_top</span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">En aprobación del almacén</span>
+                  </span>
+                </td>
+                <td class="px-gutter-md py-gutter-sm text-right">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">—</span>
+                </td>
+              </tr>
+
+              <tr class="hover:bg-light-surface-container-low transition-colors duration-state-change">
+                <td class="px-gutter-md py-gutter-sm">
+                  <a href="#req-2" data-design-text-token="mono-md" class="font-mono text-mono-md text-light-primary underline">REQ-2026-000002</a>
+                </td>
+                <td class="px-gutter-md py-gutter-sm">
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Intendencia</span>
+                </td>
+                <td class="px-gutter-md py-gutter-sm">
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface">BIM-11</span>
+                </td>
+                <td class="px-gutter-md py-gutter-sm">
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface-variant tabular-nums">03/12/2026</span>
+                </td>
+                <td class="px-gutter-md py-gutter-sm">
+                  <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="w-max inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container">
+                    <span class="material-symbols-outlined text-body-sm" aria-hidden="true">check_circle</span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">Aprobada</span>
+                  </span>
+                </td>
+                <td class="px-gutter-md py-gutter-sm text-right">
+                  <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-max inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
+                    <span class="material-symbols-outlined text-body-md" aria-hidden="true">local_shipping</span>
+                    <span data-design-text-token="label-lg">Por despachar</span>
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+
+</body></html>

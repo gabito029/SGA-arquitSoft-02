@@ -6,63 +6,79 @@
  */
 
 :root {
-  /* Base */
-  --color-fondo: #f3f0e6;
+  /*
+   * Tokens del sistema de diseño "SGA Militar" (docs-sprint2/diseno-stitch/, rediseño Stitch).
+   * Los nombres de las variables son los de siempre: cambian los valores. Todos los pares de texto
+   * y fondo cumplen WCAG AA (tests/logica/contraste.test.ts).
+   */
+  /* Base: pergamino cálido (surface → surface-container) */
+  --color-fondo: #fcf9f3;
   --color-superficie: #ffffff;
-  --color-arena: #e8e2cf;
-  --color-arena-suave: #f8f6ef;
-  --color-texto: #24272a;
-  --color-texto-suave: #555a5d;
-  --color-borde: #d6d0bd;
-  /* Borde de los campos: contraste ≥ 3:1 con el fondo (WCAG 1.4.11, EQ-05). */
-  --color-borde-campo: #74776b;
+  --color-arena: #eae8e2;
+  --color-arena-suave: #f6f3ed;
+  --color-texto: #1b1c18;
+  --color-texto-suave: #46483e;
+  --color-borde: #c6c7ba;
+  /* Borde de los campos (outline): contraste ≥ 3:1 con el fondo (WCAG 1.4.11, EQ-05). */
+  --color-borde-campo: #76786d;
   /* Botón deshabilitado (T106): texto legible (WCAG AA ≥ 4,5:1), sin opacidad. */
-  --color-deshabilitado-fondo: #e6e3d9;
-  --color-deshabilitado-texto: #474a44;
-  --color-deshabilitado-borde: #74776b;
+  --color-deshabilitado-fondo: #e4e2dd;
+  --color-deshabilitado-texto: #46483e;
+  --color-deshabilitado-borde: #76786d;
 
-  /* Identidad: oliva, dorado y carbón */
-  --color-primario: #3d4a2a;
-  --color-primario-oscuro: #2b351d;
-  --color-primario-suave: #e9ecdc;
+  /* Identidad: verde oliva militar y latón */
+  --color-cabecera: #434e29;
+  --color-primario: #2d3714;
+  --color-primario-oscuro: #1d2409;
+  --color-primario-suave: #e1e5cd;
   --color-sobre-primario: #ffffff;
-  --color-sobre-primario-suave: #e6dcbc;
-  --color-acento: #b8933f;
-  --color-acento-texto: #6f5520;
+  --color-sobre-primario-suave: #e9f7c4;
+  --color-acento: #8b7325;
+  --color-acento-texto: #735f1e;
   --color-foco: #1a5fb4;
   --color-foco-sobre-oscuro: #e3c46e;
 
   /* Mensajes */
-  --color-error: #8b2f28;
-  --color-error-fondo: #f6e4e1;
-  --color-exito: #2e6430;
-  --color-exito-fondo: #e4efdb;
-  --color-aviso: #774b00;
-  --color-aviso-fondo: #fbefd3;
-  /* Informativo (007): el aviso de pedido inusual no es error ni advertencia de bloqueo. */
-  --color-info: #1d4f7a;
-  --color-info-fondo: #e7eef5;
+  --color-error: #ba1a1a;
+  --color-error-fondo: #ffdad6;
+  --color-exito: #2e6b3e;
+  --color-exito-fondo: #e3f2e6;
+  --color-aviso: #946200;
+  --color-aviso-fondo: #fbf1d9;
+  /* Aviso de pedido inusual (007): informativo, en ámbar como en el diseño; nunca de error. */
+  --color-info: #5c3d00;
+  --color-info-fondo: #fbf1d9;
 
   /* Estados (T108): mismo color en insignias, resumen, línea de tiempo y sellos */
-  --estado-neutral-texto: #4c5052;
-  --estado-neutral-fondo: #ebe8de;
-  --estado-pendiente-texto: #774b00;
-  --estado-pendiente-fondo: #fbefd3;
-  --estado-aprobada-texto: #2e6430;
-  --estado-aprobada-fondo: #e4efdb;
-  --estado-transito-texto: #48572a;
-  --estado-transito-fondo: #eceedf;
+  --estado-neutral-texto: #46483e;
+  --estado-neutral-fondo: #e4e2dd;
+  --estado-pendiente-texto: #5c3d00;
+  --estado-pendiente-fondo: #fbf1d9;
+  --estado-aprobada-texto: #1b4326;
+  --estado-aprobada-fondo: #e3f2e6;
+  --estado-transito-texto: #2e3222;
+  --estado-transito-fondo: #e1e5cd;
   --estado-recibida-texto: #2d4e6c;
   --estado-recibida-fondo: #e2eaf1;
-  --estado-rechazada-texto: #8b2f28;
-  --estado-rechazada-fondo: #f6e4e1;
+  --estado-rechazada-texto: #93000a;
+  --estado-rechazada-fondo: #ffdad6;
 
-  --fuente: 'Inter', 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial,
+  /* Tipografía (paquetes @fontsource, sin CDN): titulares, lectura y códigos */
+  --fuente-titulos: 'Red Hat Display', 'Segoe UI', system-ui, sans-serif;
+  --fuente: 'Commissioner', 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial,
     sans-serif;
-  --fuente-mono: ui-monospace, 'Cascadia Mono', 'Consolas', 'Liberation Mono', monospace;
-  --radio: 4px;
+  --fuente-mono: 'Red Hat Mono', ui-monospace, 'Cascadia Mono', 'Consolas', monospace;
+
+  /* Forma, espaciado (escala de 8 px) y movimiento */
+  --radio-sm: 4px;
+  --radio: 6px;
+  --radio-md: 8px;
+  --radio-lg: 12px;
   --espacio: 16px;
-  --sombra: 0 1px 2px rgb(36 39 42 / 8%);
+  --espacio-lg: 24px;
+  --espacio-xl: 32px;
+  --sombra: 0 1px 2px rgb(27 28 24 / 6%);
+  --transicion: 120ms ease-out;
 }
 
 *,
@@ -76,7 +92,7 @@ body {
   background: var(--color-fondo);
   color: var(--color-texto);
   font-family: var(--fuente);
-  font-size: 16px;
+  font-size: 15px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
@@ -86,31 +102,41 @@ a {
   text-underline-offset: 3px;
 }
 
-/* Encabezados en mayúsculas con espaciado amplio, al estilo de los documentos militares. */
+/* Titulares en Red Hat Display, tipo oración (sistema de diseño: mayúsculas solo en códigos). */
 h1,
 h2,
 h3 {
   margin: 0 0 12px;
-  line-height: 1.25;
+  font-family: var(--fuente-titulos);
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
   color: var(--color-texto);
 }
 
 h1 {
-  font-size: 1.35rem;
+  font-size: 1.75rem;
+  line-height: 1.2;
+  letter-spacing: -0.016em;
 }
 
 h2 {
-  font-size: 1.15rem;
+  font-size: 1.6rem;
+  line-height: 1.2;
+  letter-spacing: -0.016em;
 }
 
 h3 {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 0.95rem;
+  font-size: 1.2rem;
+  line-height: 1.3;
+}
+
+/* Códigos de ítem, solicitud y montos: Red Hat Mono con cifras tabulares. */
+code,
+.mono {
+  font-family: var(--fuente-mono);
+  font-variant-numeric: tabular-nums;
 }
 
 .contenedor {
@@ -140,7 +166,7 @@ h3 {
   margin: 0 0 4px;
   font-size: 0.75rem;
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--color-acento-texto);
 }
@@ -168,10 +194,13 @@ button,
   color: var(--color-sobre-primario);
   font: inherit;
   font-weight: 600;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color 0.15s ease;
+  transition:
+    background-color var(--transicion),
+    border-color var(--transicion),
+    color var(--transicion);
 }
 
 button:hover:not(:disabled),
@@ -210,9 +239,9 @@ button:disabled,
 .panel {
   background: var(--color-superficie);
   border: 1px solid var(--color-borde);
-  border-top: 3px solid var(--color-primario);
-  border-radius: var(--radio);
-  padding: var(--espacio);
+  border-top: 4px solid var(--color-primario);
+  border-radius: var(--radio-md);
+  padding: var(--espacio-lg);
   box-shadow: var(--sombra);
 }
 
@@ -238,8 +267,8 @@ button:disabled,
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 0.85rem;
-  font-weight: 700;
+  font-size: 0.75rem;
+  font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--color-texto-suave);
@@ -331,9 +360,10 @@ button:disabled,
   align-items: flex-start;
   gap: 10px;
   margin: 16px 0;
-  padding: 12px 14px;
-  border-radius: var(--radio);
-  border-left: 4px solid var(--color-info);
+  padding: 16px 20px;
+  border: 1px solid var(--color-acento);
+  border-left: 4px solid var(--color-acento);
+  border-radius: var(--radio-md);
   background: var(--color-info-fondo);
   color: var(--color-texto);
 }
@@ -346,7 +376,10 @@ button:disabled,
 
 .aviso-inusual__titulo {
   margin: 0 0 4px;
-  font-size: 1rem;
+  font-family: var(--fuente);
+  font-size: 0.85rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   color: var(--color-info);
 }
 
@@ -461,8 +494,8 @@ button:disabled,
   align-items: center;
   gap: 8px 16px;
   padding: 8px var(--espacio);
-  background: var(--color-primario);
-  border-bottom: 3px solid var(--color-acento);
+  background: var(--color-cabecera);
+  border-bottom: 2px solid var(--color-acento);
   color: var(--color-sobre-primario);
 }
 
@@ -479,16 +512,29 @@ button:disabled,
   text-decoration: none;
 }
 
+.encabezado__escudo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--color-acento);
+  border-radius: var(--radio);
+  background: var(--color-primario);
+}
+
 .encabezado__marca strong {
-  font-size: 1.1rem;
-  letter-spacing: 0.2em;
+  font-family: var(--fuente-titulos);
+  font-size: 1.2rem;
+  letter-spacing: 0.02em;
 }
 
 .encabezado__marca small {
   display: none;
   color: var(--color-sobre-primario-suave);
   font-size: 0.75rem;
-  letter-spacing: 0.12em;
+  font-weight: 600;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 
@@ -511,24 +557,28 @@ button:disabled,
   align-items: center;
   gap: 6px;
   min-height: 44px;
-  padding: 8px 12px;
-  border-bottom: 3px solid transparent;
+  padding: 8px 14px;
+  border-radius: var(--radio);
+  border-bottom: 2px solid transparent;
   color: var(--color-sobre-primario);
-  font-size: 0.85rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
+  font-family: var(--fuente-titulos);
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
   text-transform: uppercase;
   text-decoration: none;
   white-space: nowrap;
+  transition: background-color var(--transicion);
 }
 
 .encabezado__menu a:hover {
-  background: var(--color-primario-oscuro);
+  background: var(--color-primario);
 }
 
+/* Pestaña activa: píldora oscura con filete de latón. */
 .encabezado__menu a[aria-current='page'] {
   border-bottom-color: var(--color-acento);
-  background: var(--color-primario-oscuro);
+  background: var(--color-primario);
 }
 
 .encabezado__usuario {
@@ -536,11 +586,13 @@ button:disabled,
   flex-direction: column;
   min-width: 0;
   font-size: 0.85rem;
+  font-weight: 700;
   line-height: 1.3;
 }
 
 .encabezado__usuario small {
   color: var(--color-sobre-primario-suave);
+  font-weight: 600;
 }
 
 .encabezado .boton--salir {
@@ -549,10 +601,11 @@ button:disabled,
   border-color: var(--color-sobre-primario-suave);
   background: transparent;
   color: var(--color-sobre-primario);
+  font-size: 0.85rem;
 }
 
 .encabezado .boton--salir:hover:not(:disabled) {
-  background: var(--color-primario-oscuro);
+  background: var(--color-primario);
 }
 
 /* --- Inicio de sesión (T109) --- */
@@ -561,7 +614,14 @@ button:disabled,
   padding: 32px var(--espacio);
   /* Franja oliva arriba: la identidad queda sobre ella y el formulario la monta a la mitad. */
   background:
-    linear-gradient(180deg, var(--color-primario) 0, var(--color-primario) 240px, transparent 240px),
+    linear-gradient(
+      180deg,
+      var(--color-cabecera) 0,
+      var(--color-cabecera) 238px,
+      var(--color-acento) 238px,
+      var(--color-acento) 240px,
+      transparent 240px
+    ),
     var(--color-fondo);
 }
 
@@ -580,28 +640,54 @@ button:disabled,
 .ingreso__emblema {
   display: inline-grid;
   place-items: center;
-  width: 64px;
-  height: 64px;
+  width: 56px;
+  height: 56px;
   margin-bottom: 8px;
   border: 2px solid var(--color-acento);
   border-radius: 50%;
-  background: var(--color-primario-oscuro);
-  color: var(--color-acento);
+  background: var(--color-primario);
+  color: var(--color-sobre-primario);
 }
 
 .ingreso__identidad h1 {
   margin: 0;
   color: var(--color-sobre-primario);
-  font-size: 1.6rem;
-  letter-spacing: 0.3em;
+  font-size: 1.75rem;
+  letter-spacing: 0.08em;
 }
 
 .ingreso__identidad p {
   margin: 2px 0 0;
   color: var(--color-sobre-primario-suave);
-  font-size: 0.8rem;
-  letter-spacing: 0.12em;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
+}
+
+.ingreso .formulario {
+  border-top-color: var(--color-primario);
+}
+
+.ingreso .formulario__titulo {
+  font-size: 1.25rem;
+}
+
+.ingreso__nota {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 16px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-borde);
+  color: var(--color-texto-suave);
+  font-size: 0.8rem;
+}
+
+.ingreso__nota svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: var(--color-primario);
 }
 
 /* El panel de ingreso es angosto: una sola columna también en escritorio. */
@@ -718,14 +804,15 @@ button:disabled,
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 10px 12px;
+  padding: 10px 14px;
   border: 1px solid var(--color-borde);
-  border-left: 4px solid currentColor;
-  border-radius: var(--radio);
+  border-left: 3px solid currentColor;
+  border-radius: var(--radio-md);
   background: var(--color-superficie);
 }
 
 .resumen__cantidad {
+  font-family: var(--fuente-titulos);
   font-size: 1.5rem;
   font-weight: 700;
   line-height: 1;
@@ -813,10 +900,47 @@ button:disabled,
 .pendiente {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  font-size: 0.875rem;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: var(--radio);
+  background: var(--color-primario);
+  color: var(--color-sobre-primario);
+  font-size: 0.85rem;
   font-weight: 600;
-  color: var(--color-acento-texto);
+  white-space: nowrap;
+}
+
+/* --- Bandeja (rediseño Stitch): filtros en tarjeta, tabla enmarcada y códigos en mono --- */
+.filtros-tarjeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 16px;
+  margin-bottom: var(--espacio-lg);
+  padding: 16px;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-md);
+  background: var(--color-superficie);
+}
+
+.filtros-tarjeta .filtros {
+  flex: 1 1 220px;
+  margin-bottom: 0;
+}
+
+.bandeja .tabla--bandeja td a {
+  font-family: var(--fuente-mono);
+  font-weight: 500;
+}
+
+.bandeja .tabla--bandeja td:nth-child(3),
+.bandeja .tabla--bandeja td:nth-child(4) {
+  font-family: var(--fuente-mono);
+  font-size: 0.875rem;
+}
+
+.bandeja .tabla--bandeja td::before {
+  font-family: var(--fuente);
 }
 
 /* Bandeja (T101): en celular cada fila es una tarjeta con la etiqueta de cada dato. */
@@ -838,7 +962,7 @@ button:disabled,
   padding: 4px 0;
   border: 1px solid var(--color-borde);
   border-left: 4px solid var(--color-primario);
-  border-radius: var(--radio);
+  border-radius: var(--radio-md);
   background: var(--color-superficie);
   box-shadow: var(--sombra);
 }
@@ -908,6 +1032,133 @@ button:disabled,
   border: 1px solid var(--color-borde);
   border-radius: var(--radio);
   background: var(--color-arena-suave);
+}
+
+/* --- Detalle (rediseño Stitch): ficha, secciones en tarjeta y códigos en mono --- */
+.detalle .ficha {
+  border-top-width: 4px;
+}
+
+.detalle .ficha__codigo {
+  font-family: var(--fuente-mono);
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.detalle .ficha__datos {
+  padding-top: 12px;
+  border-top: 1px solid var(--color-borde);
+  font-size: 0.9rem;
+}
+
+.detalle .ficha__monto {
+  color: var(--color-texto);
+  font-weight: 600;
+}
+
+.detalle .ficha__monto .mono {
+  font-size: 1.05rem;
+}
+
+.detalle .seccion {
+  padding: var(--espacio-lg);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-md);
+  background: var(--color-superficie);
+}
+
+.detalle .seccion > h3 {
+  font-size: 1.05rem;
+}
+
+.detalle .lista__fila code {
+  font-weight: 500;
+}
+
+.detalle > article > .acciones {
+  margin-top: var(--espacio);
+  padding: 16px var(--espacio-lg);
+  background: var(--color-superficie);
+}
+
+.detalle .seccion .acciones {
+  margin-top: 12px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.documento__tabla td:first-child,
+.documento__tabla td:last-child {
+  font-family: var(--fuente-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* --- Stock y Verificar PDF (rediseño Stitch) --- */
+.tabla-contenedor {
+  border-radius: var(--radio-md);
+}
+
+.verificar .formulario {
+  max-width: 680px;
+}
+
+.verificar .verificar__intro {
+  max-width: 680px;
+  margin-bottom: var(--espacio-lg);
+}
+
+.tabla .celda--numero {
+  text-align: right;
+}
+
+.zona-archivo {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 24px 16px;
+  border: 2px dashed var(--color-borde-campo);
+  border-radius: var(--radio-md);
+  background: var(--color-arena-suave);
+  text-align: center;
+}
+
+.zona-archivo svg {
+  color: var(--color-primario);
+}
+
+.zona-archivo p {
+  margin: 0;
+}
+
+.zona-archivo input[type='file'] {
+  max-width: 100%;
+  font: inherit;
+  font-size: 0.875rem;
+}
+
+.verificar__pie {
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-borde);
+}
+
+.verificar__nota {
+  color: var(--color-texto-suave);
+  font-size: 0.8rem;
+}
+
+.boton--peligro {
+  border-color: var(--color-error);
+  color: var(--color-error);
+}
+
+.boton--peligro:hover:not(:disabled) {
+  background: var(--color-error-fondo);
 }
 
 /* Firmas como sellos: nivel, cargo, fecha, hora y huella abreviada. */
@@ -1265,8 +1516,17 @@ button:disabled,
 
 @media (min-width: 768px) {
   .tabla--bandeja {
-    border: 1px solid var(--color-borde);
     background: var(--color-superficie);
+  }
+
+  .tabla-marco {
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-md);
+    overflow: hidden;
+  }
+
+  .tabla-marco .tabla tr:last-child td {
+    border-bottom: 0;
   }
 
   .tabla--bandeja thead {
@@ -1300,7 +1560,7 @@ button:disabled,
   }
 
   .contenedor {
-    padding: calc(var(--espacio) * 2);
+    padding: var(--espacio-xl) var(--espacio-lg);
   }
 
   .formulario__campos {
@@ -1319,10 +1579,16 @@ button:disabled,
   .encabezado__menu {
     order: 0;
     flex-basis: auto;
+    margin: 0 auto;
+    padding: 8px 0;
   }
 
   .encabezado__menu a {
-    min-height: 56px;
+    min-height: 40px;
+  }
+
+  .encabezado__marca {
+    margin-right: 0;
   }
 
   .encabezado__usuario {
@@ -1330,16 +1596,70 @@ button:disabled,
   }
 }
 
-/* --- Panel del almacenero (006, HU14): tablero con indicadores, stock y despachos --- */
+/* --- Panel del almacenero (006, HU14; rediseño Stitch): tablero operativo --- */
 .contenedor--ancho {
-  max-width: 1200px;
+  max-width: 1360px;
+}
+
+.barra__subtitulo {
+  margin: 4px 0 0;
+  color: var(--color-texto-suave);
+}
+
+/* Píldoras de nivel y estado (radio completo; nunca decorativas). */
+.pildora {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 10px;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.pildora--bajo {
+  background: var(--color-error-fondo);
+  color: var(--estado-rechazada-texto);
+}
+
+.pildora--limite {
+  background: var(--color-aviso-fondo);
+  color: var(--estado-pendiente-texto);
+}
+
+.pildora--optimo {
+  background: var(--color-exito-fondo);
+  color: var(--estado-aprobada-texto);
+}
+
+.aviso-critico {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0 0 var(--espacio-lg);
+  padding: 12px 16px;
+  border: 1px solid var(--color-error);
+  border-radius: var(--radio-md);
+  background: var(--color-error-fondo);
+  color: var(--estado-rechazada-texto);
+}
+
+.aviso-critico p {
+  margin: 0;
+}
+
+.aviso-critico svg {
+  flex-shrink: 0;
+  margin-top: 2px;
 }
 
 .kpis {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
-  margin: 0 0 calc(var(--espacio) * 1.5);
+  margin: 0 0 var(--espacio-lg);
   padding: 0;
   list-style: none;
 }
@@ -1348,43 +1668,54 @@ button:disabled,
   display: grid;
   grid-template-columns: 1fr auto;
   grid-template-areas:
-    'valor icono'
-    'etiqueta etiqueta'
+    'etiqueta icono'
+    'valor valor'
+    'pildora pildora'
     'nota nota';
   align-items: center;
-  gap: 2px 8px;
-  padding: 14px 16px;
+  gap: 6px 8px;
+  padding: 16px 20px;
   border: 1px solid var(--color-borde);
-  border-top: 4px solid var(--kpi-color, var(--color-primario));
-  border-radius: var(--radio);
+  border-radius: var(--radio-md);
   background: var(--color-superficie);
-  box-shadow: var(--sombra);
+}
+
+.kpi__etiqueta {
+  grid-area: etiqueta;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-texto-suave);
 }
 
 .kpi__icono {
   grid-area: icono;
   display: inline-flex;
-  padding: 8px;
-  border-radius: 50%;
-  background: var(--kpi-fondo, var(--color-primario-suave));
   color: var(--kpi-color, var(--color-primario));
 }
 
 .kpi__valor {
   grid-area: valor;
-  color: var(--kpi-color, var(--color-primario));
+  color: var(--kpi-color, var(--color-texto));
+  font-family: var(--fuente-titulos);
   font-size: 2.25rem;
   font-weight: 700;
-  line-height: 1.1;
+  line-height: 1.15;
+  letter-spacing: -0.014em;
   font-variant-numeric: tabular-nums;
 }
 
-.kpi__etiqueta {
-  grid-area: etiqueta;
+.kpi__pildora {
+  grid-area: pildora;
+  justify-self: start;
+  padding: 2px 10px;
+  border-radius: 9999px;
+  background: var(--kpi-fondo, var(--color-primario-suave));
+  color: var(--kpi-color, var(--color-primario));
   font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 .kpi__nota {
@@ -1394,18 +1725,17 @@ button:disabled,
 }
 
 .kpi--alerta {
-  --kpi-color: var(--color-error);
+  --kpi-color: var(--estado-rechazada-texto);
   --kpi-fondo: var(--color-error-fondo);
-  background: var(--color-error-fondo);
 }
 
 .kpi--correcto {
-  --kpi-color: var(--color-exito);
+  --kpi-color: var(--estado-aprobada-texto);
   --kpi-fondo: var(--color-exito-fondo);
 }
 
 .kpi--pendiente {
-  --kpi-color: var(--color-aviso);
+  --kpi-color: var(--estado-pendiente-texto);
   --kpi-fondo: var(--color-aviso-fondo);
 }
 
@@ -1413,7 +1743,7 @@ button:disabled,
   display: grid;
   /* minmax(0, …): la tabla de stock se desplaza dentro de su caja y no ensancha la página. */
   grid-template-columns: minmax(0, 1fr);
-  gap: calc(var(--espacio) * 1.5);
+  gap: var(--espacio-lg);
 }
 
 .tablero__bloque,
@@ -1424,27 +1754,110 @@ button:disabled,
 .tablero__lateral {
   display: grid;
   align-content: start;
-  gap: calc(var(--espacio) * 1.5);
+  gap: var(--espacio-lg);
 }
 
-.tablero__bloque h3 {
-  margin: 0 0 10px;
-  padding-bottom: 8px;
-  border-bottom: 2px solid var(--color-acento);
-  font-size: 0.85rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+.tablero__cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin-bottom: 10px;
+}
+
+.tablero__cabecera h3,
+.tarjeta h3 {
+  margin: 0;
+  font-size: 1.2rem;
 }
 
 .tablero__nota,
 .tablero__vacio {
   margin: 8px 0 0;
   color: var(--color-texto-suave);
+  font-size: 0.8rem;
+}
+
+.tablero__cabecera .tablero__nota {
+  margin: 0;
+}
+
+.tarjeta {
+  padding: 20px;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-md);
+  background: var(--color-superficie);
+}
+
+.tarjeta__subtitulo {
+  margin: 4px 0 16px;
+  color: var(--color-texto-suave);
+  font-size: 0.8rem;
+}
+
+.distribucion {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.distribucion__fila {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 0.9rem;
+}
+
+.distribucion__cifra {
+  font-family: var(--fuente-mono);
   font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.distribucion__cifra--optimo {
+  color: var(--estado-aprobada-texto);
+}
+
+.distribucion__cifra--limite {
+  color: var(--estado-pendiente-texto);
+}
+
+.distribucion__cifra--bajo {
+  color: var(--estado-rechazada-texto);
+}
+
+.distribucion__pista {
+  display: block;
+  height: 8px;
+  border-radius: 9999px;
+  background: var(--color-arena);
+  overflow: hidden;
+}
+
+.distribucion__barra {
+  display: block;
+  height: 100%;
+  border-radius: 9999px;
+}
+
+.distribucion__barra--optimo {
+  background: var(--color-exito);
+}
+
+.distribucion__barra--limite {
+  background: var(--color-aviso);
+}
+
+.distribucion__barra--bajo {
+  background: var(--color-error);
 }
 
 .tabla--stock {
-  min-width: 560px;
+  min-width: 620px;
 }
 
 .tabla--stock td {
@@ -1454,33 +1867,41 @@ button:disabled,
 .celda--codigo {
   white-space: nowrap;
   font-family: var(--fuente-mono);
-  font-size: 0.9rem;
+  font-size: 0.875rem;
+  font-weight: 500;
 }
 
 .celda--numero {
+  font-family: var(--fuente-mono);
+  font-size: 0.875rem;
   white-space: nowrap;
+  text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-.etiqueta-alerta {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  margin-left: 8px;
-  padding: 1px 8px;
-  border-radius: 999px;
-  background: var(--color-error);
-  color: var(--color-sobre-primario);
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  vertical-align: middle;
+.tabla th.celda--numero {
+  font-family: inherit;
+  font-size: 0.75rem;
 }
 
 .fila--alerta td {
   background: var(--color-error-fondo);
+}
+
+.fila--alerta .celda--codigo,
+.fila--alerta .celda--numero {
+  color: var(--estado-rechazada-texto);
+}
+
+.fila--limite td {
+  background: var(--color-aviso-fondo);
+}
+
+.nivel-celda {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
 }
 
 .nivel {
@@ -1488,8 +1909,8 @@ button:disabled,
   display: block;
   width: 100%;
   min-width: 96px;
-  height: 10px;
-  border-radius: 999px;
+  height: 6px;
+  border-radius: 9999px;
   background: var(--color-arena);
   overflow: hidden;
 }
@@ -1497,12 +1918,16 @@ button:disabled,
 .nivel__barra {
   display: block;
   height: 100%;
-  border-radius: 999px;
-  background: var(--color-primario);
+  border-radius: 9999px;
+  background: var(--color-exito);
 }
 
 .nivel__barra--bajo {
   background: var(--color-error);
+}
+
+.nivel__barra--limite {
+  background: var(--color-aviso);
 }
 
 .nivel__umbral {
@@ -1524,43 +1949,56 @@ button:disabled,
 }
 
 .pendientes__fila {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px;
+  display: grid;
+  gap: 6px;
+  padding: 14px 16px;
   border: 1px solid var(--color-borde);
-  border-left: 4px solid var(--color-aviso);
-  border-radius: var(--radio);
+  border-radius: var(--radio-md);
   background: var(--color-superficie);
 }
 
+.pendientes__cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
 .pendientes__codigo {
-  display: block;
-  font-variant-numeric: tabular-nums;
+  font-family: var(--fuente-mono);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.pendientes__monto {
+  margin-left: auto;
+  font-family: var(--fuente-mono);
   white-space: nowrap;
 }
 
 .pendientes__meta {
-  display: block;
   color: var(--color-texto-suave);
-  font-size: 0.85rem;
+  font-size: 0.8rem;
+}
+
+.pendientes__accion {
+  justify-self: end;
 }
 
 .despachos__fila {
   display: grid;
   grid-template-columns: auto 1fr;
   gap: 0 10px;
-  padding: 8px 12px;
+  padding: 10px 14px;
   border: 1px solid var(--color-borde);
-  border-radius: var(--radio);
+  border-radius: var(--radio-md);
   background: var(--color-superficie);
   font-size: 0.9rem;
 }
 
 .despachos__fila a {
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
+  font-family: var(--fuente-mono);
+  font-weight: 500;
 }
 
 .despachos__meta {
@@ -1589,6 +2027,17 @@ button:disabled,
 @media (min-width: 768px) {
   .kpis {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .kpi {
+    grid-template-areas:
+      'etiqueta icono'
+      'valor pildora'
+      'nota nota';
+  }
+
+  .kpi__pildora {
+    justify-self: end;
   }
 
   .tablero {

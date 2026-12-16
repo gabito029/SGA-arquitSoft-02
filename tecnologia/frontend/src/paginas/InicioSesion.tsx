@@ -1,7 +1,7 @@
 // Pantalla de inicio de sesión (HU01, RF01). Tras entrar va a la bandeja, salvo que la sesión del
 // mismo usuario haya vencido en esta pestaña: entonces retoma donde estaba (T099). Pantalla
 // institucional y limpia (T109), con un escudo genérico: no usa logos ni escudos oficiales.
-import { LogIn, Shield } from 'lucide-react';
+import { LogIn, Shield, ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { api, ErrorApi } from '../api/cliente';
@@ -92,6 +92,10 @@ export function InicioSesion() {
             <LogIn size={18} />
             {enviando ? 'Ingresando…' : 'Ingresar'}
           </button>
+          <p className="ingreso__nota">
+            <ShieldCheck size={16} aria-hidden />
+            El acceso y los módulos visibles se asignan según su rol institucional.
+          </p>
         </Formulario>
         <p className="ingreso__pie">Proyecto académico - IS488 UNSCH</p>
       </div>

@@ -217,7 +217,8 @@ describe('DetalleSolicitud', () => {
   it('muestra el monto en soles y las unidades en plural (T104)', async () => {
     simularFetch(respuesta(200, { ...PENDIENTE, monto_total: '1255.00' }), respuesta(200, []));
     renderizar();
-    expect(await screen.findByText(/Monto: S\/ 1 255,00/)).toBeInTheDocument();
+    expect(await screen.findByText('S/ 1 255,00')).toHaveClass('mono');
+    expect(screen.getByText('S/ 1 255,00').closest('li')).toHaveTextContent(/^Monto: S\/ 1 255,00$/);
     expect(screen.getByText('2 unidades')).toBeInTheDocument();
   });
 
