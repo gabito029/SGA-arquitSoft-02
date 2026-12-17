@@ -7,7 +7,9 @@
 
 **Autora:** Rodrigo Cutipa, Gabriela Ana ·
 **Curso:** IS488 Arquitectura de Software, Universidad Nacional de San Cristóbal de Huamanga
-(UNSCH) · **Docente:** Ing. Lizbeth Jaico Quispe
+(UNSCH) 
+. **Docente Teoria:** Ing. Richard Zapata Casaverde
+· **Docente Laboratorio:** Ing. Lizbeth Jaico Quispe
 
 ## Descripción
 
